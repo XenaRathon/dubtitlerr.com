@@ -1,0 +1,286 @@
+---
+// The homepage: direction B (before/after hero). A standalone page outside Starlight, static HTML and CSS; the only
+// script is the copy button. Every product claim here must hold for the released DubTitlerr (see AGENTS.md).
+const repo = 'https://github.com/XenaRathon/DubTitlerr';
+const wiki = `${repo}/wiki`;
+const title = 'DubTitlerr: subtitles that match the English dub';
+const description =
+  'Most anime subtitles translate the Japanese script, not the English dub. DubTitlerr transcribes the dub audio, repairs what Whisper mishears, and merges the signs and songs into the same track. Self-hosted, GPL-3.0.';
+const site = Astro.site ?? new URL('https://dubtitlerr.com');
+const canonical = new URL('/', site).href;
+const ogImage = new URL('/og.png', site).href;
+const install = `curl -LO https://raw.githubusercontent.com/XenaRathon/DubTitlerr/main/compose.yaml
+curl -L -o .env https://raw.githubusercontent.com/XenaRathon/DubTitlerr/main/.env.example
+# edit .env: MEDIA_ROOT, ANIME_ROOT, and pin DUBTITLERR_TAG=v0.3.0
+docker compose up -d`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0b0a10" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="DubTitlerr" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content="DubTitlerr: the dub says one thing, the subtitles say another." />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <nav aria-label="Site">
+      <div class="wrap navin">
+        <a class="logo" href="/"><span class="mark mono" aria-hidden="true">D</span>DubTitlerr</a>
+        <div class="links">
+          <a href="/docs/getting-started/">Docs</a>
+          <a href={`${wiki}/How-To-Guides`}>Guides</a>
+          <a href={`${repo}/releases`}>Releases</a>
+          <a href={repo}>GitHub</a>
+        </div>
+        <a class="gh" href={repo}>View on GitHub</a>
+      </div>
+    </nav>
+
+    <main id="main">
+      <section class="wrap hero">
+        <div class="pitch">
+          <p class="eyebrow mono">the problem, on screen</p>
+          <h1>The dub says one thing. The subtitles say <span class="hl">another</span>.</h1>
+          <p class="sub">
+            Most anime subs translate the Japanese script, not the English dub. DubTitlerr listens to the <b>dub audio</b>,
+            repairs what Whisper mishears, and merges the <b>signs and songs</b> into the same track.
+          </p>
+
+          <div class="snippet">
+            <div class="head mono">
+              <span># docker compose, one container</span>
+              <button class="copy mono" type="button" data-copy={install} hidden>copy</button>
+            </div>
+            <pre class="mono"><code>{install.split('\n').map((l, i) => (
+              <>{i > 0 && '\n'}{l.startsWith('#') ? <span class="c">{l}</span> : <><span class="p" aria-hidden="true">$ </span>{l}</>}</>
+            ))}</code></pre>
+            <p class="then mono">then open <span>http://&lt;host&gt;:8842/review/setup</span></p>
+          </div>
+          <p class="more"><a href="/docs/getting-started/">Requirements and setup &rarr;</a></p>
+        </div>
+
+        <div class="demo">
+          <!-- The before/after toggle: two native radio buttons. Click, touch and the arrow keys work without any script;
+               CSS below swaps the subtitle line and the active card. -->
+          <input class="vh" type="radio" name="view" id="v-raw" checked />
+          <input class="vh" type="radio" name="view" id="v-rep" />
+          <div class="toggle mono" role="group" aria-label="Show the line as">
+            <label for="v-raw" class="t-raw">raw whisper</label>
+            <label for="v-rep" class="t-rep">repaired dubtitle</label>
+          </div>
+
+          <div class="frame" role="img" aria-label="A still from an episode with the English dub subtitle shown at the bottom">
+            <div class="still" aria-hidden="true"><span class="sun"></span><span class="ridge r1"></span><span class="ridge r2"></span></div>
+            <div class="fbadge mono" aria-hidden="true">S02E07 · 12:41 · english dub</div>
+            <p class="subline" aria-live="polite">
+              <span class="raw-only"><span class="w">Kay Lynn</span>, the gate opens on the third moon.</span>
+              <span class="rep-only"><span class="w">Kaelin</span>, the gate opens on the third moon.</span>
+            </p>
+          </div>
+
+          <div class="compare">
+            <div class="card rawc">
+              <div class="tag mono"><span class="d"></span>raw whisper · low confidence</div>
+              <p>"<span class="w">Kay Lynn</span>, the gate opens on the third moon."</p>
+              <div class="note mono">a name Whisper heard as two words</div>
+            </div>
+            <div class="card repc">
+              <div class="tag mono"><span class="d"></span>repaired dubtitle · glossary + llm</div>
+              <p>"<span class="w">Kaelin</span>, the gate opens on the third moon."</p>
+              <div class="note mono">glossary: Kay Lynn → Kaelin · queued for your review</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="strip">
+        <div class="wrap">
+          <h2 class="label mono">how it works</h2>
+          <ol class="steps">
+            <li class="step">
+              <div class="num mono" aria-hidden="true">1</div>
+              <div>
+                <h3>Transcribe the dub</h3>
+                <p>Whisper large-v3-turbo reads the English dub audio and reflows it into clean cards: two lines, 42 characters, never shown before they're spoken.</p>
+              </div>
+            </li>
+            <li class="step">
+              <div class="num mono" aria-hidden="true">2</div>
+              <div>
+                <h3>Repair and review</h3>
+                <p>Names fixed from a per-show glossary mined from your files and checked against the show's wiki; weak lines repaired through any OpenAI-compatible endpoint, then queued for you to review.</p>
+              </div>
+            </li>
+            <li class="step">
+              <div class="num mono" aria-hidden="true">3</div>
+              <div>
+                <h3>Merge and deliver</h3>
+                <p>Signs and songs merged into the same track, muxed into the MKV as the default Dubtitles track with its fonts, and Plex refreshed as each episode finishes.</p>
+              </div>
+            </li>
+          </ol>
+          <ul class="integrations mono" aria-label="Works with">
+            <li>Sonarr</li><li>Radarr</li><li>Plex</li><li>llama.cpp</li><li>Ollama</li><li>OpenAI-compatible</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap footin">
+        <b>DubTitlerr</b> <span class="beta mono">BETA</span> <a class="mono" href={`${repo}/blob/main/LICENSE`}>GPL-3.0</a>
+        <span class="own">For media you own, for personal viewing.</span>
+        <div class="links">
+          <a href="/docs/getting-started/">Docs</a>
+          <a href={`${wiki}/How-To-Guides`}>Guides</a>
+          <a href={`${repo}/releases`}>Releases</a>
+          <a href={repo}>GitHub</a>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      // The one script: copy the install block. Without it (or without clipboard access) the button stays hidden.
+      for (const b of document.querySelectorAll('button[data-copy]')) {
+        if (!navigator.clipboard) continue;
+        b.hidden = false;
+        b.addEventListener('click', () =>
+          navigator.clipboard.writeText(b.dataset.copy).then(
+            () => { b.textContent = 'copied'; setTimeout(() => (b.textContent = 'copy'), 1500); },
+            () => { b.textContent = 'select and copy'; },
+          ),
+        );
+      }
+    </script>
+
+    <style is:global>
+      :root {
+        --bg: #0b0a10; --panel: #141220; --panel2: #0f0d18; --line: #241f36;
+        --text: #f0edf8; --muted: #a39bb8; --dim: #8a82a2;
+        --mint: #6ee7b7; --raw: #fca5a5; --violet: #a78bfa; --blue: #93c5fd;
+        color-scheme: dark;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif; }
+      a { color: inherit; text-decoration: none; }
+      a:focus-visible, button:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; border-radius: 6px; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .wrap { width: 100%; max-width: 1560px; margin: 0 auto; padding: 0 48px; }
+      .skip { position: absolute; left: -999px; top: 8px; background: var(--mint); color: var(--bg); padding: 6px 10px; border-radius: 6px; z-index: 9; }
+      .skip:focus { left: 8px; }
+      .vh { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+      nav { border-bottom: 1px solid var(--line); background: rgba(11, 10, 16, 0.9); }
+      .navin { height: 64px; display: flex; align-items: center; gap: 30px; }
+      .logo { display: flex; align-items: center; gap: 9px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+      .logo .mark { width: 22px; height: 22px; border-radius: 7px; background: linear-gradient(135deg, var(--mint), var(--violet)); display: grid; place-items: center; font-size: 12px; color: var(--bg); font-weight: 900; }
+      .links { display: flex; gap: 26px; font-size: 14px; color: var(--muted); }
+      .links a:hover { color: var(--text); }
+      .gh { margin-left: auto; font-size: 13px; border: 1px solid var(--line); border-radius: 8px; padding: 7px 13px; background: var(--panel); }
+      .gh:hover { border-color: #3a3354; }
+
+      .hero { display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 44px; padding-top: 44px; padding-bottom: 40px; align-items: start; }
+      .eyebrow { font-size: 11.5px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--mint); margin-bottom: 14px; }
+      h1 { font-size: clamp(33px, 3.1vw, 60px); line-height: 1.07; letter-spacing: -0.03em; font-weight: 760; max-width: 15ch; }
+      h1 .hl { background: linear-gradient(90deg, var(--mint), var(--blue)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      .sub { margin-top: 16px; font-size: clamp(14.5px, 1.08vw, 19px); line-height: 1.6; color: var(--muted); max-width: 56ch; }
+      .sub b { color: var(--text); font-weight: 600; }
+
+      .snippet { margin-top: 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); overflow: hidden; }
+      .snippet .head { display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-bottom: 1px solid var(--line); font-size: 11px; color: var(--dim); }
+      .copy { margin-left: auto; color: var(--mint); background: none; border: 0; font-size: 11px; cursor: pointer; padding: 4px 6px; min-height: 28px; }
+      .snippet pre { padding: 11px 14px 4px; font-size: 12px; line-height: 1.7; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+      .snippet .p { color: var(--mint); }
+      .snippet .c { color: var(--dim); }
+      .then { padding: 2px 14px 12px; font-size: 12px; color: var(--dim); }
+      .then span { color: var(--text); }
+      .more { margin-top: 12px; font-size: 13.5px; color: var(--mint); }
+      .more a:hover { text-decoration: underline; }
+
+      .toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); padding: 4px; gap: 4px; font-size: 12.5px; }
+      .toggle label { padding: 8px 12px; border-radius: 7px; color: var(--dim); cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+      .toggle label:hover { color: var(--muted); }
+      #v-raw:checked ~ .toggle .t-raw { background: var(--panel); color: var(--raw); box-shadow: inset 0 0 0 1px var(--line); font-weight: 600; }
+      #v-rep:checked ~ .toggle .t-rep { background: var(--panel); color: var(--mint); box-shadow: inset 0 0 0 1px var(--line); font-weight: 600; }
+      #v-raw:focus-visible ~ .toggle .t-raw, #v-rep:focus-visible ~ .toggle .t-rep { outline: 2px solid var(--mint); outline-offset: 2px; }
+
+      .frame { margin-top: 14px; position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+        background: radial-gradient(120% 90% at 18% 12%, #33255c 0%, transparent 55%), radial-gradient(100% 90% at 88% 82%, #0f3b36 0%, transparent 55%), linear-gradient(160deg, #1a1630, #0d0c16 70%); }
+      /* the still: an abstract dusk, a low sun behind two ridgelines. No show art. */
+      .still { position: absolute; inset: 0; }
+      .still .sun { position: absolute; width: 34%; aspect-ratio: 1; left: 56%; top: 26%; border-radius: 50%; background: radial-gradient(circle at 50% 45%, #f6d3a8 0%, #e79a8f 38%, rgba(167, 139, 250, 0.25) 64%, transparent 72%); filter: blur(1px); opacity: 0.85; }
+      .still .ridge { position: absolute; left: -5%; right: -5%; bottom: 0; }
+      .still .r1 { height: 46%; background: linear-gradient(180deg, #2a2148, #15122a); clip-path: polygon(0 58%, 14% 40%, 27% 52%, 41% 30%, 55% 48%, 68% 36%, 82% 50%, 100% 34%, 100% 100%, 0 100%); opacity: 0.9; }
+      .still .r2 { height: 32%; background: linear-gradient(180deg, #123a35, #0b1614); clip-path: polygon(0 40%, 18% 62%, 33% 44%, 50% 66%, 64% 48%, 80% 64%, 100% 46%, 100% 100%, 0 100%); }
+      .fbadge { position: absolute; top: 10px; left: 12px; font-size: 10.5px; letter-spacing: 0.08em; color: #cfc9e0; background: rgba(10, 8, 16, 0.6); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 5px; padding: 3px 7px; }
+      .subline { position: absolute; left: 34px; right: 34px; bottom: 22px; text-align: center; font-size: clamp(15px, 1.25vw, 24px); font-weight: 600; line-height: 1.4; padding: 8px 14px; border-radius: 6px; background: rgba(8, 7, 12, 0.72); text-shadow: 0 2px 6px #000; color: #fff; }
+      .subline .raw-only .w { color: var(--raw); text-decoration: underline wavy rgba(252, 165, 165, 0.7); text-underline-offset: 4px; }
+      .subline .rep-only .w { color: var(--mint); }
+      .rep-only { display: none; }
+      #v-rep:checked ~ .frame .raw-only { display: none; }
+      #v-rep:checked ~ .frame .rep-only { display: inline; }
+
+      .compare { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+      .card { border: 1px solid var(--line); border-radius: 9px; background: var(--panel2); padding: 11px 13px; transition: opacity 0.15s, border-color 0.15s; }
+      .card .tag { display: flex; align-items: center; gap: 7px; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 7px; color: var(--dim); }
+      .card .tag .d { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); }
+      .card p { font-size: clamp(13.5px, 0.95vw, 17px); line-height: 1.55; color: #ddd6ec; }
+      .card .note { font-size: 11px; color: var(--dim); margin-top: 6px; }
+      .card { opacity: 0.45; }
+      #v-raw:checked ~ .compare .rawc, #v-rep:checked ~ .compare .repc { opacity: 1; }
+      #v-raw:checked ~ .compare .rawc { border-color: #4a2626; }
+      #v-raw:checked ~ .compare .rawc .tag { color: var(--raw); }
+      #v-raw:checked ~ .compare .rawc .tag .d { background: var(--raw); }
+      .rawc p .w { color: var(--raw); }
+      #v-rep:checked ~ .compare .repc { border-color: #1f4a3c; }
+      #v-rep:checked ~ .compare .repc .tag { color: var(--mint); }
+      #v-rep:checked ~ .compare .repc .tag .d { background: var(--mint); }
+      .repc p .w { color: var(--mint); font-weight: 600; }
+
+      .strip { border-top: 1px solid var(--line); background: var(--panel2); padding: 24px 0 28px; }
+      .strip .label { font-size: 11px; font-weight: 400; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); margin-bottom: 14px; }
+      .steps { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      .step { display: flex; gap: 13px; align-items: flex-start; padding: 4px 0; }
+      .step .num { flex: none; width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line); display: grid; place-items: center; font-size: 12px; color: var(--mint); background: var(--bg); }
+      .step h3 { font-size: clamp(14.5px, 1vw, 18px); margin-bottom: 5px; }
+      .step p { font-size: clamp(12.5px, 0.88vw, 16px); line-height: 1.55; color: var(--muted); }
+      .integrations { list-style: none; display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; font-size: 11px; color: var(--dim); }
+      .integrations li { border: 1px solid var(--line); border-radius: 5px; padding: 3px 7px; }
+
+      .footin { display: flex; align-items: center; gap: 16px 24px; padding-top: 22px; padding-bottom: 22px; font-size: 12px; color: var(--dim); flex-wrap: wrap; }
+      .footin > a:hover, .footin .links a:hover { color: var(--text); }
+      footer .links { margin-left: auto; gap: 18px; font-size: 12px; }
+      footer b { color: var(--muted); }
+      .beta { color: #fcd34d; border: 1px solid #3d3320; background: #171208; border-radius: 5px; padding: 2px 7px; font-size: 10.5px; }
+
+      @media (max-width: 820px) {
+        .wrap { padding: 0 20px; }
+        .navin { gap: 16px; }
+        nav .links { display: none; }
+        .hero { grid-template-columns: 1fr; padding-top: 20px; padding-bottom: 22px; gap: 26px; }
+        .snippet pre { font-size: 11px; }
+        .subline { left: 12px; right: 12px; bottom: 12px; padding: 6px 10px; }
+        .compare { grid-template-columns: 1fr; }
+        /* on a phone only the card for the chosen view shows */
+        #v-raw:checked ~ .compare .repc, #v-rep:checked ~ .compare .rawc { display: none; }
+        .toggle label { padding: 10px 14px; }
+        .steps { grid-template-columns: 1fr; gap: 14px; }
+        footer .links { margin-left: 0; gap: 14px; }
+      }
+      @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+    </style>
+  </body>
+</html>
