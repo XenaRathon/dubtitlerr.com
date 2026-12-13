@@ -1,0 +1,18 @@
+{
+  "name": "dubtitlerr-site",
+  "type": "module",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.3",
+    "astro": "^7.5.1"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  }
+}
