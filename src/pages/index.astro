@@ -64,8 +64,8 @@ docker compose up -d`;
               <span># docker compose, one container</span>
               <button class="copy mono" type="button" data-copy={install} hidden>copy</button>
             </div>
-            <pre class="mono"><code>{install.split('\n').map((l, i) => (
-              <>{i > 0 && '\n'}{l.startsWith('#') ? <span class="c">{l}</span> : <><span class="p" aria-hidden="true">$ </span>{l}</>}</>
+            <pre class="mono" tabindex="0" aria-label="Install commands"><code>{install.split('\n').map((l) => (
+              <span class={l.startsWith('#') ? 'ln c' : 'ln'}>{!l.startsWith('#') && <span class="p" aria-hidden="true">$ </span>}{l}</span>
             ))}</code></pre>
             <p class="then mono">then open <span>http://&lt;host&gt;:8842/review/setup</span></p>
           </div>
@@ -174,11 +174,14 @@ docker compose up -d`;
         color-scheme: dark;
       }
       * { box-sizing: border-box; margin: 0; padding: 0; }
+      body { --z: 1; zoom: var(--z); min-height: calc(100dvh / var(--z)); display: flex; flex-direction: column; } /* zoom scales dvh too */
+      main { flex: 1; display: flex; flex-direction: column; }
+      .hero { flex: 1; align-content: start; }
       html, body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif; }
       a { color: inherit; text-decoration: none; }
       a:focus-visible, button:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; border-radius: 6px; }
       .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-      .wrap { width: 100%; max-width: 1560px; margin: 0 auto; padding: 0 48px; }
+      .wrap { width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 48px; }
       .skip { position: absolute; left: -999px; top: 8px; background: var(--mint); color: var(--bg); padding: 6px 10px; border-radius: 6px; z-index: 9; }
       .skip:focus { left: 8px; }
       .vh { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
@@ -193,16 +196,20 @@ docker compose up -d`;
       .gh:hover { border-color: #3a3354; }
 
       .hero { display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 44px; padding-top: 44px; padding-bottom: 40px; align-items: start; }
+      .hero > * { min-width: 0; } /* the install block scrolls inside its column instead of widening it */
       .eyebrow { font-size: 11.5px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--mint); margin-bottom: 14px; }
-      h1 { font-size: clamp(33px, 3.1vw, 60px); line-height: 1.07; letter-spacing: -0.03em; font-weight: 760; max-width: 15ch; }
+      h1 { font-size: 44px; line-height: 1.07; letter-spacing: -0.03em; font-weight: 760; max-width: 15ch; }
       h1 .hl { background: linear-gradient(90deg, var(--mint), var(--blue)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-      .sub { margin-top: 16px; font-size: clamp(14.5px, 1.08vw, 19px); line-height: 1.6; color: var(--muted); max-width: 56ch; }
+      .sub { margin-top: 16px; font-size: 15.5px; line-height: 1.6; color: var(--muted); max-width: 56ch; }
       .sub b { color: var(--text); font-weight: 600; }
 
       .snippet { margin-top: 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); overflow: hidden; }
       .snippet .head { display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-bottom: 1px solid var(--line); font-size: 11px; color: var(--dim); }
       .copy { margin-left: auto; color: var(--mint); background: none; border: 0; font-size: 11px; cursor: pointer; padding: 4px 6px; min-height: 28px; }
-      .snippet pre { padding: 11px 14px 4px; font-size: 12px; line-height: 1.7; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+      .snippet pre { padding: 11px 14px 6px; font-size: 12px; line-height: 1.7; color: var(--text); white-space: pre-wrap; overflow-wrap: normal; word-break: normal; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+      .snippet pre:focus-visible { outline: 2px solid var(--mint); outline-offset: -2px; }
+      .snippet .ln { display: block; padding-left: 4ch; text-indent: -2ch; }
+      .snippet .ln.c { padding-left: 2ch; text-indent: 0; }
       .snippet .p { color: var(--mint); }
       .snippet .c { color: var(--dim); }
       .then { padding: 2px 14px 12px; font-size: 12px; color: var(--dim); }
@@ -221,12 +228,12 @@ docker compose up -d`;
         background: radial-gradient(120% 90% at 18% 12%, #33255c 0%, transparent 55%), radial-gradient(100% 90% at 88% 82%, #0f3b36 0%, transparent 55%), linear-gradient(160deg, #1a1630, #0d0c16 70%); }
       /* the still: an abstract dusk, a low sun behind two ridgelines. No show art. */
       .still { position: absolute; inset: 0; }
-      .still .sun { position: absolute; width: 34%; aspect-ratio: 1; left: 56%; top: 26%; border-radius: 50%; background: radial-gradient(circle at 50% 45%, #f6d3a8 0%, #e79a8f 38%, rgba(167, 139, 250, 0.25) 64%, transparent 72%); filter: blur(1px); opacity: 0.85; }
+      .still .sun { position: absolute; width: 26%; aspect-ratio: 1; left: 60%; top: 30%; border-radius: 50%; background: radial-gradient(circle at 50% 45%, #f6d3a8 0%, #e79a8f 38%, rgba(167, 139, 250, 0.25) 64%, transparent 72%); filter: blur(2px); opacity: 0.6; }
       .still .ridge { position: absolute; left: -5%; right: -5%; bottom: 0; }
       .still .r1 { height: 46%; background: linear-gradient(180deg, #2a2148, #15122a); clip-path: polygon(0 58%, 14% 40%, 27% 52%, 41% 30%, 55% 48%, 68% 36%, 82% 50%, 100% 34%, 100% 100%, 0 100%); opacity: 0.9; }
       .still .r2 { height: 32%; background: linear-gradient(180deg, #123a35, #0b1614); clip-path: polygon(0 40%, 18% 62%, 33% 44%, 50% 66%, 64% 48%, 80% 64%, 100% 46%, 100% 100%, 0 100%); }
       .fbadge { position: absolute; top: 10px; left: 12px; font-size: 10.5px; letter-spacing: 0.08em; color: #cfc9e0; background: rgba(10, 8, 16, 0.6); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 5px; padding: 3px 7px; }
-      .subline { position: absolute; left: 34px; right: 34px; bottom: 22px; text-align: center; font-size: clamp(15px, 1.25vw, 24px); font-weight: 600; line-height: 1.4; padding: 8px 14px; border-radius: 6px; background: rgba(8, 7, 12, 0.72); text-shadow: 0 2px 6px #000; color: #fff; }
+      .subline { position: absolute; left: 34px; right: 34px; bottom: 22px; text-align: center; font-size: 17px; font-weight: 600; line-height: 1.4; padding: 8px 14px; border-radius: 6px; background: rgba(8, 7, 12, 0.72); text-shadow: 0 2px 6px #000; color: #fff; }
       .subline .raw-only .w { color: var(--raw); text-decoration: underline wavy rgba(252, 165, 165, 0.7); text-underline-offset: 4px; }
       .subline .rep-only .w { color: var(--mint); }
       .rep-only { display: none; }
@@ -237,7 +244,7 @@ docker compose up -d`;
       .card { border: 1px solid var(--line); border-radius: 9px; background: var(--panel2); padding: 11px 13px; transition: opacity 0.15s, border-color 0.15s; }
       .card .tag { display: flex; align-items: center; gap: 7px; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 7px; color: var(--dim); }
       .card .tag .d { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); }
-      .card p { font-size: clamp(13.5px, 0.95vw, 17px); line-height: 1.55; color: #ddd6ec; }
+      .card p { font-size: 13.5px; line-height: 1.55; color: #ddd6ec; }
       .card .note { font-size: 11px; color: var(--dim); margin-top: 6px; }
       .card { opacity: 0.45; }
       #v-raw:checked ~ .compare .rawc, #v-rep:checked ~ .compare .repc { opacity: 1; }
@@ -255,8 +262,8 @@ docker compose up -d`;
       .steps { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
       .step { display: flex; gap: 13px; align-items: flex-start; padding: 4px 0; }
       .step .num { flex: none; width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line); display: grid; place-items: center; font-size: 12px; color: var(--mint); background: var(--bg); }
-      .step h3 { font-size: clamp(14.5px, 1vw, 18px); margin-bottom: 5px; }
-      .step p { font-size: clamp(12.5px, 0.88vw, 16px); line-height: 1.55; color: var(--muted); }
+      .step h3 { font-size: 14.5px; margin-bottom: 5px; }
+      .step p { font-size: 12.5px; line-height: 1.55; color: var(--muted); }
       .integrations { list-style: none; display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; font-size: 11px; color: var(--dim); }
       .integrations li { border: 1px solid var(--line); border-radius: 5px; padding: 3px 7px; }
 
@@ -270,6 +277,9 @@ docker compose up -d`;
         .wrap { padding: 0 20px; }
         .navin { gap: 16px; }
         nav .links { display: none; }
+        h1 { font-size: 33px; }
+        .sub { font-size: 14.5px; }
+        .subline { font-size: 15px; }
         .hero { grid-template-columns: 1fr; padding-top: 20px; padding-bottom: 22px; gap: 26px; }
         .snippet pre { font-size: 11px; }
         .subline { left: 12px; right: 12px; bottom: 12px; padding: 6px 10px; }
@@ -279,6 +289,17 @@ docker compose up -d`;
         .toggle label { padding: 10px 14px; }
         .steps { grid-template-columns: 1fr; gap: 14px; }
         footer .links { margin-left: 0; gap: 14px; }
+      }
+      /* big screens (a desktop monitor, a foldable's inner screen): the same layout, scaled up as a whole */
+      @media (min-width: 1800px) { body { --z: 1.25; } }
+      @media (min-width: 2100px) { body { --z: 1.45; } }
+      /* tall and wide (a foldable's inner screen): pitch and demo stack, so the page uses the height */
+      @media (min-width: 1500px) and (max-aspect-ratio: 1/1) {
+        .hero { grid-template-columns: 1fr; gap: 36px; }
+        .pitch { display: grid; grid-template-columns: 1fr 1fr; column-gap: 44px; align-items: start; }
+        .pitch > .eyebrow, .pitch > h1, .pitch > .sub { grid-column: 1; }
+        .pitch > .snippet { grid-column: 2; grid-row: 1 / 3; margin-top: 0; align-self: start; }
+        .pitch > .more { grid-column: 2; grid-row: 3; align-self: start; }
       }
       @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
     </style>
