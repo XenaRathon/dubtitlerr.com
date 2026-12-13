@@ -29,9 +29,6 @@ Then open `http://<host>:8842/review/setup` to create the admin account.
 
 Repair also needs a model endpoint, either one you run or a hosted API. The full setup, from model server to your first muxed show, is in the wiki's [Your first show](https://github.com/XenaRathon/DubTitlerr/wiki/Your-First-Show).
 
-## Next
-
-- [Configuration](/docs/configuration/): where the settings live.
-- [Releases](https://github.com/XenaRathon/DubTitlerr/releases): image tags to pin.
+Image tags to pin are listed under [Releases](https://github.com/XenaRathon/DubTitlerr/releases).
 
 DubTitlerr is for media you own, for personal viewing. It does not fetch, host or distribute video, audio or subtitles.

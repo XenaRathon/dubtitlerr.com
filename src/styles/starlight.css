@@ -6,12 +6,12 @@
   --sl-color-accent: #34b88a;
   --sl-color-accent-high: #b9f5dc;
 }
-:root[data-theme='dark'] {
+:root[data-theme="dark"] {
   --sl-color-black: #0b0a10;
   --sl-color-gray-6: #141220;
   --sl-color-gray-5: #241f36;
 }
-:root[data-theme='light'] {
+:root[data-theme="light"] {
   --sl-color-accent-low: #cdf5e4;
   --sl-color-accent: #0f7a57;
   --sl-color-accent-high: #0b3d2d;
