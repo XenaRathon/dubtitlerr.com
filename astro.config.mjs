@@ -13,7 +13,7 @@ export default defineConfig({
     starlight({
       title: "DubTitlerr",
       description:
-        "Self-hosted English subtitles that match the anime dub: Whisper transcribes the dub audio, a glossary and an LLM repair weak lines, and signs and songs merge into the same track.",
+        "Self-hosted English subtitles that match the anime dub: Whisper transcribes the dub audio, a per-show glossary fixes names, a model behind any OpenAI-compatible endpoint repairs weak lines, and signs and songs merge into the same track.",
       favicon: "/favicon.svg",
       logo: { src: "./src/assets/mark.svg", alt: "" },
       customCss: ["./src/styles/starlight.css"],

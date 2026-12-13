@@ -4,7 +4,7 @@ The project site for [DubTitlerr](https://github.com/XenaRathon/DubTitlerr): a b
 
 ## Build and preview
 
-Needs Node.js 20 or later.
+Needs Node.js 22.23.4 or later (Astro 7's minimum; `package.json` declares it under `engines`).
 
 ```sh
 npm ci            # install the exact dependency versions in package-lock.json

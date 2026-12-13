@@ -3,7 +3,7 @@ title: Getting started
 description: Install DubTitlerr with Docker Compose, create the admin account, and point it at a repair model.
 ---
 
-DubTitlerr runs as one long-lived container that watches your anime library. For every show with an English dub it transcribes the dub, repairs weak lines, merges the signs and songs, and muxes the result into the file as a default **Dubtitles** track.
+DubTitlerr runs as one long-lived container that watches your anime library. For every show with an English dub it transcribes the dub, fixes names from a per-show glossary, repairs weak lines where the show's own English subtitles give it something to anchor on, merges the signs and songs, and muxes the result into the file as a default **Dubtitles** track.
 
 :::caution[Beta]
 DubTitlerr is in beta. Version stamps may be invalidated without notice, so pin your image tag (for example `ghcr.io/xenarathon/dubtitlerr:v0.3.0`) instead of `:latest`.

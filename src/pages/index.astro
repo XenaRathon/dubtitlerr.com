@@ -5,7 +5,7 @@ const repo = 'https://github.com/XenaRathon/DubTitlerr';
 const wiki = `${repo}/wiki`;
 const title = 'DubTitlerr: subtitles that match the English dub';
 const description =
-  'Most anime subtitles translate the Japanese script, not the English dub. DubTitlerr transcribes the dub audio, repairs what Whisper mishears, and merges the signs and songs into the same track. Self-hosted, GPL-3.0.';
+  'Most anime subtitles translate the Japanese script, not the English dub. DubTitlerr transcribes the dub audio, fixes the names Whisper mishears, and merges the signs and songs into the same track. Self-hosted, GPL-3.0.';
 const site = Astro.site ?? new URL('https://dubtitlerr.com');
 const canonical = new URL('/', site).href;
 const ogImage = new URL('/og.png', site).href;
@@ -51,38 +51,26 @@ docker compose up -d`;
 
     <main id="main">
       <section class="wrap hero">
-        <div class="pitch">
+        <div class="top">
           <p class="eyebrow mono">the problem, on screen</p>
           <h1>The dub says one thing. The subtitles say <span class="hl">another</span>.</h1>
           <p class="sub">
             Most anime subs translate the Japanese script, not the English dub. DubTitlerr listens to the <b>dub audio</b>,
-            repairs what Whisper mishears, and merges the <b>signs and songs</b> into the same track.
+            fixes the names Whisper mishears, and merges the <b>signs and songs</b> into the same track.
           </p>
-
-          <div class="snippet">
-            <div class="head mono">
-              <span># docker compose, one container</span>
-              <button class="copy mono" type="button" data-copy={install} hidden>copy</button>
-            </div>
-            <pre class="mono" tabindex="0" aria-label="Install commands"><code>{install.split('\n').map((l) => (
-              <span class={l.startsWith('#') ? 'ln c' : 'ln'}>{!l.startsWith('#') && <span class="p" aria-hidden="true">$ </span>}{l}</span>
-            ))}</code></pre>
-            <p class="then mono">then open <span>http://&lt;host&gt;:8842/review/setup</span></p>
-          </div>
-          <p class="more"><a href="/docs/getting-started/">Requirements and setup &rarr;</a></p>
+          <p class="betaline"><span class="beta mono">BETA</span> Not every show has been validated end to end yet. Pin your image tag, and <a href={`${repo}/issues`}>file an issue</a> if something looks wrong.</p>
         </div>
 
         <div class="demo">
-          <!-- The before/after toggle: two native radio buttons. Click, touch and the arrow keys work without any script;
-               CSS below swaps the subtitle line and the active card. -->
-          <input class="vh" type="radio" name="view" id="v-raw" checked />
-          <input class="vh" type="radio" name="view" id="v-rep" />
-          <div class="toggle mono" role="group" aria-label="Show the line as">
-            <label for="v-raw" class="t-raw">raw whisper</label>
-            <label for="v-rep" class="t-rep">repaired dubtitle</label>
-          </div>
+          <!-- The before/after toggle: two native radio buttons in a fieldset. Click, touch and the arrow keys work without
+               any script; CSS (:has) swaps the subtitle line and the active card. -->
+          <fieldset class="toggle mono">
+            <legend class="vh">Show the line as</legend>
+            <input class="vh" type="radio" name="view" id="v-raw" checked /><label for="v-raw" class="t-raw">raw whisper</label>
+            <input class="vh" type="radio" name="view" id="v-rep" /><label for="v-rep" class="t-rep">repaired dubtitle</label>
+          </fieldset>
 
-          <div class="frame" role="img" aria-label="A still from an episode with the English dub subtitle shown at the bottom">
+          <div class="frame">
             <div class="still" aria-hidden="true"><span class="sun"></span><span class="ridge r1"></span><span class="ridge r2"></span></div>
             <div class="fbadge mono" aria-hidden="true">S02E07 · 12:41 · english dub</div>
             <p class="subline" aria-live="polite">
@@ -104,6 +92,21 @@ docker compose up -d`;
             </div>
           </div>
         </div>
+
+        <div class="install">
+          <div class="snippet">
+            <div class="head mono">
+              <span># docker compose, one container</span>
+              <button class="copy mono" type="button" data-copy={install} hidden>copy</button>
+            </div>
+            <pre class="mono" tabindex="0" aria-label="Install commands"><code>{install.split('\n').map((l) => (
+              <span class={l.startsWith('#') ? 'ln c' : 'ln'}>{!l.startsWith('#') && <span class="p" aria-hidden="true">$ </span>}{l}</span>
+            ))}</code></pre>
+            <p class="then mono">then open <span>http://&lt;host&gt;:8842/review/setup</span></p>
+          </div>
+          <p class="more"><a href="/docs/getting-started/">Requirements and setup &rarr;</a></p>
+        </div>
+
       </section>
 
       <section class="strip">
@@ -114,14 +117,14 @@ docker compose up -d`;
               <div class="num mono" aria-hidden="true">1</div>
               <div>
                 <h3>Transcribe the dub</h3>
-                <p>Whisper large-v3-turbo reads the English dub audio and reflows it into clean cards: two lines, 42 characters, never shown before they're spoken.</p>
+                <p>Whisper large-v3-turbo reads the English dub audio and reflows it into clean cards of up to two lines and 42 characters, never shown before they're spoken.</p>
               </div>
             </li>
             <li class="step">
               <div class="num mono" aria-hidden="true">2</div>
               <div>
                 <h3>Repair and review</h3>
-                <p>Names fixed from a per-show glossary mined from your files and checked against the show's wiki; weak lines repaired through any OpenAI-compatible endpoint, then queued for you to review.</p>
+                <p>Names fixed from a per-show glossary mined from your files and checked against the show's wiki. Weak lines repaired through any OpenAI-compatible endpoint, anchored on the show's own English subtitles (a show without them is left alone unless you opt in), then queued for you to review.</p>
               </div>
             </li>
             <li class="step">
@@ -174,7 +177,7 @@ docker compose up -d`;
         color-scheme: dark;
       }
       * { box-sizing: border-box; margin: 0; padding: 0; }
-      body { --z: 1; zoom: var(--z); min-height: calc(100dvh / var(--z)); display: flex; flex-direction: column; } /* zoom scales dvh too */
+      body { min-height: 100dvh; display: flex; flex-direction: column; }
       main { flex: 1; display: flex; flex-direction: column; }
       .hero { flex: 1; align-content: start; }
       html, body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif; }
@@ -197,6 +200,11 @@ docker compose up -d`;
 
       .hero { display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 44px; padding-top: 44px; padding-bottom: 40px; align-items: start; }
       .hero > * { min-width: 0; } /* the install block scrolls inside its column instead of widening it */
+      .hero { grid-template-areas: 'top demo' 'install demo'; grid-template-rows: auto 1fr; row-gap: 0; }
+      .top { grid-area: top; } .demo { grid-area: demo; } .install { grid-area: install; }
+      .betaline { margin-top: 14px; font-size: 13.5px; line-height: 1.55; color: var(--muted); max-width: 60ch; }
+      .betaline .beta { margin-right: 6px; }
+      .betaline a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
       .eyebrow { font-size: 11.5px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--mint); margin-bottom: 14px; }
       h1 { font-size: 44px; line-height: 1.07; letter-spacing: -0.03em; font-weight: 760; max-width: 15ch; }
       h1 .hl { background: linear-gradient(90deg, var(--mint), var(--blue)); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -217,12 +225,12 @@ docker compose up -d`;
       .more { margin-top: 12px; font-size: 13.5px; color: var(--mint); }
       .more a:hover { text-decoration: underline; }
 
-      .toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); padding: 4px; gap: 4px; font-size: 12.5px; }
+      .toggle { min-width: 0; display: inline-flex; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); padding: 4px; gap: 4px; font-size: 12.5px; }
       .toggle label { padding: 8px 12px; border-radius: 7px; color: var(--dim); cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
       .toggle label:hover { color: var(--muted); }
-      #v-raw:checked ~ .toggle .t-raw { background: var(--panel); color: var(--raw); box-shadow: inset 0 0 0 1px var(--line); font-weight: 600; }
-      #v-rep:checked ~ .toggle .t-rep { background: var(--panel); color: var(--mint); box-shadow: inset 0 0 0 1px var(--line); font-weight: 600; }
-      #v-raw:focus-visible ~ .toggle .t-raw, #v-rep:focus-visible ~ .toggle .t-rep { outline: 2px solid var(--mint); outline-offset: 2px; }
+      .demo:has(#v-raw:checked) .t-raw { background: var(--panel); color: var(--raw); box-shadow: inset 0 0 0 1px var(--line); font-weight: 600; }
+      .demo:has(#v-rep:checked) .t-rep { background: var(--panel); color: var(--mint); box-shadow: inset 0 0 0 1px var(--line); font-weight: 600; }
+      #v-raw:focus-visible + label, #v-rep:focus-visible + label { outline: 2px solid var(--mint); outline-offset: 2px; }
 
       .frame { margin-top: 14px; position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
         background: radial-gradient(120% 90% at 18% 12%, #33255c 0%, transparent 55%), radial-gradient(100% 90% at 88% 82%, #0f3b36 0%, transparent 55%), linear-gradient(160deg, #1a1630, #0d0c16 70%); }
@@ -237,24 +245,25 @@ docker compose up -d`;
       .subline .raw-only .w { color: var(--raw); text-decoration: underline wavy rgba(252, 165, 165, 0.7); text-underline-offset: 4px; }
       .subline .rep-only .w { color: var(--mint); }
       .rep-only { display: none; }
-      #v-rep:checked ~ .frame .raw-only { display: none; }
-      #v-rep:checked ~ .frame .rep-only { display: inline; }
+      .demo:has(#v-rep:checked) .frame .raw-only { display: none; }
+      .demo:has(#v-rep:checked) .frame .rep-only { display: inline; }
 
       .compare { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-      .card { border: 1px solid var(--line); border-radius: 9px; background: var(--panel2); padding: 11px 13px; transition: opacity 0.15s, border-color 0.15s; }
+      .card { border: 1px solid var(--line); border-radius: 9px; background: var(--panel2); padding: 11px 13px; transition: border-color 0.15s; }
       .card .tag { display: flex; align-items: center; gap: 7px; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 7px; color: var(--dim); }
       .card .tag .d { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); }
-      .card p { font-size: 13.5px; line-height: 1.55; color: #ddd6ec; }
+      .card p { font-size: 13.5px; line-height: 1.55; }
       .card .note { font-size: 11px; color: var(--dim); margin-top: 6px; }
-      .card { opacity: 0.45; }
-      #v-raw:checked ~ .compare .rawc, #v-rep:checked ~ .compare .repc { opacity: 1; }
-      #v-raw:checked ~ .compare .rawc { border-color: #4a2626; }
-      #v-raw:checked ~ .compare .rawc .tag { color: var(--raw); }
-      #v-raw:checked ~ .compare .rawc .tag .d { background: var(--raw); }
+      /* the inactive card stays readable (WCAG 4.5:1): only its border and label lose their colour, its text turns --muted */
+      .card p { color: var(--muted); }
+      .demo:has(#v-raw:checked) .compare .rawc p, .demo:has(#v-rep:checked) .compare .repc p { color: #ddd6ec; }
+      .demo:has(#v-raw:checked) .compare .rawc { border-color: #4a2626; }
+      .demo:has(#v-raw:checked) .compare .rawc .tag { color: var(--raw); }
+      .demo:has(#v-raw:checked) .compare .rawc .tag .d { background: var(--raw); }
       .rawc p .w { color: var(--raw); }
-      #v-rep:checked ~ .compare .repc { border-color: #1f4a3c; }
-      #v-rep:checked ~ .compare .repc .tag { color: var(--mint); }
-      #v-rep:checked ~ .compare .repc .tag .d { background: var(--mint); }
+      .demo:has(#v-rep:checked) .compare .repc { border-color: #1f4a3c; }
+      .demo:has(#v-rep:checked) .compare .repc .tag { color: var(--mint); }
+      .demo:has(#v-rep:checked) .compare .repc .tag .d { background: var(--mint); }
       .repc p .w { color: var(--mint); font-weight: 600; }
 
       .strip { border-top: 1px solid var(--line); background: var(--panel2); padding: 24px 0 28px; }
@@ -280,26 +289,15 @@ docker compose up -d`;
         h1 { font-size: 33px; }
         .sub { font-size: 14.5px; }
         .subline { font-size: 15px; }
-        .hero { grid-template-columns: 1fr; padding-top: 20px; padding-bottom: 22px; gap: 26px; }
+        .hero { grid-template-columns: 1fr; grid-template-areas: 'top' 'demo' 'install'; grid-template-rows: auto; padding-top: 20px; padding-bottom: 22px; gap: 22px; }
         .snippet pre { font-size: 11px; }
         .subline { left: 12px; right: 12px; bottom: 12px; padding: 6px 10px; }
         .compare { grid-template-columns: 1fr; }
         /* on a phone only the card for the chosen view shows */
-        #v-raw:checked ~ .compare .repc, #v-rep:checked ~ .compare .rawc { display: none; }
+        .demo:has(#v-raw:checked) .compare .repc, .demo:has(#v-rep:checked) .compare .rawc { display: none; }
         .toggle label { padding: 10px 14px; }
         .steps { grid-template-columns: 1fr; gap: 14px; }
         footer .links { margin-left: 0; gap: 14px; }
-      }
-      /* big screens (a desktop monitor, a foldable's inner screen): the same layout, scaled up as a whole */
-      @media (min-width: 1800px) { body { --z: 1.25; } }
-      @media (min-width: 2100px) { body { --z: 1.45; } }
-      /* tall and wide (a foldable's inner screen): pitch and demo stack, so the page uses the height */
-      @media (min-width: 1500px) and (max-aspect-ratio: 1/1) {
-        .hero { grid-template-columns: 1fr; gap: 36px; }
-        .pitch { display: grid; grid-template-columns: 1fr 1fr; column-gap: 44px; align-items: start; }
-        .pitch > .eyebrow, .pitch > h1, .pitch > .sub { grid-column: 1; }
-        .pitch > .snippet { grid-column: 2; grid-row: 1 / 3; margin-top: 0; align-self: start; }
-        .pitch > .more { grid-column: 2; grid-row: 3; align-self: start; }
       }
       @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
     </style>
