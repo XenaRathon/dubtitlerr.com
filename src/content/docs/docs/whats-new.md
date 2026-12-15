@@ -1,0 +1,68 @@
+---
+title: What's new
+description: DubTitlerr 0.4.1 adds an optional publish gate and possessive name fixes. 0.4.0 saved subtitles beside the video by default and added mux backups and run status.
+---
+
+0.4.1 is a small release on top of 0.4.0. It needs no upgrade steps. The 0.4.0 section below still applies if you are coming from 0.3.0. This page summarizes the changelog ([0.4.1](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.1/CHANGELOG.md#041---2026-12-15), [0.4.0](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.1/CHANGELOG.md#040---2026-12-15)); the changelog and the [wiki](https://github.com/XenaRathon/DubTitlerr/wiki) have the detail.
+
+## 0.4.1
+
+Nothing in 0.4.1 changes where your files go, bumps `TEXT_VERSION` or needs a setting changed first.
+
+### An optional publish gate
+
+Before a subtitle is delivered, in sidecar and mux mode alike, the merge pass can check it. `PUBLISH_GATE` is `report`, `enforce` or `off`:
+
+- `report` (the default) logs each finding, writes a record beside the episode and delivers anyway.
+- `enforce` also refuses to deliver a subtitle that fails. The video is untouched, and the refusal holds until the subtitle changes or you change the mode or a threshold.
+- `off` skips the check.
+
+The checks cover how much of the episode the subtitle reaches, cards per minute, line and card length and duration, punctuation, lowercase cards after a sentence end, a late first cue, and names the show's glossary lists as known mishearings. **The thresholds are the SaxxyToo fork's values, measured on their library and not tuned on ours.** Run `report` first and read the findings before you switch to `enforce`. Set the gate in the container environment; the Settings page lists it read-only. The [Reference](https://github.com/XenaRathon/DubTitlerr/wiki/Reference#publish-gate) has every threshold and its default.
+
+Ported from SaxxyToo's fork. Thank you, SaxxyToo.
+
+### Possessive names
+
+A name fix for `Frieren` now also fixes `Freeran's` and `Freerens'`, curly apostrophes included, and keeps the ending as written. A bare plural or a match inside a longer word is left alone. An episode that is already built keeps its old wording until it is rebuilt.
+
+### Developer tools
+
+The optional speech-model bake-off tools are not part of the pipeline. 0.4.1 adds a Gemini entrant (`tools/asr_bakeoff.py --models gemini:<model>`, with the key in `GEMINI_API_KEY`), which uploads the episode's dub audio to Google (on the free tier Google may use it to improve its products, and people may review it), and splits long audio for vocal separation into overlapping windows so peak system RAM follows the window and not the film. The bake-off also survives an aligner failure or a fatal CUDA error without losing finished work. The [how-to guide](https://github.com/XenaRathon/DubTitlerr/wiki/How-To-Guides#compare-speech-models-developer-tools) has the details.
+
+### Smaller changes
+
+CI now also tests on Python 3.10, the version the image runs; source installs still need 3.11 or newer. Vocal-separation cache keys now include the model, segment and chunking settings. Two test-only fixes, a flaky test and the mux tests' free-disk check, change nothing in a running install.
+
+## 0.4.0
+
+0.4.0 is the sidecar release. DubTitlerr now leaves the finished subtitle beside the video by default and rewrites a video only when you ask it to.
+
+### Before you upgrade from 0.3.0
+
+If your library relies on muxed subtitles, do these before you pull 0.4.0 and restart:
+
+1. **Set `OUTPUT_MODE=mux`.** Add `OUTPUT_MODE: mux` to the `environment:` block of your `compose.yaml` (in the 0.4.0 `compose.yaml`, uncomment the `OUTPUT_MODE` line and change its value to `mux`), or pass `-e OUTPUT_MODE=mux` to `docker run`. Compose passes only the variables listed in that block, and 0.3.0's Settings page has no such setting.
+2. **Plan for the re-mux and the backups.** A muxed library re-muxes every video once. Each re-muxed video keeps a hidden backup of the original for 14 days, about twice the disk for those files.
+3. **Set `KEEP_LANGS` if you want Dutch or other tracks kept.** The new default is `eng,en,und,`, and the re-mux strips Dutch from every muxed video. For Dutch, add `KEEP_LANGS: eng,en,dut,nld,nl,und,` the same way, before you upgrade.
+
+Without `OUTPUT_MODE=mux`, every stamped episode is delivered again as a sidecar file, and the old embedded track stays in each video, so your player may list both. The README's [Upgrading from 0.3.0](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.1/README.md#upgrading-from-030) has the same steps.
+
+### Sidecar output is the new default
+
+The finished subtitle is saved beside the video as `<video name>.eng.dubtitles.ass` (or `.srt` when there are no signs). `OUTPUT_MODE` is `sidecar` or `mux`; any other value stops the loops before any work. `OUTPUT_SUFFIX` sets the file name (default `.eng.dubtitles`). A different subtitle file already at that name is moved to `<name>.bak` instead of being overwritten, and a sidecar DubTitlerr already delivered is never rebuilt.
+
+### Mux mode, with backups
+
+Set `OUTPUT_MODE=mux` to embed the track in the video as before. In mux mode the original is backed up to a hidden `.<video name>.dubtitlerr-orig` file right before the replace: a hardlink, or a copy when linking fails and there is room. `MUX_BACKUP_DAYS` (default 14) sets how long it is kept, and `MUX_BACKUP_MIN_FREE_PCT` (default 10) deletes the oldest backups early when the disk runs low. A deleted backup cannot restore the original. If a backup cannot be made, the mux is refused and the original is untouched. Sidecar mode makes no backups.
+
+### See what the builder is doing
+
+- The Runs page has a "Now running" section with a Generate row and a Merge row, showing the show, episode and stage, or idle, unknown or stale.
+- A run request can cover a range of seasons, up to 50.
+- `/healthz` works: it reports unhealthy when nothing has moved for three rescan intervals, so a long first sweep or a closed schedule window is not a false alarm.
+
+### Also in 0.4.0
+
+- On a GPU with no int8 path (a new card such as Blackwell), generate now logs the fix, `COMPUTE_TYPE=float16`, removes the episode's failure marker and stops that pass. Markers left by 0.3.0 stay: set `COMPUTE_TYPE=float16` and delete those `<episode>.dubtitles.fail` files by hand.
+- Bug reports and feature requests are GitHub issue forms.
+- Optional developer tools compare speech models for the bake-off. They are not part of the pipeline.

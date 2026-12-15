@@ -33,6 +33,7 @@ export default defineConfig({
       ],
       sidebar: [
         { label: "Getting started", slug: "docs/getting-started" },
+        { label: "What's new", slug: "docs/whats-new" },
         { label: "Configuration", slug: "docs/configuration" },
         {
           label: "Links",
