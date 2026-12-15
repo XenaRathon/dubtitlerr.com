@@ -3,10 +3,14 @@ title: Getting started
 description: Install DubTitlerr with Docker Compose, create the admin account, and point it at a repair model.
 ---
 
-DubTitlerr runs as one long-lived container that watches your anime library. For every show with an English dub it transcribes the dub, fixes names from a per-show glossary, repairs weak lines where the show's own English subtitles give it something to anchor on, merges the signs and songs, and muxes the result into the file as a default **Dubtitles** track.
+DubTitlerr runs as one long-lived container that watches your anime library. For every show with an English dub it transcribes the dub, fixes names from a per-show glossary, repairs weak lines where the show's own English subtitles give it something to anchor on, merges the signs and songs, and saves the result beside the video as a subtitle file. Your video is not rewritten unless you set `OUTPUT_MODE=mux`, which embeds the result as a default **Dubtitles** track.
+
+:::caution[Upgrading from 0.3.0 with a muxed library]
+0.4.0 saves subtitles beside the video by default instead of muxing them in. **If your library relies on muxed subtitles, set `OUTPUT_MODE=mux` before you upgrade.** A muxed library also re-muxes every video once, keeps a hidden backup of each original for 14 days (about twice the disk for those files), and no longer keeps Dutch tracks by default. That re-mux strips Dutch from every muxed video, so set `KEEP_LANGS` first if you want those tracks. The exact steps are in [Upgrading from 0.3.0](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.1/README.md#upgrading-from-030); see also [what's new](https://dubtitlerr.com/docs/whats-new/).
+:::
 
 :::caution[Beta]
-DubTitlerr is in beta. Version stamps may be invalidated without notice, so pin your image tag (for example `ghcr.io/xenarathon/dubtitlerr:v0.3.0`) instead of `:latest`.
+DubTitlerr is in beta. Version stamps may be invalidated without notice, so pin your image tag (for example `ghcr.io/xenarathon/dubtitlerr:v0.4.1`) instead of `:latest`.
 :::
 
 ## Requirements
@@ -21,13 +25,13 @@ DubTitlerr is in beta. Version stamps may be invalidated without notice, so pin 
 ```sh
 curl -LO https://raw.githubusercontent.com/XenaRathon/DubTitlerr/main/compose.yaml
 curl -L -o .env https://raw.githubusercontent.com/XenaRathon/DubTitlerr/main/.env.example
-# edit .env: MEDIA_ROOT, ANIME_ROOT, and pin DUBTITLERR_TAG=v0.3.0
+# edit .env: MEDIA_ROOT, ANIME_ROOT, and pin DUBTITLERR_TAG=v0.4.1
 docker compose up -d
 ```
 
-Then open `http://<host>:8842/review/setup` to create the admin account.
+Then open `http://<host>:8842/review/setup` to create the admin account. Finished subtitles appear beside each video as `<video name>.eng.dubtitles.ass` (or `.srt` when there are no signs); your video files are not rewritten unless you set `OUTPUT_MODE=mux`.
 
-Repair also needs a model endpoint, either one you run or a hosted API. The full setup, from model server to your first muxed show, is in the wiki's [Your first show](https://github.com/XenaRathon/DubTitlerr/wiki/Your-First-Show).
+Repair also needs a model endpoint, either one you run or a hosted API. The full setup, from model server to your first subtitled show, is in the wiki's [Your first show](https://github.com/XenaRathon/DubTitlerr/wiki/Your-First-Show).
 
 Image tags to pin are listed under [Releases](https://github.com/XenaRathon/DubTitlerr/releases).
 

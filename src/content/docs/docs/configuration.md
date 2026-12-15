@@ -7,6 +7,8 @@ Every setting the pipeline reads is listed in the web UI under **Settings**, in 
 
 Under **Connections** you register named LLM endpoints (llama.cpp, Ollama or any OpenAI-compatible API) with write-only keys, test them, and assign them per pipeline stage.
 
+Since 0.4.1, `PUBLISH_GATE` sets what happens when a finished subtitle fails the publish gate's checks before delivery. `report` (the default) logs and records the findings and delivers anyway, `enforce` refuses to deliver a failing subtitle, and `off` skips the check. Each numeric limit has its own `PUBLISH_GATE_*` variable, except the latest allowed first cue (290 seconds), which is fixed. Set the gate and its thresholds in the container environment; the Settings page lists them read-only. The thresholds are values from the SaxxyToo fork, not yet tuned on our library, so run `report` first. The [Reference](https://github.com/XenaRathon/DubTitlerr/wiki/Reference#publish-gate) lists the thresholds and their defaults.
+
 The full reference, with every environment variable and its default, lives in the wiki for now:
 
 - [Reference](https://github.com/XenaRathon/DubTitlerr/wiki/Reference): every variable, glossary field, sidecar, stage outcome and route.

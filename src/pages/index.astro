@@ -11,8 +11,10 @@ const canonical = new URL('/', site).href;
 const ogImage = new URL('/og.png', site).href;
 const install = `curl -LO https://raw.githubusercontent.com/XenaRathon/DubTitlerr/main/compose.yaml
 curl -L -o .env https://raw.githubusercontent.com/XenaRathon/DubTitlerr/main/.env.example
-# edit .env: MEDIA_ROOT, ANIME_ROOT, and pin DUBTITLERR_TAG=v0.3.0
+# edit .env: MEDIA_ROOT, ANIME_ROOT, and pin DUBTITLERR_TAG=v0.4.1
 docker compose up -d`;
+const changelog = `${repo}/blob/v0.4.1/CHANGELOG.md#041---2026-12-15`;
+const upgrading = `${repo}/blob/v0.4.1/README.md#upgrading-from-030`;
 ---
 
 <!doctype html>
@@ -94,6 +96,15 @@ docker compose up -d`;
         </div>
 
         <div class="install">
+          <aside class="upgrade" aria-labelledby="upgrade-h">
+            <h2 id="upgrade-h" class="mono">Upgrading from 0.3.0 with a muxed library?</h2>
+            <p>
+              0.4.0 saves subtitles beside the video by default instead of muxing them in. <b>If your library relies on muxed subtitles, set <code>OUTPUT_MODE=mux</code> before you upgrade.</b>{' '}
+              A muxed library also re-muxes every video once, keeps a hidden backup of each original for 14 days (about twice the disk for those files), and no longer keeps Dutch tracks by default.
+              That re-mux strips Dutch from every muxed video, so set <code>KEEP_LANGS</code> first if you want those tracks.{' '}
+              <a href={upgrading}>Upgrading from 0.3.0</a> has the exact steps.
+            </p>
+          </aside>
           <div class="snippet">
             <div class="head mono">
               <span># docker compose, one container</span>
@@ -131,10 +142,22 @@ docker compose up -d`;
               <div class="num mono" aria-hidden="true">3</div>
               <div>
                 <h3>Merge and deliver</h3>
-                <p>Signs and songs merged into the same track, muxed into the MKV as the default Dubtitles track with its fonts, and Plex refreshed as each episode finishes.</p>
+                <p>Signs and songs merged into the same track and saved beside the video as a subtitle file by default. Set <code>OUTPUT_MODE=mux</code> to embed it in the file as the default Dubtitles track instead. Plex is refreshed as each episode finishes.</p>
               </div>
             </li>
           </ol>
+          <h2 class="label mono news-label">new in 0.4.1</h2>
+          <ul class="news news-two">
+            <li>
+              <h3>An optional publish gate</h3>
+              <p>Before a subtitle is delivered, DubTitlerr can check it: coverage, line and card length, punctuation and known name mishearings. It only reports by default; <code>PUBLISH_GATE=enforce</code> refuses to deliver a subtitle that fails.</p>
+            </li>
+            <li>
+              <h3>Possessive names</h3>
+              <p>A name fix for <code>Frieren</code> now also fixes <code>Freeran's</code> and <code>Freerens'</code>, keeping the ending as written.</p>
+            </li>
+          </ul>
+          <p class="more newsmore"><a href="/docs/whats-new/">What's new in 0.4.1 and 0.4.0 &rarr;</a> · <a href={changelog}>Changelog</a></p>
           <ul class="integrations mono" aria-label="Works with">
             <li>Sonarr</li><li>Radarr</li><li>Plex</li><li>llama.cpp</li><li>Ollama</li><li>OpenAI-compatible</li>
           </ul>
@@ -224,6 +247,12 @@ docker compose up -d`;
       .then span { color: var(--text); }
       .more { margin-top: 12px; font-size: 13.5px; color: var(--mint); }
       .more a:hover { text-decoration: underline; }
+      .upgrade { margin: 18px 0 16px; padding: 12px 14px; border: 1px solid var(--line); border-left: 3px solid var(--mint); border-radius: 8px; background: var(--panel); }
+      .upgrade h2 { font-size: 12.5px; font-weight: 600; margin-bottom: 6px; }
+      .upgrade p { font-size: 13px; line-height: 1.55; color: var(--muted); }
+      .upgrade b { color: var(--text); font-weight: 600; }
+      .upgrade a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+      .upgrade code, .news code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; color: var(--text); }
 
       .toggle { min-width: 0; display: inline-flex; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); padding: 4px; gap: 4px; font-size: 12.5px; }
       .toggle label { padding: 8px 12px; border-radius: 7px; color: var(--dim); cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -271,6 +300,13 @@ docker compose up -d`;
       .steps { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
       .step { display: flex; gap: 13px; align-items: flex-start; padding: 4px 0; }
       .step .num { flex: none; width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line); display: grid; place-items: center; font-size: 12px; color: var(--mint); background: var(--bg); }
+      .news-label { margin-top: 26px; }
+      .news { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      .news h3 { font-size: 14.5px; margin-bottom: 5px; }
+      .news-two { grid-template-columns: repeat(2, 1fr); }
+      .news p { font-size: 12.5px; line-height: 1.55; color: var(--muted); overflow-wrap: anywhere; }
+      .newsmore { margin-bottom: 4px; }
+      .newsmore a { text-decoration: underline; text-underline-offset: 3px; }
       .step h3 { font-size: 14.5px; margin-bottom: 5px; }
       .step p { font-size: 12.5px; line-height: 1.55; color: var(--muted); }
       .integrations { list-style: none; display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; font-size: 11px; color: var(--dim); }
@@ -296,7 +332,7 @@ docker compose up -d`;
         /* on a phone only the card for the chosen view shows */
         .demo:has(#v-raw:checked) .compare .repc, .demo:has(#v-rep:checked) .compare .rawc { display: none; }
         .toggle label { padding: 10px 14px; }
-        .steps { grid-template-columns: 1fr; gap: 14px; }
+        .steps, .news { grid-template-columns: 1fr; gap: 14px; }
         footer .links { margin-left: 0; gap: 14px; }
       }
       @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
