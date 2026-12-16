@@ -11,10 +11,10 @@ const canonical = new URL('/', site).href;
 const ogImage = new URL('/og.png', site).href;
 const install = `curl -LO https://raw.githubusercontent.com/XenaRathon/DubTitlerr/main/compose.yaml
 curl -L -o .env https://raw.githubusercontent.com/XenaRathon/DubTitlerr/main/.env.example
-# edit .env: MEDIA_ROOT, ANIME_ROOT, and pin DUBTITLERR_TAG=v0.4.1
+# edit .env: MEDIA_ROOT, ANIME_ROOT, and pin DUBTITLERR_TAG=v0.4.2
 docker compose up -d`;
-const changelog = `${repo}/blob/v0.4.1/CHANGELOG.md#041---2026-12-15`;
-const upgrading = `${repo}/blob/v0.4.1/README.md#upgrading-from-030`;
+const changelog = `${repo}/blob/v0.4.2/CHANGELOG.md#042---2026-12-16`;
+const upgrading = `${repo}/blob/v0.4.2/README.md#upgrading-from-030`;
 ---
 
 <!doctype html>
@@ -146,18 +146,18 @@ const upgrading = `${repo}/blob/v0.4.1/README.md#upgrading-from-030`;
               </div>
             </li>
           </ol>
-          <h2 class="label mono news-label">new in 0.4.1</h2>
+          <h2 class="label mono news-label">new in 0.4.2</h2>
           <ul class="news news-two">
             <li>
-              <h3>An optional publish gate</h3>
-              <p>Before a subtitle is delivered, DubTitlerr can check it: coverage, line and card length, punctuation and known name mishearings. It only reports by default; <code>PUBLISH_GATE=enforce</code> refuses to deliver a subtitle that fails.</p>
+              <h3>A glossary audit</h3>
+              <p>A new <code>glossary_audit.py</code> reports junk names an older intake left in a glossary, and with <code>--fix</code> removes them. Run it from a source checkout. Wiki fetches are also stricter about which addresses they contact, and <code>WIKI_HOST_ALLOW=*</code> opts into any public https MediaWiki.</p>
             </li>
             <li>
-              <h3>Possessive names</h3>
-              <p>A name fix for <code>Frieren</code> now also fixes <code>Freeran's</code> and <code>Freerens'</code>, keeping the ending as written.</p>
+              <h3>Speech-model comparisons</h3>
+              <p>The developer bake-off tool gains Granite and MOSS entrants and cleaner scores. On one show, <code>large-v3-turbo</code> at int8 stays the default.</p>
             </li>
           </ul>
-          <p class="more newsmore"><a href="/docs/whats-new/">What's new in 0.4.1 and 0.4.0 &rarr;</a> · <a href={changelog}>Changelog</a></p>
+          <p class="more newsmore"><a href="/docs/whats-new/">What's new in 0.4.2, 0.4.1 and 0.4.0 &rarr;</a> · <a href={changelog}>Changelog</a></p>
           <ul class="integrations mono" aria-label="Works with">
             <li>Sonarr</li><li>Radarr</li><li>Plex</li><li>llama.cpp</li><li>Ollama</li><li>OpenAI-compatible</li>
           </ul>

@@ -1,9 +1,25 @@
 ---
 title: What's new
-description: DubTitlerr 0.4.1 adds an optional publish gate and possessive name fixes. 0.4.0 saved subtitles beside the video by default and added mux backups and run status.
+description: DubTitlerr 0.4.2 adds a glossary audit and stricter wiki fetches. 0.4.1 added an optional publish gate and possessive name fixes. 0.4.0 saved subtitles beside the video by default.
 ---
 
-0.4.1 is a small release on top of 0.4.0. It needs no upgrade steps. The 0.4.0 section below still applies if you are coming from 0.3.0. This page summarizes the changelog ([0.4.1](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.1/CHANGELOG.md#041---2026-12-15), [0.4.0](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.1/CHANGELOG.md#040---2026-12-15)); the changelog and the [wiki](https://github.com/XenaRathon/DubTitlerr/wiki) have the detail.
+0.4.2 and 0.4.1 are small releases on top of 0.4.0. Neither needs upgrade steps. The 0.4.0 section below still applies if you are coming from 0.3.0. This page summarizes the changelog ([0.4.2](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.2/CHANGELOG.md#042---2026-12-16), [0.4.1](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.2/CHANGELOG.md#041---2026-12-15), [0.4.0](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.2/CHANGELOG.md#040---2026-12-15)); the changelog and the [wiki](https://github.com/XenaRathon/DubTitlerr/wiki) have the detail.
+
+## 0.4.2
+
+Nothing in 0.4.2 changes where your files go, bumps `TEXT_VERSION` or needs a setting changed first.
+
+### A glossary audit
+
+`glossary_audit.py` reports names that an older intake left in a glossary and that are not real names, and says which rule flagged each. A name with an exact page on the show's wiki is never reported. With `--fix` it removes the reported names and keeps a `.bak` of the file. It never fetches the wiki, it needs the wiki cache, and the image does not contain it, so run it from a source checkout. Ported from SaxxyToo's fork. Thank you, SaxxyToo.
+
+### Stricter wiki fetches
+
+Glossary tools now contact a wiki only over https on port 443, with no IP-address host, and every redirect hop is checked the same way. A fetch that fails part way stores nothing, so a term is never marked verified because a fetch broke. `WIKI_HOST_ALLOW=*` is a new opt-in that allows any public https MediaWiki, with every address checked and the connection pinned to the one that passed. The default list is unchanged.
+
+### Developer tools
+
+The optional speech-model bake-off tools are not part of the pipeline, and a normal install never runs them. 0.4.2 adds entrants for IBM Granite Speech and for a MOSS-Transcribe-Diarize server that you run yourself. Each report now records the Python, package, CUDA and GPU versions that produced it, speaker and sound-cue tags no longer count as words when a model is scored, and the Gemini entrant gains a `--gemini-max-output-tokens` flag and keeps responses that stop early. The tools also handle a few faults better. A first round of results is on the wiki's [Choosing an ASR model](https://github.com/XenaRathon/DubTitlerr/wiki/Choosing-an-ASR-Model) page: on one show, one machine, `large-v3-turbo` at int8 stays the default.
 
 ## 0.4.1
 
@@ -45,7 +61,7 @@ If your library relies on muxed subtitles, do these before you pull 0.4.0 and re
 2. **Plan for the re-mux and the backups.** A muxed library re-muxes every video once. Each re-muxed video keeps a hidden backup of the original for 14 days, about twice the disk for those files.
 3. **Set `KEEP_LANGS` if you want Dutch or other tracks kept.** The new default is `eng,en,und,`, and the re-mux strips Dutch from every muxed video. For Dutch, add `KEEP_LANGS: eng,en,dut,nld,nl,und,` the same way, before you upgrade.
 
-Without `OUTPUT_MODE=mux`, every stamped episode is delivered again as a sidecar file, and the old embedded track stays in each video, so your player may list both. The README's [Upgrading from 0.3.0](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.1/README.md#upgrading-from-030) has the same steps.
+Without `OUTPUT_MODE=mux`, every stamped episode is delivered again as a sidecar file, and the old embedded track stays in each video, so your player may list both. The README's [Upgrading from 0.3.0](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.2/README.md#upgrading-from-030) has the same steps.
 
 ### Sidecar output is the new default
 
