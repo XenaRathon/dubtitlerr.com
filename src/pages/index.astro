@@ -150,7 +150,7 @@ const upgrading = `${repo}/blob/v0.4.3/README.md#upgrading-from-030`;
           <ul class="news news-two">
             <li>
               <h3>An experimental audio.cpp backend</h3>
-              <p>Opt in with <code>ASR_BACKEND=audiocpp</code> to transcribe with Cohere Transcribe 2. You supply the binary and model, and it can batch episodes. It is off by default, and faster-whisper stays the default.</p>
+              <p>Opt in with <code>ASR_BACKEND=audiocpp</code> to transcribe with Cohere Transcribe 2. You supply the binary and model, and it can batch episodes. It is off unless you set it, so faster-whisper keeps doing the transcribing.</p>
             </li>
             <li>
               <h3>Remote ffmpeg over SSH</h3>

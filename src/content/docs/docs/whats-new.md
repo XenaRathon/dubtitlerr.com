@@ -15,7 +15,7 @@ Set `ASR_BACKEND=audiocpp` to transcribe with Cohere Transcribe 2 through audio.
 
 ### Remote ffmpeg over SSH
 
-If your library sits on an sshfs mount and decoding through the mount is slow, `FFMPEG_SSH=1` runs `ffmpeg` on the machine that holds the files and streams only the result back. It needs `ffmpeg` on that machine, which you must trust, and it is not part of the Docker image's tested setup.
+If your library sits on an sshfs mount and decoding through the mount is slow, `FFMPEG_SSH=1` runs `ffmpeg` on the machine that holds the files and streams only the result back. That machine needs `ffmpeg` and has to be one you trust. This path is not part of the Docker image's tested setup.
 
 ### Developer tools
 
