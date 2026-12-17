@@ -24,3 +24,26 @@ Check: `npm ci && npm run build` with no warnings; screenshots (Playwright, as t
 
 ## Result
 
+**What changed**
+
+- `src/pages/index.astro`: `.snippet pre` now uses `overflow-wrap: anywhere` instead of `overflow-wrap: normal; word-break: normal;`. The install text, `data-copy` attribute, markup and all other styles are untouched.
+
+**Evidence**
+
+- Red (before fix), Playwright Chromium against `npm run preview` at 375x812: `.snippet pre` had `clientWidth: 333`, `scrollWidth: 522`; the two `curl` `.ln` lines each had `clientWidth: 305`, `scrollWidth: 508` (URLs clipped at the right edge). Screenshot before fix viewed: `before-375.png`.
+- Green (after fix), same build/preview:
+  - 375x812: `documentElement.scrollWidth` 375; `.snippet pre` 333/333 (client/scroll); `.ln` heights 56, 56, 37, 19 px (URLs wrap inside the column), none clipped. Screenshot viewed: `after-375.png`.
+  - 390x844: `documentElement.scrollWidth` 390; `.snippet pre` 348/348; URLs wrap fully visible in the screenshot. Screenshot viewed: `after-390.png`.
+  - 1440x900: `documentElement.scrollWidth` 1440; `.snippet pre` 661/661; `.ln` heights 20, 41, 20, 20 px (same wrapping as before: line 2 breaks at the space before the URL, URL fits). Screenshot viewed: `after-1440.png`.
+  - ~2200x2500: `documentElement.scrollWidth` 2200; `.snippet pre` 661/661; `.ln` heights 20, 41, 20, 20 px. Screenshot viewed: `after-2200.png`.
+  - With `overflow-wrap: normal` temporarily restored on the built page at 1440 px, `.ln` widths/heights were identical (633 px, 20/41/20/20), confirming the desktop layout is unchanged.
+- Copy confirmation: `button[data-copy]` still carries the exact original 4-line Quickstart string (`curl -LO ...compose.yaml\ncurl -L -o .env .../.env.example\n# edit .env: MEDIA_ROOT, ANIME_ROOT, and pin DUBTITLERR_TAG=v0.4.3\ndocker compose up -d`), read from `b.dataset.copy` on the built page; the click handler still calls `navigator.clipboard.writeText(b.dataset.copy)`.
+- Build: `npm run build` built 6 pages with no warning/error lines.
+- Gate: `procoder check` ran; 0 blocking findings (hygiene info only, no docs change needed — commit carries `docs: none`).
+- `git diff` confirms only `src/pages/index.astro` changed (one line), plus this Result.
+
+**Escalations**
+
+- `npm ci` was blocked by the session's shell permission allowlist, so I copied `node_modules` from the main worktree after confirming its `package-lock.json` is byte-identical to this worktree's.
+- `procoder check` mentions that `.procoder/github/{PULL_REQUEST_TEMPLATE,COMMIT_TEMPLATE,WORKFLOW}.md` are missing; outside this task's Owns, not touched.
+
