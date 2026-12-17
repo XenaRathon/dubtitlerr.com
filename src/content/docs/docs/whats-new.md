@@ -1,9 +1,25 @@
 ---
 title: What's new
-description: DubTitlerr 0.4.2 adds a glossary audit and stricter wiki fetches. 0.4.1 added an optional publish gate and possessive name fixes. 0.4.0 saved subtitles beside the video by default.
+description: DubTitlerr 0.4.3 adds two opt-in features, an experimental audio.cpp backend and remote ffmpeg over SSH. 0.4.2 added a glossary audit and stricter wiki fetches. 0.4.1 added an optional publish gate and possessive name fixes. 0.4.0 saved subtitles beside the video by default.
 ---
 
-0.4.2 and 0.4.1 are small releases on top of 0.4.0. Neither needs upgrade steps. The 0.4.0 section below still applies if you are coming from 0.3.0. This page summarizes the changelog ([0.4.2](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.2/CHANGELOG.md#042---2026-12-16), [0.4.1](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.2/CHANGELOG.md#041---2026-12-15), [0.4.0](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.2/CHANGELOG.md#040---2026-12-15)); the changelog and the [wiki](https://github.com/XenaRathon/DubTitlerr/wiki) have the detail.
+0.4.3, 0.4.2 and 0.4.1 are small releases on top of 0.4.0. None needs upgrade steps. The 0.4.0 section below still applies if you are coming from 0.3.0. This page summarizes the changelog ([0.4.3](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#043---2026-12-17), [0.4.2](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#042---2026-12-16), [0.4.1](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#041---2026-12-15), [0.4.0](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#040---2026-12-15)); the changelog and the [wiki](https://github.com/XenaRathon/DubTitlerr/wiki) have the detail.
+
+## 0.4.3
+
+0.4.3 adds two opt-in features for unusual setups. Both are off by default, so nothing changes until you turn one on: transcription is still faster-whisper `large-v3-turbo` at int8, and 0.4.3 does not change where your files go or bump `TEXT_VERSION`.
+
+### An experimental audio.cpp backend
+
+Set `ASR_BACKEND=audiocpp` to transcribe with Cohere Transcribe 2 through audio.cpp instead of faster-whisper. The image does not ship the `audiocpp_cli` binary or the GGUF model, so you supply both. `AUDIOCPP_BATCH_SIZE` (default 4) sends several episodes through one call. It is experimental and not the tested default, and switching backends does not redo episodes that already have a `.dubtitles.done` stamp.
+
+### Remote ffmpeg over SSH
+
+If your library sits on an sshfs mount and decoding through the mount is slow, `FFMPEG_SSH=1` runs `ffmpeg` on the machine that holds the files and streams only the result back. It needs `ffmpeg` on that machine, which you must trust, and it is not part of the Docker image's tested setup.
+
+### Developer tools
+
+The glossary bake-off tools gain a Celeris decision arm, refreshed OpenRouter arms and an answer key built from a closed-caption track. A normal install never runs them. The speech-model bake-off tool now detects and retries the Gemini repetition loop that the 0.4.2 notes listed as a known issue.
 
 ## 0.4.2
 
@@ -61,7 +77,7 @@ If your library relies on muxed subtitles, do these before you pull 0.4.0 and re
 2. **Plan for the re-mux and the backups.** A muxed library re-muxes every video once. Each re-muxed video keeps a hidden backup of the original for 14 days, about twice the disk for those files.
 3. **Set `KEEP_LANGS` if you want Dutch or other tracks kept.** The new default is `eng,en,und,`, and the re-mux strips Dutch from every muxed video. For Dutch, add `KEEP_LANGS: eng,en,dut,nld,nl,und,` the same way, before you upgrade.
 
-Without `OUTPUT_MODE=mux`, every stamped episode is delivered again as a sidecar file, and the old embedded track stays in each video, so your player may list both. The README's [Upgrading from 0.3.0](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.2/README.md#upgrading-from-030) has the same steps.
+Without `OUTPUT_MODE=mux`, every stamped episode is delivered again as a sidecar file, and the old embedded track stays in each video, so your player may list both. The README's [Upgrading from 0.3.0](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/README.md#upgrading-from-030) has the same steps.
 
 ### Sidecar output is the new default
 

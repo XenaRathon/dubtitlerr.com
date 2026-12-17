@@ -11,10 +11,10 @@ const canonical = new URL('/', site).href;
 const ogImage = new URL('/og.png', site).href;
 const install = `curl -LO https://raw.githubusercontent.com/XenaRathon/DubTitlerr/main/compose.yaml
 curl -L -o .env https://raw.githubusercontent.com/XenaRathon/DubTitlerr/main/.env.example
-# edit .env: MEDIA_ROOT, ANIME_ROOT, and pin DUBTITLERR_TAG=v0.4.2
+# edit .env: MEDIA_ROOT, ANIME_ROOT, and pin DUBTITLERR_TAG=v0.4.3
 docker compose up -d`;
-const changelog = `${repo}/blob/v0.4.2/CHANGELOG.md#042---2026-12-16`;
-const upgrading = `${repo}/blob/v0.4.2/README.md#upgrading-from-030`;
+const changelog = `${repo}/blob/v0.4.3/CHANGELOG.md#043---2026-12-17`;
+const upgrading = `${repo}/blob/v0.4.3/README.md#upgrading-from-030`;
 ---
 
 <!doctype html>
@@ -146,18 +146,18 @@ const upgrading = `${repo}/blob/v0.4.2/README.md#upgrading-from-030`;
               </div>
             </li>
           </ol>
-          <h2 class="label mono news-label">new in 0.4.2</h2>
+          <h2 class="label mono news-label">new in 0.4.3</h2>
           <ul class="news news-two">
             <li>
-              <h3>A glossary audit</h3>
-              <p>A new <code>glossary_audit.py</code> reports junk names an older intake left in a glossary, and with <code>--fix</code> removes them. Run it from a source checkout. Wiki fetches are also stricter about which addresses they contact, and <code>WIKI_HOST_ALLOW=*</code> opts into any public https MediaWiki.</p>
+              <h3>An experimental audio.cpp backend</h3>
+              <p>Opt in with <code>ASR_BACKEND=audiocpp</code> to transcribe with Cohere Transcribe 2. You supply the binary and model, and it can batch episodes. It is off by default, and faster-whisper stays the default.</p>
             </li>
             <li>
-              <h3>Speech-model comparisons</h3>
-              <p>The developer bake-off tool gains Granite and MOSS entrants and cleaner scores. On one show, <code>large-v3-turbo</code> at int8 stays the default.</p>
+              <h3>Remote ffmpeg over SSH</h3>
+              <p>Opt in with <code>FFMPEG_SSH=1</code> to run <code>ffmpeg</code> on the machine that holds your files, which helps with a slow sshfs mount. It is off by default.</p>
             </li>
           </ul>
-          <p class="more newsmore"><a href="/docs/whats-new/">What's new in 0.4.2, 0.4.1 and 0.4.0 &rarr;</a> · <a href={changelog}>Changelog</a></p>
+          <p class="more newsmore"><a href="/docs/whats-new/">What's new in 0.4.3, 0.4.2 and 0.4.1 &rarr;</a> · <a href={changelog}>Changelog</a></p>
           <ul class="integrations mono" aria-label="Works with">
             <li>Sonarr</li><li>Radarr</li><li>Plex</li><li>llama.cpp</li><li>Ollama</li><li>OpenAI-compatible</li>
           </ul>

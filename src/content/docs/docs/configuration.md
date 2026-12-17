@@ -9,6 +9,8 @@ Under **Connections** you register named LLM endpoints (llama.cpp, Ollama or any
 
 Since 0.4.1, `PUBLISH_GATE` sets what happens when a finished subtitle fails the publish gate's checks before delivery. `report` (the default) logs and records the findings and delivers anyway, `enforce` refuses to deliver a failing subtitle, and `off` skips the check. Each numeric limit has its own `PUBLISH_GATE_*` variable, except the latest allowed first cue (290 seconds), which is fixed. Set the gate and its thresholds in the container environment; the Settings page lists them read-only. The thresholds are values from the SaxxyToo fork, not yet tuned on our library, so run `report` first. The [Reference](https://github.com/XenaRathon/DubTitlerr/wiki/Reference#publish-gate) lists the thresholds and their defaults.
 
+Since 0.4.3, two optional switches cover unusual setups, and both are off by default. `ASR_BACKEND=audiocpp` swaps transcription to the experimental audio.cpp backend (Cohere Transcribe 2); you supply the `audiocpp_cli` binary and a GGUF model, and the default stays faster-whisper `large-v3-turbo`. `FFMPEG_SSH=1` runs `ffmpeg` on the machine that holds your files, for a library on a slow sshfs mount, and is not part of the Docker image's tested setup. The README's [ASR backend](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/README.md#asr-backend) and [Remote ffmpeg over SSH](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/README.md#remote-ffmpeg-over-ssh) sections list the related variables.
+
 The full reference, with every environment variable and its default, lives in the wiki for now:
 
 - [Reference](https://github.com/XenaRathon/DubTitlerr/wiki/Reference): every variable, glossary field, sidecar, stage outcome and route.
