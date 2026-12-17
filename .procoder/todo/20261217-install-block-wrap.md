@@ -1,6 +1,6 @@
 # fix(site): homepage install block clips long URLs on phones
 
-Status: open
+Status: closed 2026-12-17
 Created: 2026-12-17
 Type: code
 Review: single
@@ -17,10 +17,22 @@ Check: `npm ci && npm run build` with no warnings; screenshots (Playwright, as t
 
 ## Acceptance criteria
 
-- [ ] At 375 and 390 px the install block's URLs are fully visible with no clipping, and the desktop and ~2200 px layouts are unchanged.
-- [ ] The copied text is byte-identical to before; only the install block's styles changed; npm run build passes with no warnings.
+- [x] At 375 and 390 px the install block's URLs are fully visible with no clipping, and the desktop and ~2200 px layouts are unchanged.
+- [x] The copied text is byte-identical to before; only the install block's styles changed; npm run build passes with no warnings.
 
 ## Evidence
+
+<!-- close-gate:begin sha256=6347739a57be6950f1dd8d47d9e0197c2d76c7fd48efc4ed706b4f766cf6b826 -->
+
+Head: a3a5763af6e65669e378302d638623ff4f6eaf38
+Criteria sha256: 31760e6c04473069d1e012e21e1d2f6cc6ed52855bc39e3c96da69492716f8d7
+
+- reviewer: code-reviewer4; review_sha ff4d9d4c7782adfe3a3de432ce0350cd40ccfd8d; verdict PASS; file /home/xena/work/code/.team/reviews/20261217-install-block-wrap/reviewer-ff4d9d4.json; findings: 0 blocker, 0 should-fix, 0 nit, 1 info
+
+Tree equality: the head equals each reviewed commit outside the task file.
+
+CI: none (dubtitlerr.com has no CI yet; npm run build checked by writer and reviewer)
+<!-- close-gate:end -->
 
 ## Result
 
@@ -54,4 +66,3 @@ HEAD sha: ff4d9d4c7782adfe3a3de432ce0350cd40ccfd8d
 ff4d9d4c7782adfe3a3de432ce0350cd40ccfd8d reviewer @ code-reviewer4: PASS, verdict file reviews/20261217-install-block-wrap/reviewer-ff4d9d4.json
 
 - info `.procoder/todo/20261217-install-block-wrap.md:50` — checkout HEAD is 989444d9da695e16a4ef2434fc6e07c906467e4e, one commit past REVIEW_SHA ff4d9d4c7782adfe3a3de432ce0350cd40ccfd8d; `git diff ff4d9d4c7782adfe3a3de432ce0350cd40ccfd8d..HEAD` shows only this task file (+2 lines recording the HEAD sha), so the reviewed tree is identical outside the task file. Verified.
-
