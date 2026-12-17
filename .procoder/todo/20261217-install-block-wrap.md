@@ -47,3 +47,5 @@ Check: `npm ci && npm run build` with no warnings; screenshots (Playwright, as t
 - `npm ci` was blocked by the session's shell permission allowlist, so I copied `node_modules` from the main worktree after confirming its `package-lock.json` is byte-identical to this worktree's.
 - `procoder check` mentions that `.procoder/github/{PULL_REQUEST_TEMPLATE,COMMIT_TEMPLATE,WORKFLOW}.md` are missing; outside this task's Owns, not touched.
 
+HEAD sha: ff4d9d4c7782adfe3a3de432ce0350cd40ccfd8d
+
