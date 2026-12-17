@@ -1,6 +1,6 @@
 # site: show the real review queue on the homepage
 
-Status: open
+Status: closed 2026-12-17
 Created: 2026-12-17
 Type: code
 Review: single
@@ -22,10 +22,22 @@ Commit with no AI trailer; don't push. The writer seat runs documentation-writer
 
 ## Acceptance criteria
 
-- [ ] The homepage shows the v0.4.3 review-inbox screenshot in one new section with a caption whose wording comes from the tagged README or wiki, and descriptive alt text.
-- [ ] The image is optimised through Astro's image pipeline with dimensions set, no third-party requests, and the four layouts are checked with no horizontal scroll; npm run build passes with no warnings.
+- [x] The homepage shows the v0.4.3 review-inbox screenshot in one new section with a caption whose wording comes from the tagged README or wiki, and descriptive alt text.
+- [x] The image is optimised through Astro's image pipeline with dimensions set, no third-party requests, and the four layouts are checked with no horizontal scroll; npm run build passes with no warnings.
 
 ## Evidence
+
+<!-- close-gate:begin sha256=126f0a730948acdec6104e9000775f7555a0c716c43b4447805c88fec7ca12ed -->
+
+Head: 19210b1c0f4ae29c21d52743b8c69baf47bd3653
+Criteria sha256: b54e60692e8997374d49b47e2a4acbbff04f578cef2e85c1f3b2fbec56f7bb5d
+
+- reviewer: freebuff; review_sha 0ff4c9b05dc79717d8ab8899a88e19f60c67fb4f; verdict PASS; file /home/xena/work/code/.team/reviews/20261217-homepage-screenshot/reviewer-0ff4c9b.json; findings: 0 blocker, 0 should-fix, 1 nit, 0 info
+
+Tree equality: the head equals each reviewed commit outside the task file.
+
+CI: none (dubtitlerr.com has no CI yet; npm run build checked by writer and reviewer)
+<!-- close-gate:end -->
 
 ## Result
 
@@ -61,4 +73,3 @@ HEAD sha: 4d293fff775cd1b97d4028b77e478e3044539aca
 0ff4c9b05dc79717d8ab8899a88e19f60c67fb4f reviewer @ freebuff: PASS, verdict file reviews/20261217-homepage-screenshot/reviewer-0ff4c9b.json
 
 - nit `.procoder/todo/20261217-homepage-screenshot.md:34` — Result gives the source image as 308,197 bytes. The asset, the DubTitlerr v0.4.3 blob and main's copy are all 316,294 bytes; the image itself is byte-identical to v0.4.3, so only the stated byte count is wrong. Verified.
-
