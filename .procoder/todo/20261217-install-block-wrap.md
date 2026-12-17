@@ -49,3 +49,9 @@ Check: `npm ci && npm run build` with no warnings; screenshots (Playwright, as t
 
 HEAD sha: ff4d9d4c7782adfe3a3de432ce0350cd40ccfd8d
 
+## Review
+
+ff4d9d4c7782adfe3a3de432ce0350cd40ccfd8d reviewer @ code-reviewer4: PASS, verdict file reviews/20261217-install-block-wrap/reviewer-ff4d9d4.json
+
+- info `.procoder/todo/20261217-install-block-wrap.md:50` — checkout HEAD is 989444d9da695e16a4ef2434fc6e07c906467e4e, one commit past REVIEW_SHA ff4d9d4c7782adfe3a3de432ce0350cd40ccfd8d; `git diff ff4d9d4c7782adfe3a3de432ce0350cd40ccfd8d..HEAD` shows only this task file (+2 lines recording the HEAD sha), so the reviewed tree is identical outside the task file. Verified.
+
