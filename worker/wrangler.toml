@@ -1,0 +1,22 @@
+name = "dubtitlerr-feedback"
+main = "src/index.js"
+compatibility_date = "2026-12-18"
+upload_source_maps = true
+
+[vars]
+PUBLISH_CONTACT = "false"
+
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 5
+  period = 60
+
+# The Custom Domain points every path on api.dubtitlerr.com at this Worker.
+# src/index.js accepts only POST /report (plus OPTIONS /report for CORS) and
+# returns 404 for any other path.
+[[routes]]
+pattern = "api.dubtitlerr.com"
+custom_domain = true
