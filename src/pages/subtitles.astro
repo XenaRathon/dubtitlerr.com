@@ -1,7 +1,7 @@
 ---
 import '../styles/site.css';
----
 
+---
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
@@ -14,8 +14,6 @@ import '../styles/site.css';
   </style>
 </head>
 <body class="bg-dark-surface text-dark-on-surface antialiased">
-<div class="hidden lg:block">
-
 <div class="hidden lg:block">
 
   <div class="min-h-screen flex flex-col">
@@ -40,7 +38,7 @@ import '../styles/site.css';
 
         <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-lg">
           <a href="/" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Home</a>
-          <a href="http://localhost:8842/review" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Review Inbox</a>
+          <a href="http://localhost:8842/review" target="_blank" rel="noopener" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Review Inbox</a>
           <a href="/docs/" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Docs</a>
           <a href="/subtitles/" class="font-label text-label-lg text-dark-primary" data-design-text-token="label-lg">Pre-made Subtitles</a>
           <a href="https://github.com/xenarathon/dubtitlerr" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant hover:bg-dark-surface-container-high transition-colors duration-state-change">
@@ -249,7 +247,8 @@ import '../styles/site.css';
     var currentFormat = 'all';
     var currentShow = 'one-pace';
     var currentSeason = null;
-    var REPO_RAW_BASE = 'https://raw.githubusercontent.com/XenaRathon/DubTitlerr-subtitles/main/';
+    var REPO_RAW_BASE = 'https://raw.githubusercontent.com/XenaRathon/DubTitlerr-subtitles/master/';
+    var REPO_WEB_BASE = 'https://github.com/XenaRathon/DubTitlerr-subtitles/tree/master/';
     var MANIFEST_API = 'https://api.github.com/repos/XenaRathon/DubTitlerr-subtitles/contents/manifest';
 
     var SHOW_DATA = {
@@ -352,6 +351,40 @@ import '../styles/site.css';
       var m = Math.floor(s / 60);
       var r = s % 60;
       return s.toLocaleString() + 's (' + m + 'm ' + (r < 10 ? '0' : '') + r + 's)';
+    }
+
+    function episodeCode(item) {
+      var m = String(item.episode_title || '').match(/S(\d+)E(\d+)/i);
+      return m ? ('S' + m[1] + 'E' + m[2]) : '';
+    }
+
+    function seasonDir(item, code) {
+      var m = String(code || '').match(/S(\d+)E/i);
+      if (m) return 'Season ' + (m[1].length < 2 ? '0' + m[1] : m[1]);
+      return item.season || '';
+    }
+
+    function subtitleUrl(item, ext) {
+      if (!item.show || !item.episode_title) return null;
+      var dir = seasonDir(item, episodeCode(item));
+      return REPO_RAW_BASE + 'subtitles/' + encodeURIComponent(item.show) + '/' +
+        encodeURIComponent(dir) + '/' + encodeURIComponent(item.episode_title) + '.' + ext;
+    }
+
+    function mapEpisode(item) {
+      var code = episodeCode(item);
+      var title = String(item.episode_title || '');
+      var m = title.match(/^.*? - S\d+E\d+ - (.*)$/);
+      return {
+        code: code,
+        season: item.season || '',
+        abs: '',
+        title: m ? m[1] : (code || title),
+        dur: formatDur(item.duration_seconds),
+        status: item.status || 'unreviewed',
+        assUrl: subtitleUrl(item, 'ass'),
+        srtUrl: subtitleUrl(item, 'srt')
+      };
     }
 
     function extractSeason(ep) {
@@ -547,21 +580,8 @@ import '../styles/site.css';
         .then(function (json) {
           if (!json) return;
           var eps = Array.isArray(json.episodes) ? json.episodes : (Array.isArray(json) ? json : []);
-          var status = json.status || (eps.length && eps[0].status) || 'unreviewed';
-          data.episodes = eps.map(function (item, idx) {
-            var code = item.episode || item.code || ('S01E' + (idx + 1 < 10 ? '0' : '') + (idx + 1));
-            var abs = item.absolute_episode ? ('Ep ' + (item.absolute_episode < 10 ? '0' : '') + item.absolute_episode) : (slug === 'one-pace' ? '—' : '');
-            return {
-              code: code,
-              season: item.season || item.arc,
-              abs: abs,
-              title: item.title || item.name || code,
-              dur: formatDur(item.duration_seconds),
-              status: item.status || 'unreviewed',
-              assUrl: item.ass_path ? (REPO_RAW_BASE + encodeURI(item.ass_path)) : data.folderUrl,
-              srtUrl: item.srt_path ? (REPO_RAW_BASE + encodeURI(item.srt_path)) : data.folderUrl
-            };
-          });
+          var status = eps.length && eps[0].status ? eps[0].status : 'unreviewed';
+          data.episodes = eps.map(mapEpisode);
           data.loaded = true;
           data.meta = data.meta + ' · ' + eps.length + ' episodes · status: ' + status;
           var btn = document.querySelector('.show-item[data-show="' + slug + '"] .font-mono');
@@ -589,12 +609,10 @@ import '../styles/site.css';
           manifests.forEach(function (f) {
             var baseName = f.name.replace(/\.json$/i, '');
             var slug = baseName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-            var folderUrl = 'https://github.com/XenaRathon/DubTitlerr-subtitles/tree/main/' + encodeURIComponent(baseName);
-            var idMatch = baseName.match(/\{([^}]+)\}/);
-            var ids = idMatch ? idMatch[1].split(',').map(function (s) { return s.trim(); }).filter(Boolean) : [];
+            var folderUrl = REPO_WEB_BASE + 'subtitles/' + encodeURIComponent(baseName);
             var isOnePace = slug === 'one-pace';
             var displayTitle = isOnePace ? 'One Pace' : baseName.replace(/\s*\{[^}]*\}\s*/, '').trim();
-            var subMeta = (isOnePace ? 'onepace.net · ' : '') + (ids.length ? ids.join(' · ') + ' · ' : '') + 'manifest/' + f.name;
+            var subMeta = (isOnePace ? 'onepace.net · ' : '') + 'manifest/' + f.name;
             var existing = SHOW_DATA[slug];
             SHOW_DATA[slug] = {
               title: displayTitle,
@@ -605,13 +623,12 @@ import '../styles/site.css';
               loaded: false
             };
             slugs.push(slug);
-            appendShowButton(slug, displayTitle, subMeta, displayTitle + ' ' + ids.join(' ') + (isOnePace ? ' onepace.net' : ''), slug === currentShow);
+            appendShowButton(slug, displayTitle, subMeta, displayTitle, slug === currentShow);
           });
           document.getElementById('stat-totals').textContent = 'loading…';
           filterShows();
 
           var chain = Promise.resolve();
-          var total = 0;
           slugs.forEach(function (slug) {
             chain = chain.then(function () { return fetchShowCount(slug); });
           });
@@ -795,6 +812,7 @@ import '../styles/site.css';
                   if (!json) return;
                   var eps = Array.isArray(json.episodes) ? json.episodes : (Array.isArray(json) ? json : []);
                   var baseName = f.name.replace(/\.json$/i, '');
+                  var isOnePace = baseName.toLowerCase() === 'one pace';
                   var status = json.status || 'unreviewed';
                   var lower = baseName.toLowerCase();
                   cards.forEach(function (card) {
@@ -804,184 +822,10 @@ import '../styles/site.css';
                       var span = card.querySelector('.font-mono');
                       if (!span) return;
                       var old = span.textContent;
-                      var m = old.match(/^(.*?)[0-9,]+\s*(episodes|eps)(.*)$/);
-                      if (m) span.textContent = m[1] + eps.length + ' ' + m[2] + ' · ' + status;
-                    }
-                  });
-                })
-                .catch(function () {});
-            });
-          });
-        })
-        .catch(function () {});
-    })();
-  </script>
-
-
-
-</div>
-
-</div>
-<div class="lg:hidden">
-
-  <div class="min-h-screen flex flex-col">
-
-    <!-- Mobile Header -->
-    <header class="sticky top-0 z-30 bg-dark-surface border-b border-dark-outline-variant">
-      <div class="px-gutter-md h-14 flex items-center justify-between gap-gutter-sm">
-        <div class="flex items-center gap-gutter-sm">
-          <a href="#" class="flex items-center gap-gutter-xs">
-            <span class="inline-flex items-center justify-center w-7 h-7 rounded bg-dark-primary-container text-dark-on-primary-container">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">subtitles</span>
-            </span>
-            <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">DubTitlerr</span>
-          </a>
-          <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container text-dark-secondary">
-            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.4.4</span>
-          </span>
-        </div>
-
-        <button type="button" aria-label="Toggle navigation menu" onclick="toggleMobileNav()" class="inline-flex items-center justify-center w-10 h-10 rounded bg-dark-surface-container text-dark-on-surface">
-          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
-        </button>
-      </div>
-
-      <nav id="m-mobile-nav" aria-label="Mobile navigation" hidden class="px-gutter-md pb-gutter-md border-t border-dark-outline-variant bg-dark-surface flex flex-col gap-gutter-xs pt-gutter-sm">
-        <a href="/" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">Home</a>
-        <a href="/docs/" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">Docs</a>
-        <a href="/subtitles/" class="py-gutter-xs font-label text-label-lg text-dark-primary" data-design-text-token="label-lg">Pre-made Subtitles</a>
-      </nav>
-    </header>
-
-    <main class="flex-1 px-gutter-md py-gutter-lg flex flex-col gap-gutter-lg">
-      <section class="flex flex-col gap-gutter-xs">
-        <span class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">DUBTITLERR-SUBTITLES · 18 SHOWS</span>
-        <h1 class="font-headline text-headline-lg-mobile text-dark-on-surface" data-design-text-token="headline-lg-mobile">Pre-made dubtitles</h1>
-        <p class="font-body text-body-sm text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
-          Download ready-made English dub subtitles. Check that the episode length matches your video so timing lines up, then load the <span class="font-mono text-mono-sm">.ass</span> or <span class="font-mono text-mono-sm">.srt</span> file in your player.
-        </p>
-      </section>
-
-      <!-- Search Input -->
-      <div class="relative">
-        <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
-        <input id="m-m-show-search" type="search" placeholder="Search by title, TVDB, or AniList ID…" oninput="filterMobileShows()" class="w-full pl-10 pr-gutter-md py-gutter-sm rounded bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface placeholder-dark-on-surface-variant font-body text-body-sm">
-      </div>
-
-      <!-- Show Cards -->
-      <section id="m-m-show-list" class="flex flex-col gap-gutter-sm">
-        <article data-search="one pace onepace.net" class="m-show-card bg-dark-surface-container-low rounded-lg p-gutter-md border border-dark-outline-variant flex flex-col gap-gutter-sm">
-          <div class="flex items-start justify-between gap-gutter-sm">
-            <div class="flex flex-col gap-gutter-xs">
-              <h2 class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">One Pace</h2>
-              <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">onepace.net · 412 episodes · unreviewed</span>
-            </div>
-            <span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container font-mono text-mono-sm text-dark-secondary whitespace-nowrap" data-design-text-token="mono-sm">.ass / .srt</span>
-          </div>
-          <div class="rounded-md bg-dark-surface-container p-gutter-sm flex items-center justify-between gap-gutter-sm">
-            <div class="flex flex-col">
-              <span class="font-mono text-mono-sm text-dark-on-surface" data-design-text-token="mono-sm">S01E01 · Romance Dawn 01</span>
-              <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">1,684s (28m 04s)</span>
-            </div>
-            <a href="https://github.com/XenaRathon/DubTitlerr-subtitles" class="px-gutter-sm py-gutter-xs rounded bg-dark-primary-container text-dark-on-primary-container font-mono text-mono-sm whitespace-nowrap">.ass</a>
-          </div>
-        </article>
-
-        <article data-search="trigun 1998 tvdb-77680 anilist-6" class="m-show-card bg-dark-surface-container-low rounded-lg p-gutter-md border border-dark-outline-variant flex flex-col gap-gutter-sm">
-          <div class="flex items-start justify-between gap-gutter-sm">
-            <div class="flex flex-col gap-gutter-xs">
-              <h2 class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Trigun (1998)</h2>
-              <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">tvdb-77680 · anilist-6 · 26 eps</span>
-            </div>
-            <span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container font-mono text-mono-sm text-dark-secondary whitespace-nowrap" data-design-text-token="mono-sm">.ass / .srt</span>
-          </div>
-          <div class="rounded-md bg-dark-surface-container p-gutter-sm flex items-center justify-between gap-gutter-sm">
-            <div class="flex flex-col gap-gutter-xs">
-              <div class="flex flex-wrap items-center gap-gutter-xs">
-                <span class="font-mono text-mono-sm text-dark-secondary tabular-nums" data-design-text-token="mono-sm">S01E01</span>
-                <span class="px-gutter-xs py-gutter-xs rounded bg-dark-surface-container-high font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">Ep 01</span>
-                <span class="font-mono text-mono-sm text-dark-on-surface" data-design-text-token="mono-sm">The $60B Man</span>
-              </div>
-              <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">1,420s (23m 40s)</span>
-            </div>
-            <a href="https://github.com/XenaRathon/DubTitlerr-subtitles" class="px-gutter-sm py-gutter-xs rounded bg-dark-primary-container text-dark-on-primary-container font-mono text-mono-sm whitespace-nowrap">.ass</a>
-          </div>
-        </article>
-
-        <article data-search="sword art online tvdb-259640 anilist-11757" class="m-show-card bg-dark-surface-container-low rounded-lg p-gutter-md border border-dark-outline-variant flex flex-col gap-gutter-sm">
-          <div class="flex items-start justify-between gap-gutter-sm">
-            <div class="flex flex-col gap-gutter-xs">
-              <h2 class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Sword Art Online</h2>
-              <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">tvdb-259640 · anilist-11757 · 96 eps</span>
-            </div>
-            <span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container font-mono text-mono-sm text-dark-secondary whitespace-nowrap" data-design-text-token="mono-sm">.ass / .srt</span>
-          </div>
-          <div class="rounded-md bg-dark-surface-container p-gutter-sm flex items-center justify-between gap-gutter-sm">
-            <div class="flex flex-col gap-gutter-xs">
-              <div class="flex flex-wrap items-center gap-gutter-xs">
-                <span class="font-mono text-mono-sm text-dark-secondary tabular-nums" data-design-text-token="mono-sm">S01E01</span>
-                <span class="px-gutter-xs py-gutter-xs rounded bg-dark-surface-container-high font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">Ep 01</span>
-                <span class="font-mono text-mono-sm text-dark-on-surface" data-design-text-token="mono-sm">World of Swords</span>
-              </div>
-              <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">1,425s (23m 45s)</span>
-            </div>
-            <a href="https://github.com/XenaRathon/DubTitlerr-subtitles" class="px-gutter-sm py-gutter-xs rounded bg-dark-primary-container text-dark-on-primary-container font-mono text-mono-sm whitespace-nowrap">.ass</a>
-          </div>
-        </article>
-      </section>
-    </main>
-
-    <footer class="border-t border-dark-outline-variant px-gutter-md py-gutter-lg flex items-center justify-between gap-gutter-sm">
-      <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">DubTitlerr · GPL-3.0</p>
-      <a href="/feedback/" class="font-label text-label-sm text-dark-primary hover:underline whitespace-nowrap" data-design-text-token="label-sm">Report a problem →</a>
-    </footer>
-  </div>
-
-  <script is:inline>
-    function toggleMobileNav() {
-      var nav = document.getElementById('mobile-nav');
-      if (nav.hasAttribute('hidden')) { nav.removeAttribute('hidden'); } else { nav.setAttribute('hidden', ''); }
-    }
-    function filterMobileShows() {
-      var q = document.getElementById('m-show-search').value.toLowerCase().trim();
-      var cards = document.querySelectorAll('.m-show-card');
-      cards.forEach(function (card) {
-        var hay = card.getAttribute('data-search');
-        card.hidden = !(!q || hay.indexOf(q) !== -1);
-      });
-    }
-    (function syncLiveManifestCount() {
-      if (typeof fetch !== 'function') return;
-      fetch('https://api.github.com/repos/XenaRathon/DubTitlerr-subtitles/contents/manifest')
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (files) {
-          if (!Array.isArray(files)) return;
-          var manifests = files.filter(function (f) { return f.name && f.name.slice(-5) === '.json'; });
-          var eyebrow = document.querySelector('main section span');
-          if (eyebrow && manifests.length > 0) {
-            eyebrow.textContent = 'DUBTITLERR-SUBTITLES · ' + manifests.length + ' SHOWS';
-          }
-          var cards = Array.prototype.slice.call(document.querySelectorAll('.m-show-card'));
-          var chain = Promise.resolve();
-          manifests.forEach(function (f) {
-            chain = chain.then(function () {
-              return fetch(f.download_url)
-                .then(function (r) { return r.ok ? r.json() : null; })
-                .then(function (json) {
-                  if (!json) return;
-                  var eps = Array.isArray(json.episodes) ? json.episodes : (Array.isArray(json) ? json : []);
-                  var baseName = f.name.replace(/\.json$/i, '');
-                  var status = json.status || 'unreviewed';
-                  var lower = baseName.toLowerCase();
-                  cards.forEach(function (card) {
-                    var h = card.querySelector('h2');
-                    var t = h ? h.textContent.trim().toLowerCase() : '';
-                    if (t && (t === lower || lower.indexOf(t) !== -1 || t.indexOf(lower) !== -1)) {
-                      var span = card.querySelector('.font-mono');
-                      if (!span) return;
-                      var old = span.textContent;
-                      var m = old.match(/^(.*?)[0-9,]+\s*(episodes|eps)(.*)$/);
-                      if (m) span.textContent = m[1] + eps.length + ' ' + m[2] + ' · ' + status;
+                      var m = old.match(/^(.*?)[\d,]+\s*(episodes|eps)(.*)$/);
+                      if (m) {
+                        span.textContent = m[1] + eps.length + ' ' + m[2] + ' · ' + status;
+                      }
                     }
                   });
                 })

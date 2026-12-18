@@ -1,7 +1,7 @@
 ---
 import '../styles/site.css';
----
 
+---
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
@@ -14,8 +14,6 @@ import '../styles/site.css';
   </style>
 </head>
 <body class="bg-dark-surface text-dark-on-surface antialiased">
-<div class="hidden lg:block">
-
 <div class="hidden lg:block">
 
   <div class="min-h-screen flex flex-col">
@@ -40,7 +38,7 @@ import '../styles/site.css';
 
         <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-lg">
           <a href="/" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Home</a>
-          <a href="http://localhost:8842/review" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Review Inbox</a>
+          <a href="http://localhost:8842/review" target="_blank" rel="noopener" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Review Inbox</a>
           <a href="/docs/" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Docs</a>
           <a href="/subtitles/" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Pre-made Subtitles</a>
           <a href="https://github.com/xenarathon/dubtitlerr" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant hover:bg-dark-surface-container-high transition-colors duration-state-change">
@@ -156,13 +154,14 @@ import '../styles/site.css';
               <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">
                 Routed automatically to <span id="route-inline" class="font-mono text-mono-sm text-dark-secondary">XenaRathon/DubTitlerr-subtitles</span>
               </span>
+              <input type="text" name="honeypot" id="f-honeypot" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
               <button id="submit-btn" type="submit" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
                 <span id="submit-label" data-design-text-token="label-lg">Send report</span>
               </button>
             </div>
-            <p id="feedback-error" class="font-body text-body-sm text-dark-error" role="alert" hidden></p>
           </form>
+          <p id="feedback-error" class="font-body text-body-sm text-dark-error" role="alert" hidden></p>
 
           <!-- Confirmation Card (shown after submit) -->
           <div id="report-sent" hidden class="flex flex-col gap-gutter-md">
@@ -275,6 +274,7 @@ import '../styles/site.css';
         category: activeCategory,
         title: title,
         body: body,
+        honeypot: (document.getElementById('f-honeypot').value || '')
       };
       var lines = ['Title: ' + title];
       if (activeCategory === 'subtitles') {
@@ -336,6 +336,8 @@ import '../styles/site.css';
       document.getElementById('feedback-form').reset();
       document.getElementById('feedback-form').hidden = false;
       document.getElementById('report-sent').hidden = true;
+      var errEl = document.getElementById('feedback-error');
+      if (errEl) errEl.hidden = true;
     }
   </script>
 
@@ -422,12 +424,13 @@ import '../styles/site.css';
           <textarea id="m-body" required rows="3" placeholder="Describe what was wrong or missing." class="w-full px-gutter-md py-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface placeholder-dark-on-surface-variant font-body text-body-sm"></textarea>
         </label>
 
-        <p id="m-feedback-error" class="font-body text-body-sm text-dark-error" role="alert" hidden></p>
+        <input type="text" name="honeypot" id="m-honeypot" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
               <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg">
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
           <span data-design-text-token="label-lg">Send report</span>
         </button>
       </form>
+      <p id="m-feedback-error" class="font-body text-body-sm text-dark-error" role="alert" hidden></p>
 
       <div id="m-report-sent" hidden class="bg-dark-surface-container-low rounded-lg p-gutter-md border border-dark-outline-variant flex flex-col gap-gutter-sm">
         <div class="flex items-center gap-gutter-sm">
@@ -439,7 +442,7 @@ import '../styles/site.css';
             <span id="m-sent-repo" class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">Routed to XenaRathon/DubTitlerr-subtitles</span>
           </div>
         </div>
-        <button type="button" onclick="resetMobileReport(event)" class="px-gutter-md py-gutter-xs rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant font-label text-label-sm">Send another report</button>
+        <button type="button" onclick="resetMobileReport()" class="px-gutter-md py-gutter-xs rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant font-label text-label-sm">Send another report</button>
       </div>
     </main>
 
@@ -473,21 +476,32 @@ import '../styles/site.css';
     }
     function submitMobileReport(e) {
       e.preventDefault();
-      var wrap = e.target.closest('div.lg\\:hidden') || document;
-      var q = function (suffix) { return wrap.querySelector('[id$="' + suffix + '"]'); };
       var payload = {
         category: mCat,
-        title: q('m-title').value.trim(),
-        body: q('m-body').value.trim(),
-        show: mCat === 'subtitles' ? (q('m-show').value.trim() || undefined) : undefined,
-        timestamp: mCat === 'subtitles' ? (q('m-timestamp').value.trim() || undefined) : undefined
+        title: document.getElementById('m-title').value.trim(),
+        body: document.getElementById('m-body').value.trim(),
+        show: mCat === 'subtitles' ? (document.getElementById('m-show').value.trim() || undefined) : undefined,
+        timestamp: mCat === 'subtitles' ? (document.getElementById('m-timestamp').value.trim() || undefined) : undefined,
+        honeypot: (document.getElementById('m-honeypot').value || '')
       };
       var finish = function () {
-        q('m-sent-repo').textContent = 'Routed to ' + M_REPOS[mCat];
-        q('m-feedback-form').hidden = true;
-        q('m-report-sent').hidden = false;
+        document.getElementById('m-sent-repo').textContent = 'Routed to ' + M_REPOS[mCat];
+        document.getElementById('m-feedback-form').hidden = true;
+        document.getElementById('m-report-sent').hidden = false;
       };
-      var fail = function () {
+      if (typeof fetch !== 'function') { mobileFallback(); return; }
+      var mErr = document.getElementById('m-feedback-error');
+      if (mErr) mErr.hidden = true;
+      fetch('https://api.dubtitlerr.com/report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }).then(function (r) {
+        if (!r.ok) throw new Error('relay failed');
+        finish();
+      }).catch(mobileFallback);
+
+      function mobileFallback() {
         var lines = ['Title: ' + payload.title];
         if (payload.show) lines.push('Show: ' + payload.show);
         if (payload.timestamp) lines.push('Timestamp: ' + payload.timestamp);
@@ -497,225 +511,19 @@ import '../styles/site.css';
           encodeURIComponent(payload.title || 'DubTitlerr report') +
           '&body=' + encodeURIComponent(lines.join('\n'));
         finish();
-        var err = q('m-feedback-error');
-        if (err) {
-          err.textContent = 'The relay could not be reached, so your report opened as a GitHub issue.';
-          err.hidden = false;
+        if (mErr) {
+          mErr.textContent = 'The relay could not be reached, so your report opened as a GitHub issue.';
+          mErr.hidden = false;
         }
         window.open(issueUrl, '_blank', 'noopener');
-      };
-      if (typeof fetch !== 'function') { fail(); return; }
-      var errEl = q('m-feedback-error');
-      if (errEl) errEl.hidden = true;
-      fetch('https://api.dubtitlerr.com/report', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      }).then(function (r) {
-        if (!r.ok) throw new Error('relay failed');
-        finish();
-      }).catch(fail);
+      }
     }
-    function resetMobileReport(e) {
-      var t = e && e.target ? e.target : document;
-      var wrap = t.closest ? t.closest('div.lg\\:hidden') : null;
-      if (!wrap) return;
-      var q = function (suffix) { return wrap.querySelector('[id$="' + suffix + '"]'); };
-      var form = q('m-feedback-form');
-      if (form) { form.reset(); form.hidden = false; }
-      var sent = q('m-report-sent');
-      if (sent) sent.hidden = true;
-    }
-  </script>
-
-
-
-</div>
-
-</div>
-<div class="lg:hidden">
-
-  <div class="min-h-screen flex flex-col">
-
-    <!-- Mobile Header -->
-    <header class="sticky top-0 z-30 bg-dark-surface border-b border-dark-outline-variant">
-      <div class="px-gutter-md h-14 flex items-center justify-between gap-gutter-sm">
-        <div class="flex items-center gap-gutter-sm">
-          <a href="#" class="flex items-center gap-gutter-xs">
-            <span class="inline-flex items-center justify-center w-7 h-7 rounded bg-dark-primary-container text-dark-on-primary-container">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">subtitles</span>
-            </span>
-            <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">DubTitlerr</span>
-          </a>
-          <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container text-dark-secondary">
-            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.4.4</span>
-          </span>
-        </div>
-
-        <button type="button" aria-label="Toggle navigation menu" onclick="toggleMobileNav()" class="inline-flex items-center justify-center w-10 h-10 rounded bg-dark-surface-container text-dark-on-surface">
-          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
-        </button>
-      </div>
-
-      <nav id="m-mobile-nav" aria-label="Mobile navigation" hidden class="px-gutter-md pb-gutter-md border-t border-dark-outline-variant bg-dark-surface flex flex-col gap-gutter-xs pt-gutter-sm">
-        <a href="/" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">Home</a>
-        <a href="/docs/" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">Docs</a>
-        <a href="/subtitles/" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">Pre-made Subtitles</a>
-      </nav>
-    </header>
-
-    <main class="flex-1 px-gutter-md py-gutter-lg flex flex-col gap-gutter-lg">
-      <section class="flex flex-col gap-gutter-xs">
-        <span class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">NO GITHUB ACCOUNT NEEDED</span>
-        <h1 class="font-headline text-headline-lg-mobile text-dark-on-surface" data-design-text-token="headline-lg-mobile">Report a problem</h1>
-        <p class="font-body text-body-sm text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
-          Pick what went wrong and your report is sent automatically to the right place.
-        </p>
-      </section>
-
-      <form id="m-m-feedback-form" onsubmit="submitMobileReport(event)" class="bg-dark-surface-container-low rounded-lg p-gutter-md border border-dark-outline-variant flex flex-col gap-gutter-md">
-        <div class="flex flex-col gap-gutter-xs">
-          <span class="font-label text-label-lg text-dark-on-surface" data-design-text-token="label-lg">What is it about?</span>
-          <div class="flex flex-col gap-gutter-xs">
-            <button type="button" id="m-m-cat-subtitles" onclick="setMobileCategory(&#39;subtitles&#39;)" class="text-left rounded-md p-gutter-sm bg-dark-surface-container border border-dark-primary flex items-center justify-between gap-gutter-sm">
-              <span class="font-label text-label-sm text-dark-on-surface" data-design-text-token="label-sm">Pre-made dubtitles</span>
-              <span class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">DubTitlerr-subtitles</span>
-            </button>
-            <button type="button" id="m-m-cat-app" onclick="setMobileCategory(&#39;app&#39;)" class="text-left rounded-md p-gutter-sm bg-dark-surface-container-low border border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
-              <span class="font-label text-label-sm text-dark-on-surface" data-design-text-token="label-sm">DubTitlerr app</span>
-              <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">dubtitlerr</span>
-            </button>
-            <button type="button" id="m-m-cat-site" onclick="setMobileCategory(&#39;site&#39;)" class="text-left rounded-md p-gutter-sm bg-dark-surface-container-low border border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
-              <span class="font-label text-label-sm text-dark-on-surface" data-design-text-token="label-sm">This website</span>
-              <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">dubtitlerr.com</span>
-            </button>
-          </div>
-        </div>
-
-        <div id="m-m-subtitle-fields" class="flex flex-col gap-gutter-sm pt-gutter-xs border-t border-dark-outline-variant">
-          <label class="flex flex-col gap-gutter-xs">
-            <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Show &amp; episode</span>
-            <input id="m-m-show" type="text" placeholder="e.g. Trigun S01E01" class="w-full px-gutter-md py-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface placeholder-dark-on-surface-variant font-body text-body-sm">
-          </label>
-          <label class="flex flex-col gap-gutter-xs">
-            <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Timestamp (optional)</span>
-            <input id="m-m-timestamp" type="text" placeholder="e.g. 12:41" class="w-full px-gutter-md py-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface placeholder-dark-on-surface-variant font-mono text-mono-sm">
-          </label>
-        </div>
-
-        <label class="flex flex-col gap-gutter-xs">
-          <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Short summary</span>
-          <input id="m-m-title" required type="text" placeholder="e.g. Out of sync after opening song" class="w-full px-gutter-md py-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface placeholder-dark-on-surface-variant font-body text-body-sm">
-        </label>
-
-        <label class="flex flex-col gap-gutter-xs">
-          <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">What happened?</span>
-          <textarea id="m-m-body" required rows="3" placeholder="Describe what was wrong or missing." class="w-full px-gutter-md py-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface placeholder-dark-on-surface-variant font-body text-body-sm"></textarea>
-        </label>
-
-        <p id="m-feedback-error" class="font-body text-body-sm text-dark-error" role="alert" hidden></p>
-              <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg">
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
-          <span data-design-text-token="label-lg">Send report</span>
-        </button>
-      </form>
-
-      <div id="m-m-report-sent" hidden class="bg-dark-surface-container-low rounded-lg p-gutter-md border border-dark-outline-variant flex flex-col gap-gutter-sm">
-        <div class="flex items-center gap-gutter-sm">
-          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-success text-on-success">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
-          </span>
-          <div class="flex flex-col">
-            <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Report sent</span>
-            <span id="m-m-sent-repo" class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">Routed to XenaRathon/DubTitlerr-subtitles</span>
-          </div>
-        </div>
-        <button type="button" onclick="resetMobileReport(event)" class="px-gutter-md py-gutter-xs rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant font-label text-label-sm">Send another report</button>
-      </div>
-    </main>
-
-    <footer class="border-t border-dark-outline-variant px-gutter-md py-gutter-lg">
-      <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">DubTitlerr · GPL-3.0 · For media you own.</p>
-    </footer>
-  </div>
-
-  <script is:inline>
-    var mCat = 'subtitles';
-    var M_REPOS = {
-      subtitles: 'XenaRathon/DubTitlerr-subtitles',
-      app: 'xenarathon/dubtitlerr',
-      site: 'XenaRathon/dubtitlerr.com'
-    };
-    function toggleMobileNav() {
-      var nav = document.getElementById('mobile-nav');
-      if (nav.hasAttribute('hidden')) { nav.removeAttribute('hidden'); } else { nav.setAttribute('hidden', ''); }
-    }
-    function setMobileCategory(cat) {
-      mCat = cat;
-      ['subtitles', 'app', 'site'].forEach(function (k) {
-        var btn = document.getElementById('m-cat-' + k);
-        var active = k === cat;
-        btn.classList.toggle('bg-dark-surface-container', active);
-        btn.classList.toggle('border-dark-primary', active);
-        btn.classList.toggle('bg-dark-surface-container-low', !active);
-        btn.classList.toggle('border-dark-outline-variant', !active);
-      });
-      document.getElementById('m-subtitle-fields').hidden = (cat !== 'subtitles');
-    }
-    function submitMobileReport(e) {
-      e.preventDefault();
-      var wrap = e.target.closest('div.lg\\:hidden') || document;
-      var q = function (suffix) { return wrap.querySelector('[id$="' + suffix + '"]'); };
-      var payload = {
-        category: mCat,
-        title: q('m-title').value.trim(),
-        body: q('m-body').value.trim(),
-        show: mCat === 'subtitles' ? (q('m-show').value.trim() || undefined) : undefined,
-        timestamp: mCat === 'subtitles' ? (q('m-timestamp').value.trim() || undefined) : undefined
-      };
-      var finish = function () {
-        q('m-sent-repo').textContent = 'Routed to ' + M_REPOS[mCat];
-        q('m-feedback-form').hidden = true;
-        q('m-report-sent').hidden = false;
-      };
-      var fail = function () {
-        var lines = ['Title: ' + payload.title];
-        if (payload.show) lines.push('Show: ' + payload.show);
-        if (payload.timestamp) lines.push('Timestamp: ' + payload.timestamp);
-        lines.push('', payload.body);
-        var mTemplate = M_REPOS[mCat] === 'xenarathon/dubtitlerr' ? 'template=bug.yml&' : '';
-        var issueUrl = 'https://github.com/' + M_REPOS[mCat] + '/issues/new?' + mTemplate + 'title=' +
-          encodeURIComponent(payload.title || 'DubTitlerr report') +
-          '&body=' + encodeURIComponent(lines.join('\n'));
-        finish();
-        var err = q('m-feedback-error');
-        if (err) {
-          err.textContent = 'The relay could not be reached, so your report opened as a GitHub issue.';
-          err.hidden = false;
-        }
-        window.open(issueUrl, '_blank', 'noopener');
-      };
-      if (typeof fetch !== 'function') { fail(); return; }
-      var errEl = q('m-feedback-error');
-      if (errEl) errEl.hidden = true;
-      fetch('https://api.dubtitlerr.com/report', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      }).then(function (r) {
-        if (!r.ok) throw new Error('relay failed');
-        finish();
-      }).catch(fail);
-    }
-    function resetMobileReport(e) {
-      var t = e && e.target ? e.target : document;
-      var wrap = t.closest ? t.closest('div.lg\\:hidden') : null;
-      if (!wrap) return;
-      var q = function (suffix) { return wrap.querySelector('[id$="' + suffix + '"]'); };
-      var form = q('m-feedback-form');
-      if (form) { form.reset(); form.hidden = false; }
-      var sent = q('m-report-sent');
-      if (sent) sent.hidden = true;
+    function resetMobileReport() {
+      document.getElementById('m-feedback-form').reset();
+      document.getElementById('m-feedback-form').hidden = false;
+      document.getElementById('m-report-sent').hidden = true;
+      var mErr = document.getElementById('m-feedback-error');
+      if (mErr) mErr.hidden = true;
     }
   </script>
 
