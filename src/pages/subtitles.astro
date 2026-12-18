@@ -785,6 +785,33 @@ import '../styles/site.css';
           if (eyebrow && manifests.length > 0) {
             eyebrow.textContent = 'DUBTITLERR-SUBTITLES · ' + manifests.length + ' SHOWS';
           }
+          var cards = Array.prototype.slice.call(document.querySelectorAll('.m-show-card'));
+          var chain = Promise.resolve();
+          manifests.forEach(function (f) {
+            chain = chain.then(function () {
+              return fetch(f.download_url)
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (json) {
+                  if (!json) return;
+                  var eps = Array.isArray(json.episodes) ? json.episodes : (Array.isArray(json) ? json : []);
+                  var baseName = f.name.replace(/\.json$/i, '');
+                  var status = json.status || 'unreviewed';
+                  var lower = baseName.toLowerCase();
+                  cards.forEach(function (card) {
+                    var h = card.querySelector('h2');
+                    var t = h ? h.textContent.trim().toLowerCase() : '';
+                    if (t && (t === lower || lower.indexOf(t) !== -1 || t.indexOf(lower) !== -1)) {
+                      var span = card.querySelector('.font-mono');
+                      if (!span) return;
+                      var old = span.textContent;
+                      var m = old.match(/^(.*?)[0-9,]+\s*(episodes|eps)(.*)$/);
+                      if (m) span.textContent = m[1] + eps.length + ' ' + m[2] + ' · ' + status;
+                    }
+                  });
+                })
+                .catch(function () {});
+            });
+          });
         })
         .catch(function () {});
     })();
@@ -934,6 +961,33 @@ import '../styles/site.css';
           if (eyebrow && manifests.length > 0) {
             eyebrow.textContent = 'DUBTITLERR-SUBTITLES · ' + manifests.length + ' SHOWS';
           }
+          var cards = Array.prototype.slice.call(document.querySelectorAll('.m-show-card'));
+          var chain = Promise.resolve();
+          manifests.forEach(function (f) {
+            chain = chain.then(function () {
+              return fetch(f.download_url)
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (json) {
+                  if (!json) return;
+                  var eps = Array.isArray(json.episodes) ? json.episodes : (Array.isArray(json) ? json : []);
+                  var baseName = f.name.replace(/\.json$/i, '');
+                  var status = json.status || 'unreviewed';
+                  var lower = baseName.toLowerCase();
+                  cards.forEach(function (card) {
+                    var h = card.querySelector('h2');
+                    var t = h ? h.textContent.trim().toLowerCase() : '';
+                    if (t && (t === lower || lower.indexOf(t) !== -1 || t.indexOf(lower) !== -1)) {
+                      var span = card.querySelector('.font-mono');
+                      if (!span) return;
+                      var old = span.textContent;
+                      var m = old.match(/^(.*?)[0-9,]+\s*(episodes|eps)(.*)$/);
+                      if (m) span.textContent = m[1] + eps.length + ' ' + m[2] + ' · ' + status;
+                    }
+                  });
+                })
+                .catch(function () {});
+            });
+          });
         })
         .catch(function () {});
     })();

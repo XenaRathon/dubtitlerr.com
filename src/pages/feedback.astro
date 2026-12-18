@@ -161,6 +161,7 @@ import '../styles/site.css';
                 <span id="submit-label" data-design-text-token="label-lg">Send report</span>
               </button>
             </div>
+            <p id="feedback-error" class="font-body text-body-sm text-dark-error" role="alert" hidden></p>
           </form>
 
           <!-- Confirmation Card (shown after submit) -->
@@ -204,7 +205,7 @@ import '../styles/site.css';
   </div>
 
   <script is:inline>
-    var FEEDBACK_ENDPOINT = ''; // config constant: relay endpoint, e.g. 'https://api.dubtitlerr.com/report'
+    var FEEDBACK_ENDPOINT = 'https://api.dubtitlerr.com/report';
     var activeCategory = 'subtitles';
     var selectedTags = [];
     var REPO_MAP = {
@@ -292,6 +293,8 @@ import '../styles/site.css';
 
       var btn = document.getElementById('submit-btn');
       var lbl = document.getElementById('submit-label');
+      var errEl = document.getElementById('feedback-error');
+      if (errEl) errEl.hidden = true;
       btn.disabled = true;
       lbl.textContent = 'Sending…';
 
@@ -302,19 +305,15 @@ import '../styles/site.css';
         return;
       }
 
-      if (!FEEDBACK_ENDPOINT) {
-        var issueUrl = githubIssueUrl(repo, title, lines.join('\n'));
-        showConfirmation(repo, lines.join('\n'), issueUrl);
-        window.open(issueUrl, '_blank', 'noopener');
-        return;
-      }
-
       fetch(FEEDBACK_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       })
-        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (r) {
+          if (!r.ok) throw new Error('relay failed');
+          return r.json();
+        })
         .then(function (data) {
           btn.disabled = false;
           lbl.textContent = 'Send report';
@@ -323,7 +322,13 @@ import '../styles/site.css';
         .catch(function () {
           btn.disabled = false;
           lbl.textContent = 'Send report';
-          showConfirmation(repo, lines.join('\n'), null);
+          var issueUrl = githubIssueUrl(repo, title, lines.join('\n'));
+          showConfirmation(repo, lines.join('\n'), issueUrl);
+          if (errEl) {
+            errEl.textContent = 'The relay could not be reached, so your report opened as a GitHub issue.';
+            errEl.hidden = false;
+          }
+          window.open(issueUrl, '_blank', 'noopener');
         });
     }
 
@@ -417,7 +422,8 @@ import '../styles/site.css';
           <textarea id="m-body" required rows="3" placeholder="Describe what was wrong or missing." class="w-full px-gutter-md py-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface placeholder-dark-on-surface-variant font-body text-body-sm"></textarea>
         </label>
 
-        <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg">
+        <p id="m-feedback-error" class="font-body text-body-sm text-dark-error" role="alert" hidden></p>
+              <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg">
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
           <span data-design-text-token="label-lg">Send report</span>
         </button>
@@ -433,7 +439,7 @@ import '../styles/site.css';
             <span id="m-sent-repo" class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">Routed to XenaRathon/DubTitlerr-subtitles</span>
           </div>
         </div>
-        <button type="button" onclick="resetMobileReport()" class="px-gutter-md py-gutter-xs rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant font-label text-label-sm">Send another report</button>
+        <button type="button" onclick="resetMobileReport(event)" class="px-gutter-md py-gutter-xs rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant font-label text-label-sm">Send another report</button>
       </div>
     </main>
 
@@ -467,21 +473,21 @@ import '../styles/site.css';
     }
     function submitMobileReport(e) {
       e.preventDefault();
+      var wrap = e.target.closest('div.lg\\:hidden') || document;
+      var q = function (suffix) { return wrap.querySelector('[id$="' + suffix + '"]'); };
       var payload = {
         category: mCat,
-        title: document.getElementById('m-title').value.trim(),
-        body: document.getElementById('m-body').value.trim(),
-        show: mCat === 'subtitles' ? (document.getElementById('m-show').value.trim() || undefined) : undefined,
-        timestamp: mCat === 'subtitles' ? (document.getElementById('m-timestamp').value.trim() || undefined) : undefined
+        title: q('m-title').value.trim(),
+        body: q('m-body').value.trim(),
+        show: mCat === 'subtitles' ? (q('m-show').value.trim() || undefined) : undefined,
+        timestamp: mCat === 'subtitles' ? (q('m-timestamp').value.trim() || undefined) : undefined
       };
       var finish = function () {
-        document.getElementById('m-sent-repo').textContent = 'Routed to ' + M_REPOS[mCat];
-        document.getElementById('m-feedback-form').hidden = true;
-        document.getElementById('m-report-sent').hidden = false;
+        q('m-sent-repo').textContent = 'Routed to ' + M_REPOS[mCat];
+        q('m-feedback-form').hidden = true;
+        q('m-report-sent').hidden = false;
       };
-      if (typeof fetch !== 'function') { finish(); return; }
-      var M_ENDPOINT = ''; // config constant: relay endpoint, e.g. 'https://api.dubtitlerr.com/report'
-      if (!M_ENDPOINT) {
+      var fail = function () {
         var lines = ['Title: ' + payload.title];
         if (payload.show) lines.push('Show: ' + payload.show);
         if (payload.timestamp) lines.push('Timestamp: ' + payload.timestamp);
@@ -491,19 +497,34 @@ import '../styles/site.css';
           encodeURIComponent(payload.title || 'DubTitlerr report') +
           '&body=' + encodeURIComponent(lines.join('\n'));
         finish();
+        var err = q('m-feedback-error');
+        if (err) {
+          err.textContent = 'The relay could not be reached, so your report opened as a GitHub issue.';
+          err.hidden = false;
+        }
         window.open(issueUrl, '_blank', 'noopener');
-        return;
-      }
-      fetch(M_ENDPOINT, {
+      };
+      if (typeof fetch !== 'function') { fail(); return; }
+      var errEl = q('m-feedback-error');
+      if (errEl) errEl.hidden = true;
+      fetch('https://api.dubtitlerr.com/report', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
-      }).then(finish).catch(finish);
+      }).then(function (r) {
+        if (!r.ok) throw new Error('relay failed');
+        finish();
+      }).catch(fail);
     }
-    function resetMobileReport() {
-      document.getElementById('m-feedback-form').reset();
-      document.getElementById('m-feedback-form').hidden = false;
-      document.getElementById('m-report-sent').hidden = true;
+    function resetMobileReport(e) {
+      var t = e && e.target ? e.target : document;
+      var wrap = t.closest ? t.closest('div.lg\\:hidden') : null;
+      if (!wrap) return;
+      var q = function (suffix) { return wrap.querySelector('[id$="' + suffix + '"]'); };
+      var form = q('m-feedback-form');
+      if (form) { form.reset(); form.hidden = false; }
+      var sent = q('m-report-sent');
+      if (sent) sent.hidden = true;
     }
   </script>
 
@@ -592,7 +613,8 @@ import '../styles/site.css';
           <textarea id="m-m-body" required rows="3" placeholder="Describe what was wrong or missing." class="w-full px-gutter-md py-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface placeholder-dark-on-surface-variant font-body text-body-sm"></textarea>
         </label>
 
-        <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg">
+        <p id="m-feedback-error" class="font-body text-body-sm text-dark-error" role="alert" hidden></p>
+              <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg">
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
           <span data-design-text-token="label-lg">Send report</span>
         </button>
@@ -608,7 +630,7 @@ import '../styles/site.css';
             <span id="m-m-sent-repo" class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">Routed to XenaRathon/DubTitlerr-subtitles</span>
           </div>
         </div>
-        <button type="button" onclick="resetMobileReport()" class="px-gutter-md py-gutter-xs rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant font-label text-label-sm">Send another report</button>
+        <button type="button" onclick="resetMobileReport(event)" class="px-gutter-md py-gutter-xs rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant font-label text-label-sm">Send another report</button>
       </div>
     </main>
 
@@ -642,42 +664,58 @@ import '../styles/site.css';
     }
     function submitMobileReport(e) {
       e.preventDefault();
+      var wrap = e.target.closest('div.lg\\:hidden') || document;
+      var q = function (suffix) { return wrap.querySelector('[id$="' + suffix + '"]'); };
       var payload = {
         category: mCat,
-        title: document.getElementById('m-title').value.trim(),
-        body: document.getElementById('m-body').value.trim(),
-        show: mCat === 'subtitles' ? (document.getElementById('m-show').value.trim() || undefined) : undefined,
-        timestamp: mCat === 'subtitles' ? (document.getElementById('m-timestamp').value.trim() || undefined) : undefined
+        title: q('m-title').value.trim(),
+        body: q('m-body').value.trim(),
+        show: mCat === 'subtitles' ? (q('m-show').value.trim() || undefined) : undefined,
+        timestamp: mCat === 'subtitles' ? (q('m-timestamp').value.trim() || undefined) : undefined
       };
       var finish = function () {
-        document.getElementById('m-sent-repo').textContent = 'Routed to ' + M_REPOS[mCat];
-        document.getElementById('m-feedback-form').hidden = true;
-        document.getElementById('m-report-sent').hidden = false;
+        q('m-sent-repo').textContent = 'Routed to ' + M_REPOS[mCat];
+        q('m-feedback-form').hidden = true;
+        q('m-report-sent').hidden = false;
       };
-      if (typeof fetch !== 'function') { finish(); return; }
-      var M_ENDPOINT = ''; // config constant: relay endpoint, e.g. 'https://api.dubtitlerr.com/report'
-      if (!M_ENDPOINT) {
+      var fail = function () {
         var lines = ['Title: ' + payload.title];
         if (payload.show) lines.push('Show: ' + payload.show);
         if (payload.timestamp) lines.push('Timestamp: ' + payload.timestamp);
         lines.push('', payload.body);
-        var issueUrl = 'https://github.com/' + M_REPOS[mCat] + '/issues/new?title=' +
+        var mTemplate = M_REPOS[mCat] === 'xenarathon/dubtitlerr' ? 'template=bug.yml&' : '';
+        var issueUrl = 'https://github.com/' + M_REPOS[mCat] + '/issues/new?' + mTemplate + 'title=' +
           encodeURIComponent(payload.title || 'DubTitlerr report') +
           '&body=' + encodeURIComponent(lines.join('\n'));
         finish();
+        var err = q('m-feedback-error');
+        if (err) {
+          err.textContent = 'The relay could not be reached, so your report opened as a GitHub issue.';
+          err.hidden = false;
+        }
         window.open(issueUrl, '_blank', 'noopener');
-        return;
-      }
-      fetch(M_ENDPOINT, {
+      };
+      if (typeof fetch !== 'function') { fail(); return; }
+      var errEl = q('m-feedback-error');
+      if (errEl) errEl.hidden = true;
+      fetch('https://api.dubtitlerr.com/report', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
-      }).then(finish).catch(finish);
+      }).then(function (r) {
+        if (!r.ok) throw new Error('relay failed');
+        finish();
+      }).catch(fail);
     }
-    function resetMobileReport() {
-      document.getElementById('m-feedback-form').reset();
-      document.getElementById('m-feedback-form').hidden = false;
-      document.getElementById('m-report-sent').hidden = true;
+    function resetMobileReport(e) {
+      var t = e && e.target ? e.target : document;
+      var wrap = t.closest ? t.closest('div.lg\\:hidden') : null;
+      if (!wrap) return;
+      var q = function (suffix) { return wrap.querySelector('[id$="' + suffix + '"]'); };
+      var form = q('m-feedback-form');
+      if (form) { form.reset(); form.hidden = false; }
+      var sent = q('m-report-sent');
+      if (sent) sent.hidden = true;
     }
   </script>
 
