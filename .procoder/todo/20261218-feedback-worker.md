@@ -1,6 +1,6 @@
 # feat: feedback relay Worker (form -> GitHub issue, no visitor GitHub account)
 
-Status: open
+Status: closed 2026-12-18
 Created: 2026-12-18
 Type: code
 Review: single
@@ -25,11 +25,23 @@ Gate: worker tests pass; `npm run build` of the site still passes; procoder chec
 
 ## Acceptance criteria
 
-- [ ] worker/ holds src/index.js, wrangler.toml, package.json, tests and README; the tests cover every case listed and pass offline.
-- [ ] The Worker keeps the maintainer's request/response contract and adds the six hardening items; no secret value appears anywhere.
-- [ ] The site build and procoder check pass; diff --stat lists only Owns files.
+- [x] worker/ holds src/index.js, wrangler.toml, package.json, tests and README; the tests cover every case listed and pass offline.
+- [x] The Worker keeps the maintainer's request/response contract and adds the six hardening items; no secret value appears anywhere.
+- [x] The site build and procoder check pass; diff --stat lists only Owns files.
 
 ## Evidence
+
+<!-- close-gate:begin sha256=660caa754947c9276c313f503cccfa5ad42ce66104bfa2b8058d1c4e8f2ab6de -->
+
+Head: 24381a1c12738f8582e2350c9359b1f36f5a7d47
+Criteria sha256: c2c99f44f783b526ec0b6e1952ec6dce572c54c5178ae9da2d7ef4e8df8c1ec7
+
+- reviewer: coder2; review_sha 18e6d28f46b8ea95e4bcd94f9c1deb3b69c77b5d; verdict PASS; file /home/xena/work/code/.team/reviews/20261218-feedback-worker/reviewer-18e6d28.json; findings: 0 blocker, 0 should-fix, 0 nit, 0 info
+
+Tree equality: the head equals each reviewed commit outside the task file.
+
+CI: none (site repo has no CI workflows; worker tests 36/36 and site build run locally by coder, reviewer and lead)
+<!-- close-gate:end -->
 
 ## Result
 
