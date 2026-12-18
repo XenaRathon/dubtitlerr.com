@@ -387,6 +387,22 @@ import '../styles/site.css';
       };
     }
 
+    function applyManifest(data, slug, json) {
+      var eps = Array.isArray(json) ? json : (Array.isArray(json && json.episodes) ? json.episodes : []);
+      if (!eps.length) return false;
+      data.episodes = eps.map(mapEpisode);
+      data.loaded = true;
+      var status = data.episodes[0].status || 'unreviewed';
+      data.meta = data.meta + ' · ' + eps.length + ' episodes · status: ' + status;
+      var btn = document.querySelector('.show-item[data-show="' + slug + '"] .font-mono');
+      if (btn) btn.textContent = data.meta;
+      if (currentShow === slug) {
+        currentSeason = null;
+        renderEpisodes();
+      }
+      return true;
+    }
+
     function extractSeason(ep) {
       if (ep.season !== undefined && ep.season !== null && String(ep.season).trim() !== '') {
         var raw = String(ep.season).trim();
@@ -486,28 +502,7 @@ import '../styles/site.css';
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (json) {
           if (!json) return;
-          var eps = Array.isArray(json.episodes) ? json.episodes : (Array.isArray(json) ? json : []);
-          if (eps.length > 0) {
-            data.episodes = eps.map(function (item, idx) {
-              var code = item.episode || item.code || ('S01E' + (idx + 1 < 10 ? '0' : '') + (idx + 1));
-              var abs = item.absolute_episode ? ('Ep ' + (item.absolute_episode < 10 ? '0' : '') + item.absolute_episode) : (id === 'one-pace' ? '—' : '');
-              return {
-                code: code,
-                season: item.season || item.arc,
-                abs: abs,
-                title: item.title || item.name || code,
-                dur: formatDur(item.duration_seconds),
-                status: item.status || 'unreviewed',
-                assUrl: item.ass_path ? (REPO_RAW_BASE + encodeURI(item.ass_path)) : data.folderUrl,
-                srtUrl: item.srt_path ? (REPO_RAW_BASE + encodeURI(item.srt_path)) : data.folderUrl
-              };
-            });
-            data.loaded = true;
-            if (currentShow === id) {
-              currentSeason = null;
-              renderEpisodes();
-            }
-          }
+          applyManifest(data, id, json);
         })
         .catch(function () {});
     }
@@ -579,17 +574,7 @@ import '../styles/site.css';
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (json) {
           if (!json) return;
-          var eps = Array.isArray(json.episodes) ? json.episodes : (Array.isArray(json) ? json : []);
-          var status = eps.length && eps[0].status ? eps[0].status : 'unreviewed';
-          data.episodes = eps.map(mapEpisode);
-          data.loaded = true;
-          data.meta = data.meta + ' · ' + eps.length + ' episodes · status: ' + status;
-          var btn = document.querySelector('.show-item[data-show="' + slug + '"] .font-mono');
-          if (btn) btn.textContent = data.meta;
-          if (currentShow === slug) {
-            currentSeason = null;
-            renderEpisodes();
-          }
+          applyManifest(data, slug, json);
         })
         .catch(function () {});
     }
