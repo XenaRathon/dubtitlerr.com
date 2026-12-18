@@ -5,6 +5,7 @@ upload_source_maps = true
 
 [vars]
 PUBLISH_CONTACT = "false"
+RATE_LIMIT_DISABLED = "false"
 
 [[ratelimits]]
 name = "RATE_LIMITER"

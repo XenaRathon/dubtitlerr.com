@@ -21,16 +21,17 @@ function makeRequest(payload, options = {}) {
     path = "/report",
     headers = {},
     body,
+    origin = ORIGIN,
+    contentType = "application/json",
     url = `https://api.dubtitlerr.com${path}`,
   } = options;
+  const requestHeaders = { "CF-Connecting-IP": CLIENT_IP };
+  if (origin !== null) requestHeaders.Origin = origin;
+  if (contentType !== null) requestHeaders["Content-Type"] = contentType;
+  Object.assign(requestHeaders, headers);
   const init = {
     method,
-    headers: {
-      Origin: ORIGIN,
-      "Content-Type": "application/json",
-      "CF-Connecting-IP": CLIENT_IP,
-      ...headers,
-    },
+    headers: requestHeaders,
   };
   if (method !== "GET" && method !== "HEAD" && method !== "OPTIONS") {
     init.body = body ?? JSON.stringify(payload);
@@ -540,6 +541,168 @@ test("contact is not published by default, but PUBLISH_CONTACT=true opts in", as
       );
     },
   );
+});
+
+test("POST requires an allowed Origin and JSON Content-Type", async (t) => {
+  const payload = { category: "app", title: "T", body: "B" };
+
+  await t.test(
+    "disallowed Origin with a simple Content-Type returns 403",
+    async () => {
+      await withMockFetch(
+        async () => {
+          throw new Error("GitHub must not be called");
+        },
+        async (calls) => {
+          const response = await worker.fetch(
+            makeRequest(payload, {
+              origin: "https://evil.example",
+              contentType: "text/plain",
+            }),
+            makeEnv(),
+          );
+          assert.equal(response.status, 403);
+          assert.deepEqual(await response.json(), { error: "Forbidden" });
+          assert.equal(calls.length, 0);
+        },
+      );
+    },
+  );
+
+  await t.test("disallowed Origin with JSON returns 403", async () => {
+    await withMockFetch(
+      async () => {
+        throw new Error("GitHub must not be called");
+      },
+      async (calls) => {
+        const response = await worker.fetch(
+          makeRequest(payload, { origin: "https://evil.example" }),
+          makeEnv(),
+        );
+        assert.equal(response.status, 403);
+        assert.equal(calls.length, 0);
+      },
+    );
+  });
+
+  await t.test("missing Origin returns 403", async () => {
+    await withMockFetch(
+      async () => {
+        throw new Error("GitHub must not be called");
+      },
+      async (calls) => {
+        const response = await worker.fetch(
+          makeRequest(payload, { origin: null }),
+          makeEnv(),
+        );
+        assert.equal(response.status, 403);
+        assert.equal(calls.length, 0);
+      },
+    );
+  });
+
+  await t.test("missing Content-Type returns 415", async () => {
+    await withMockFetch(
+      async () => {
+        throw new Error("GitHub must not be called");
+      },
+      async (calls) => {
+        const response = await worker.fetch(
+          makeRequest(payload, { contentType: null }),
+          makeEnv(),
+        );
+        assert.equal(response.status, 415);
+        assert.deepEqual(await response.json(), {
+          error: "Unsupported Media Type",
+        });
+        assert.equal(calls.length, 0);
+      },
+    );
+  });
+
+  await t.test("non-JSON Content-Type returns 415", async () => {
+    await withMockFetch(
+      async () => {
+        throw new Error("GitHub must not be called");
+      },
+      async (calls) => {
+        const response = await worker.fetch(
+          makeRequest(payload, { contentType: "text/plain" }),
+          makeEnv(),
+        );
+        assert.equal(response.status, 415);
+        assert.equal(calls.length, 0);
+      },
+    );
+  });
+
+  await t.test("application/json with charset is accepted", async () => {
+    await withMockFetch(
+      async () => ghCreated(),
+      async (calls) => {
+        const response = await worker.fetch(
+          makeRequest(payload, {
+            contentType: "application/json; charset=utf-8",
+          }),
+          makeEnv(),
+        );
+        assert.equal(response.status, 201);
+        assert.equal(calls.length, 1);
+      },
+    );
+  });
+});
+
+test("missing RATE_LIMITER fails closed unless RATE_LIMIT_DISABLED is true", async (t) => {
+  const payload = { category: "app", title: "T", body: "B" };
+
+  await t.test("missing binding returns 503 and logs a reason", async (t) => {
+    const records = captureConsole(t);
+    const env = makeEnv();
+    delete env.RATE_LIMITER;
+    await withMockFetch(
+      async () => {
+        throw new Error("GitHub must not be called");
+      },
+      async (calls) => {
+        const response = await worker.fetch(makeRequest(payload), env);
+        assert.equal(response.status, 503);
+        assert.deepEqual(await response.json(), {
+          error: "Service unavailable",
+        });
+        assert.equal(calls.length, 0);
+        assert.ok(records.some((r) => /RATE_LIMITER|rate limit/i.test(r.text)));
+      },
+    );
+  });
+
+  await t.test("RATE_LIMIT_DISABLED=true allows the request", async () => {
+    const env = makeEnv({ RATE_LIMIT_DISABLED: "true" });
+    delete env.RATE_LIMITER;
+    await withMockFetch(
+      async () => ghCreated(),
+      async (calls) => {
+        const response = await worker.fetch(makeRequest(payload), env);
+        assert.equal(response.status, 201);
+        assert.equal(calls.length, 1);
+      },
+    );
+  });
+
+  await t.test("RATE_LIMIT_DISABLED=false still fails closed", async () => {
+    const env = makeEnv({ RATE_LIMIT_DISABLED: "false" });
+    delete env.RATE_LIMITER;
+    await withMockFetch(
+      async () => {
+        throw new Error("GitHub must not be called");
+      },
+      async (calls) => {
+        const response = await worker.fetch(makeRequest(payload), env);
+        assert.equal(response.status, 503);
+        assert.equal(calls.length, 0);
+      },
+    );
+  });
 });
 
 test("per-IP rate limit returns 429 and uses the CF-Connecting-IP key", async () => {

@@ -1,6 +1,6 @@
 # DubTitlerr feedback relay Worker
 
-A small Cloudflare Worker that lets visitors on dubtitlerr.com file a problem report without a GitHub account. It accepts a JSON `POST /report` on `api.dubtitlerr.com` and creates an issue in the repository for the selected category:
+A small Cloudflare Worker that lets visitors on dubtitlerr.com file a problem report without a GitHub account. It accepts a JSON `POST /report` on `api.dubtitlerr.com` and creates an issue in the repository for the selected category. The maintainer's original design is the base for the request contract, category map and response shape; setup and behaviour are defined by the hardened `src/index.js`, `wrangler.toml` and this README rather than the original prototype script.
 
 | Category    | Repository                        |
 | ----------- | --------------------------------- |
@@ -53,7 +53,8 @@ The Worker keeps the original request/response contract:
 
 - `category` must be one of `subtitles`, `app` or `site`; `title` and `body` are required.
 - Success returns HTTP 201 with `{ "ok": true, "repo": "...", "issue_number": 123, "issue_url": "..." }`.
-- CORS allows `https://dubtitlerr.com` and `https://www.dubtitlerr.com`; other origins receive the default `https://dubtitlerr.com` allow-origin header and are blocked by the browser.
+- `POST /report` must carry an `Origin` header for `https://dubtitlerr.com` or `https://www.dubtitlerr.com` (403 otherwise, including when `Origin` is absent) and `Content-Type: application/json` (415 otherwise). Other origins also receive the default `https://dubtitlerr.com` allow-origin header. These checks stop cross-origin browser form posts, but non-browser clients can forge an `Origin` header, so the per-IP rate limit and honeypot remain the real guard.
+- The Worker rejects missing or disallowed `Origin` and non-JSON `Content-Type` before reading the body or calling GitHub.
 - Requests are only accepted on `/report`; anything else is 404 and non-POST methods on `/report` are 405.
 - Issues are created with the label `user-report`. If GitHub rejects the labels (HTTP 422, including when the label does not exist in a repository), the Worker logs the failure and retries once without labels so the issue is still created.
 
@@ -61,7 +62,8 @@ The Worker keeps the original request/response contract:
 
 - The request body is capped at 16 KiB (16,384 bytes) before JSON parsing; a larger body returns 413.
 - A non-empty `honeypot` field returns a quiet 200 `{ "ok": true }` without calling GitHub. The feedback form should include a hidden `honeypot` input that people leave empty.
-- The per-IP rate limit uses the Cloudflare Workers Rate Limiting binding (`RATE_LIMITER`, 5 requests per 60 seconds per IP) defined in `wrangler.toml`; Cloudflare's current docs describe this binding without a paid-plan requirement. Over-limit requests return 429. If an account cannot use the binding, remove the `[[ratelimits]]` block and add a Cloudflare WAF rate limiting rule for `api.dubtitlerr.com/report` as the fallback.
+- The per-IP rate limit uses the Cloudflare Workers Rate Limiting binding (`RATE_LIMITER`, 5 requests per 60 seconds per IP) defined in `wrangler.toml`. Over-limit requests return 429. If the binding is missing or fails, the Worker fails closed with 503 and logs the reason instead of silently accepting unlimited posts.
+- `RATE_LIMIT_DISABLED` defaults to `"false"` in `wrangler.toml`; setting it explicitly to `"true"` (or boolean true) is the only way to skip the limiter. Use that only for local testing or after a Cloudflare WAF rate limiting rule for `api.dubtitlerr.com/report` is in place as the fallback; setting `"false"` or leaving it unset still fails closed when the binding is missing.
 
 ### User text and HTML
 
@@ -83,4 +85,4 @@ Tests are offline and use Node's built-in test runner with a mocked `fetch`; the
 npm test
 ```
 
-They cover each category, bad categories, missing fields, route/method handling, CORS preflight, honeypot rejection, oversized bodies, GitHub error handling, label fallback, markdown/mention/HTML neutralisation, contact privacy, rate limiting, and the request/response contract.
+They cover each category, bad categories, missing fields, route/method handling, Origin/Content-Type enforcement, CORS preflight, honeypot rejection, oversized bodies, GitHub error handling, label fallback, markdown/mention/HTML neutralisation, contact privacy, rate limiting (including fail-closed and explicit disable), and the request/response contract.

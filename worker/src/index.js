@@ -135,25 +135,34 @@ async function readBodyWithLimit(request, maxBytes) {
   return { text: new TextDecoder().decode(bytes) };
 }
 
-async function isRateLimited(request, env) {
-  if (!env.RATE_LIMITER || typeof env.RATE_LIMITER.limit !== "function") {
+async function checkRateLimit(request, env) {
+  if (env.RATE_LIMIT_DISABLED === true || env.RATE_LIMIT_DISABLED === "true") {
     console.warn(
-      "RATE_LIMITER binding is not configured; skipping per-IP rate limit",
+      "RATE_LIMIT_DISABLED=true; skipping per-IP rate limiter (ensure a WAF rule or another guard is in place)",
     );
-    return false;
+    return { allowed: true };
+  }
+  if (!env.RATE_LIMITER || typeof env.RATE_LIMITER.limit !== "function") {
+    console.error(
+      "Rate limiter unavailable: RATE_LIMITER binding is not configured",
+    );
+    return { allowed: false, unavailable: true };
   }
   const ip = request.headers.get("cf-connecting-ip") || "unknown";
   try {
     const result = await env.RATE_LIMITER.limit({
       key: `${RATE_LIMIT_KEY_PREFIX}${ip}`,
     });
-    return !result || result.success !== true;
+    if (!result || result.success !== true) {
+      return { allowed: false, unavailable: false };
+    }
+    return { allowed: true };
   } catch (err) {
     console.error(
       "Rate limiter failed:",
       err instanceof Error ? err.message : String(err),
     );
-    return true;
+    return { allowed: false, unavailable: true };
   }
 }
 
@@ -198,7 +207,21 @@ export default {
       });
     }
 
-    if (await isRateLimited(request, env)) {
+    if (!ALLOWED_ORIGINS.includes(origin)) {
+      return jsonResponse({ error: "Forbidden" }, 403, headers);
+    }
+
+    const contentType = request.headers.get("content-type") || "";
+    const mediaType = contentType.split(";", 1)[0].trim().toLowerCase();
+    if (mediaType !== "application/json") {
+      return jsonResponse({ error: "Unsupported Media Type" }, 415, headers);
+    }
+
+    const rateLimit = await checkRateLimit(request, env);
+    if (!rateLimit.allowed) {
+      if (rateLimit.unavailable) {
+        return jsonResponse({ error: "Service unavailable" }, 503, headers);
+      }
       return jsonResponse({ error: "Too many requests" }, 429, headers, {
         "Retry-After": "60",
       });
