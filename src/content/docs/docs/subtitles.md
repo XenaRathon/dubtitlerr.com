@@ -19,12 +19,11 @@ To make those tracks yourself, start at [Getting started](https://dubtitlerr.com
 
 ## What this site does not do
 
-DubTitlerr is for media you own, for personal viewing. It does not fetch, host or distribute video,
-audio or subtitles, and this site has no download catalogue to browse.
+DubTitlerr is for media you own, for personal viewing. This site has no download catalogue to browse.
 
 ## Related
 
 - [Getting started](https://dubtitlerr.com/docs/getting-started/): install and run your first show.
-- [Configuration](https://dubtitlerr.com/docs/configuration/): output modes and the publish gate.
+- [Configuration](https://dubtitlerr.com/docs/configuration/): where the pipeline settings live, the publish gate, and the two 0.4.3 opt-in switches.
 - [Links](https://dubtitlerr.com/docs/links/): source, releases, container image and wiki.
 - [Report a problem](https://dubtitlerr.com/docs/report/): send a bug or feature request to the repository.

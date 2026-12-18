@@ -12,7 +12,7 @@ what you expected and what happened instead.
 
 ## What to include
 
-- The DubTitlerr version (for example `v0.4.3`) and how you installed it (container image or source).
+- The DubTitlerr version (for example `v0.4.4`) and how you installed it (container image or source).
 - The show and episode, and a timestamp if the problem is on one line.
 - `docker logs <container>` output from around the episode, with any `PLEX_TOKEN` or `REVIEW_TOKEN`
   value redacted if it appears in a URL.

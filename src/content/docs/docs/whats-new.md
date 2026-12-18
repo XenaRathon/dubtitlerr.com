@@ -1,9 +1,21 @@
 ---
 title: What's new
-description: DubTitlerr 0.4.3 adds two opt-in features, an experimental audio.cpp backend and remote ffmpeg over SSH. 0.4.2 added a glossary audit and stricter wiki fetches. 0.4.1 added an optional publish gate and possessive name fixes. 0.4.0 saved subtitles beside the video by default.
+description: DubTitlerr 0.4.4 lets you choose the decision model for glossary verification and adds measured guidance for choosing models. 0.4.3 added two opt-in features, an experimental audio.cpp backend and remote ffmpeg over SSH. 0.4.2 added a glossary audit and stricter wiki fetches. 0.4.1 added an optional publish gate and possessive name fixes. 0.4.0 saved subtitles beside the video by default.
 ---
 
-0.4.3, 0.4.2 and 0.4.1 are small releases on top of 0.4.0. None needs upgrade steps. The 0.4.0 section below still applies if you are coming from 0.3.0. This page summarizes the changelog ([0.4.3](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#043---2026-12-17), [0.4.2](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#042---2026-12-16), [0.4.1](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#041---2026-12-15), [0.4.0](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#040---2026-12-15)); the changelog and the [wiki](https://github.com/XenaRathon/DubTitlerr/wiki) have the detail.
+0.4.4, 0.4.3, 0.4.2 and 0.4.1 are small releases on top of 0.4.0. None needs upgrade steps. The 0.4.0 section below still applies if you are coming from 0.3.0. This page summarizes the changelog ([0.4.4](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.4/CHANGELOG.md#044---2026-12-18), [0.4.3](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#043---2026-12-17), [0.4.2](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#042---2026-12-16), [0.4.1](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#041---2026-12-15), [0.4.0](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#040---2026-12-15)); the changelog and the [wiki](https://github.com/XenaRathon/DubTitlerr/wiki) have the detail.
+
+## 0.4.4
+
+0.4.4 is a patch release on 0.4.3 and needs no upgrade steps. The default speech model and sidecar output are unchanged: transcription is still faster-whisper `large-v3-turbo` at int8 with beam 7, and subtitles are still saved beside your video.
+
+### Decision models you choose
+
+Glossary verification can run on a decision model or decision Connection you configure, including a self-hosted llama.cpp server. The shipped default was withdrawn upstream, so there is no hosted decision model chosen for you: pick a provider or run one yourself and bring your own key. The wiki's [Choosing a model](https://github.com/XenaRathon/DubTitlerr/wiki/Choosing-a-Model) page explains the options and the key each one uses.
+
+### Measured model guidance
+
+The [Choosing a model](https://github.com/XenaRathon/DubTitlerr/wiki/Choosing-a-Model) page covers speech, repair and decision models, with the bake-off numbers and the first name-level repair results. `tools/bakeoff.py --name-score` rescores an existing repair run offline by glossary names.
 
 ## 0.4.3
 

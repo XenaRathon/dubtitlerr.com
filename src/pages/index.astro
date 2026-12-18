@@ -15,10 +15,10 @@ const ogImage = new URL('/og.png', site).href;
 // The Quickstart from DubTitlerr's README on main, copied exactly. Keep identical on /docs/getting-started/.
 const install = `curl -LO https://raw.githubusercontent.com/XenaRathon/DubTitlerr/main/compose.yaml
 curl -L -o .env https://raw.githubusercontent.com/XenaRathon/DubTitlerr/main/.env.example
-# edit .env: MEDIA_ROOT, ANIME_ROOT, and pin DUBTITLERR_TAG=v0.4.3
+# edit .env: MEDIA_ROOT, ANIME_ROOT, and pin DUBTITLERR_TAG=v0.4.4
 docker compose up -d`;
-const changelog = `${repo}/blob/v0.4.3/CHANGELOG.md#043---2026-12-17`;
-const upgrading = `${repo}/blob/v0.4.3/README.md#upgrading-from-030`;
+const changelog = `${repo}/blob/v0.4.4/CHANGELOG.md#044---2026-12-18`;
+const upgrading = `${repo}/blob/v0.4.4/README.md#upgrading-from-030`;
 const report = `${repo}/issues/new/choose`;
 ---
 
@@ -144,7 +144,7 @@ const report = `${repo}/issues/new/choose`;
               <div class="num mono" aria-hidden="true">2</div>
               <div>
                 <h3>Fix names</h3>
-                <p>A per-show glossary mined from your files and checked against the show&rsquo;s wiki keeps fantasy names and attacks from being mangled into random English words.</p>
+                <p>Names are corrected against a per-show glossary mined from your files and checked against the show&rsquo;s wiki.</p>
               </div>
             </li>
             <li class="step">
@@ -165,7 +165,7 @@ const report = `${repo}/issues/new/choose`;
 
           <section class="shot" aria-labelledby="review-h">
             <h2 id="review-h" class="label mono shot-label">human-in-the-loop review</h2>
-            <p class="lead">Automated transcription isn&rsquo;t perfect. Instead of silently publishing a guess, DubTitlerr flags low-confidence repairs in a clean web inbox: hear the exact dub clip, compare the word diff, and approve or edit in one click.</p>
+            <p class="lead">Automated transcription isn&rsquo;t perfect. DubTitlerr flags low-confidence and name-suspect repairs in a web inbox beside the original transcript: hear the dub clip, compare the word diff, then keep the repair, keep the original, or write a correction.</p>
             <ul class="ticks">
               <li>Audio previews play the spoken line in your browser.</li>
               <li>Fix a character name once for the whole show.</li>
@@ -187,18 +187,18 @@ const report = `${repo}/issues/new/choose`;
             </figure>
           </section>
 
-          <h2 class="label mono news-label">new in 0.4.3</h2>
+          <h2 class="label mono news-label">new in 0.4.4</h2>
           <ul class="news news-two">
             <li>
-              <h3>An experimental audio.cpp backend</h3>
-              <p>Opt in with <code>ASR_BACKEND=audiocpp</code> to transcribe with Cohere Transcribe 2. You supply the binary and model, and it can batch episodes. It is off unless you set it, so faster-whisper keeps doing the transcribing.</p>
+              <h3>Decision models you choose</h3>
+              <p>Glossary verification runs on a decision model or Connection you provide, including a self-hosted llama.cpp server. The old default is gone, so no hosted decision model is chosen for you.</p>
             </li>
             <li>
-              <h3>Remote ffmpeg over SSH</h3>
-              <p>Opt in with <code>FFMPEG_SSH=1</code> to run <code>ffmpeg</code> on the machine that holds your files, which helps with a slow sshfs mount. It is off by default.</p>
+              <h3>Measured model guidance</h3>
+              <p>The wiki&rsquo;s Choosing a model page covers speech, repair and decision models, with the first name-level repair results and an offline rescoring tool.</p>
             </li>
           </ul>
-          <p class="more newsmore"><a href="/docs/whats-new/">What's new in 0.4.3, 0.4.2 and 0.4.1 &rarr;</a> &middot; <a href={changelog}>Changelog</a></p>
+          <p class="more newsmore"><a href="/docs/whats-new/">What's new in 0.4.4, 0.4.3 and 0.4.2 &rarr;</a> &middot; <a href={changelog}>Changelog</a></p>
           <ul class="integrations mono" aria-label="Works with">
             <li>Sonarr</li><li>Radarr</li><li>Plex</li><li>llama.cpp</li><li>Ollama</li><li>OpenAI-compatible</li>
           </ul>
