@@ -56,3 +56,7 @@ Gate: worker tests pass; `npm run build` of the site still passes; procoder chec
 **Escalations**
 
 - None blocking. The README leaves the public-contact decision to the maintainer via `PUBLISH_CONTACT="false"` by default.
+
+### Review verdicts
+
+- 5089ebc640b3f8c05a4b8be3a004aedcb83298df reviewer @ coder2: REJECT
