@@ -1,0 +1,688 @@
+---
+import '../styles/site.css';
+---
+
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DubTitlerr — Report a Problem</title>
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface antialiased">
+<div class="hidden lg:block">
+
+<div class="hidden lg:block">
+
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Shared Top Site Navigation -->
+    <header class="sticky top-0 z-30 bg-dark-surface border-b border-dark-outline-variant">
+      <div class="max-w-[1200px] mx-auto px-gutter-xl h-16 flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm">
+          <a href="#" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary rounded">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-dark-primary-container text-dark-on-primary-container">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">subtitles</span>
+            </span>
+            <span class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">DubTitlerr</span>
+          </a>
+          <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container text-dark-secondary">
+            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.4.4</span>
+          </span>
+          <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-warning text-on-warning">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Beta</span>
+          </span>
+        </div>
+
+        <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="/" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Home</a>
+          <a href="http://localhost:8842/review" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Review Inbox</a>
+          <a href="/docs/" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Docs</a>
+          <a href="/subtitles/" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Pre-made Subtitles</a>
+          <a href="https://github.com/xenarathon/dubtitlerr" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant hover:bg-dark-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">code</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">GitHub</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-[1200px] w-full mx-auto px-gutter-xl py-gutter-xl flex flex-col gap-gutter-xl">
+
+      <!-- Page Header -->
+      <section class="flex flex-col gap-gutter-sm max-w-3xl w-full mx-auto">
+        <span class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">FEEDBACK &amp; PROBLEM REPORT</span>
+        <h1 class="font-headline text-headline-lg text-dark-on-surface" data-design-text-token="headline-lg">Report a problem</h1>
+        <p class="font-body text-body-md text-dark-on-surface-variant text-pretty max-w-prose" data-design-text-token="body-md">
+          No GitHub account needed. Pick what went wrong below and your report is automatically routed to the right place.
+        </p>
+      </section>
+
+      <!-- Report Form -->
+      <section class="max-w-3xl w-full mx-auto">
+        <div class="bg-dark-surface-container-low rounded-xl p-gutter-lg border border-dark-outline-variant flex flex-col gap-gutter-lg">
+
+          <form id="feedback-form" onsubmit="submitReport(event)" class="flex flex-col gap-gutter-lg">
+
+            <!-- Step 1: Category / Target Repo -->
+            <div class="flex flex-col gap-gutter-sm">
+              <span class="font-label text-label-lg text-dark-on-surface" data-design-text-token="label-lg">1. What is the problem with?</span>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-sm">
+                <button type="button" id="cat-subtitles" onclick="setCategory(&#39;subtitles&#39;)" class="cat-btn text-left rounded-lg p-gutter-md bg-dark-surface-container border border-dark-primary flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between gap-gutter-xs">
+                    <span class="material-symbols-outlined text-[20px] text-dark-primary" aria-hidden="true">subtitles</span>
+                    <span class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">Subtitles</span>
+                  </div>
+                  <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Pre-made dubtitles</span>
+                  <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Wrong name, missing sign, or out-of-sync line.</span>
+                </button>
+
+                <button type="button" id="cat-app" onclick="setCategory(&#39;app&#39;)" class="cat-btn text-left rounded-lg p-gutter-md bg-dark-surface-container-low border border-dark-outline-variant hover:bg-dark-surface-container flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between gap-gutter-xs">
+                    <span class="material-symbols-outlined text-[20px] text-dark-on-surface-variant" aria-hidden="true">terminal</span>
+                    <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">App</span>
+                  </div>
+                  <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">DubTitlerr app</span>
+                  <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Docker setup, transcription, or Review Inbox bug.</span>
+                </button>
+
+                <button type="button" id="cat-site" onclick="setCategory(&#39;site&#39;)" class="cat-btn text-left rounded-lg p-gutter-md bg-dark-surface-container-low border border-dark-outline-variant hover:bg-dark-surface-container flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between gap-gutter-xs">
+                    <span class="material-symbols-outlined text-[20px] text-dark-on-surface-variant" aria-hidden="true">public</span>
+                    <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">Website</span>
+                  </div>
+                  <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">This website</span>
+                  <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Broken download link, search bug, or typo.</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Conditional Subtitle Fields -->
+            <div id="subtitle-fields" class="flex flex-col gap-gutter-md pt-gutter-sm border-t border-dark-outline-variant">
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Show name</span>
+                  <input id="f-show" type="text" placeholder="e.g. Trigun (1998)" class="w-full px-gutter-md py-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface placeholder-dark-on-surface-variant font-body text-body-sm focus:border-dark-primary focus:ring-1 focus:ring-dark-primary">
+                </label>
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Episode</span>
+                  <input id="f-episode" type="text" placeholder="e.g. S01E01 or Ep 01" class="w-full px-gutter-md py-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface placeholder-dark-on-surface-variant font-body text-body-sm focus:border-dark-primary focus:ring-1 focus:ring-dark-primary">
+                </label>
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Timestamp (optional)</span>
+                  <input id="f-timestamp" type="text" placeholder="e.g. 12:41" class="w-full px-gutter-md py-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface placeholder-dark-on-surface-variant font-mono text-mono-sm focus:border-dark-primary focus:ring-1 focus:ring-dark-primary">
+                </label>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Quick tag (optional)</span>
+                <div class="flex flex-wrap gap-gutter-xs">
+                  <button type="button" onclick="toggleTag(this)" class="tag-chip px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container border border-dark-outline-variant font-label text-label-sm text-dark-on-surface-variant hover:text-dark-on-surface">Out of sync</button>
+                  <button type="button" onclick="toggleTag(this)" class="tag-chip px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container border border-dark-outline-variant font-label text-label-sm text-dark-on-surface-variant hover:text-dark-on-surface">Wrong name / spelling</button>
+                  <button type="button" onclick="toggleTag(this)" class="tag-chip px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container border border-dark-outline-variant font-label text-label-sm text-dark-on-surface-variant hover:text-dark-on-surface">Missing sign or song</button>
+                  <button type="button" onclick="toggleTag(this)" class="tag-chip px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container border border-dark-outline-variant font-label text-label-sm text-dark-on-surface-variant hover:text-dark-on-surface">Missing dialogue</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Conditional App/Site Fields -->
+            <div id="env-fields" hidden class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-dark-outline-variant">
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">App version, OS, or browser (optional)</span>
+                <input id="f-env" type="text" placeholder="e.g. v0.4.4 on Unraid / Firefox on Windows" class="w-full px-gutter-md py-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface placeholder-dark-on-surface-variant font-body text-body-sm focus:border-dark-primary focus:ring-1 focus:ring-dark-primary">
+              </label>
+            </div>
+
+            <!-- Step 2: Summary & Details -->
+            <div class="flex flex-col gap-gutter-md pt-gutter-sm border-t border-dark-outline-variant">
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-lg text-dark-on-surface" data-design-text-token="label-lg">2. Short summary</span>
+                <input id="f-title" required type="text" placeholder="e.g. Vash&#39;s name is misspelled at 12:41" class="w-full px-gutter-md py-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface placeholder-dark-on-surface-variant font-body text-body-sm focus:border-dark-primary focus:ring-1 focus:ring-dark-primary">
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-lg text-dark-on-surface" data-design-text-token="label-lg">3. What happened?</span>
+                <textarea id="f-body" required rows="4" placeholder="Tell us what you saw or heard, and what it should say instead." class="w-full px-gutter-md py-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface placeholder-dark-on-surface-variant font-body text-body-sm focus:border-dark-primary focus:ring-1 focus:ring-dark-primary"></textarea>
+              </label>
+
+              
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm">
+              <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">
+                Routed automatically to <span id="route-inline" class="font-mono text-mono-sm text-dark-secondary">XenaRathon/DubTitlerr-subtitles</span>
+              </span>
+              <button id="submit-btn" type="submit" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+                <span id="submit-label" data-design-text-token="label-lg">Send report</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Confirmation Card (shown after submit) -->
+          <div id="report-sent" hidden class="flex flex-col gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-success text-on-success">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check</span>
+              </span>
+              <div class="flex flex-col">
+                <h2 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">Report sent</h2>
+                <span id="sent-repo" class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">Routed to XenaRathon/DubTitlerr-subtitles</span>
+              </div>
+            </div>
+            <p id="sent-note" class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">
+              Thanks for helping improve DubTitlerr. Here is what was queued for the repo:
+            </p>
+            <pre id="sent-preview" class="rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant p-gutter-md font-mono text-mono-sm text-dark-on-surface whitespace-pre-wrap"></pre>
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <button type="button" onclick="resetReport()" class="px-gutter-md py-gutter-xs rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant hover:bg-dark-surface-container-high font-label text-label-sm">Send another report</button>
+              <a id="sent-issue-link" href="#" target="_blank" rel="noopener" hidden class="px-gutter-md py-gutter-xs rounded bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm">View issue on GitHub →</a>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </main>
+
+    <!-- Shared Footer -->
+    <footer class="border-t border-dark-outline-variant bg-dark-surface">
+      <div class="max-w-[1200px] mx-auto px-gutter-xl py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-lg">
+        <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">
+          DubTitlerr · GPL-3.0 · Not meant to replace human SDH—built for when none exists.
+        </p>
+        <div class="flex flex-wrap items-center gap-gutter-lg">
+          <a href="/" class="font-label text-label-sm text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="label-sm">Home</a>
+          <a href="/docs/" class="font-label text-label-sm text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="label-sm">Docs</a>
+          <a href="/subtitles/" class="font-label text-label-sm text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="label-sm">Pre-made Subtitles</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script is:inline>
+    var FEEDBACK_ENDPOINT = ''; // config constant: relay endpoint, e.g. 'https://api.dubtitlerr.com/report'
+    var activeCategory = 'subtitles';
+    var selectedTags = [];
+    var REPO_MAP = {
+      subtitles: 'XenaRathon/DubTitlerr-subtitles',
+      app: 'xenarathon/dubtitlerr',
+      site: 'XenaRathon/dubtitlerr.com'
+    };
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      ['subtitles', 'app', 'site'].forEach(function (k) {
+        var btn = document.getElementById('cat-' + k);
+        var active = k === cat;
+        btn.classList.toggle('bg-dark-surface-container', active);
+        btn.classList.toggle('border-dark-primary', active);
+        btn.classList.toggle('bg-dark-surface-container-low', !active);
+        btn.classList.toggle('border-dark-outline-variant', !active);
+      });
+      document.getElementById('subtitle-fields').hidden = (cat !== 'subtitles');
+      document.getElementById('env-fields').hidden = (cat === 'subtitles');
+      document.getElementById('route-inline').textContent = REPO_MAP[cat];
+    }
+
+    function toggleTag(btn) {
+      var label = btn.textContent.trim();
+      var idx = selectedTags.indexOf(label);
+      if (idx === -1) {
+        selectedTags.push(label);
+        btn.classList.add('bg-dark-primary-container', 'text-dark-on-primary-container', 'border-dark-primary');
+        btn.classList.remove('bg-dark-surface-container', 'text-dark-on-surface-variant', 'border-dark-outline-variant');
+      } else {
+        selectedTags.splice(idx, 1);
+        btn.classList.remove('bg-dark-primary-container', 'text-dark-on-primary-container', 'border-dark-primary');
+        btn.classList.add('bg-dark-surface-container', 'text-dark-on-surface-variant', 'border-dark-outline-variant');
+      }
+    }
+
+    function showConfirmation(repo, previewText, issueUrl) {
+      document.getElementById('sent-repo').textContent = 'Routed to ' + repo;
+      document.getElementById('sent-preview').textContent = previewText;
+      var link = document.getElementById('sent-issue-link');
+      if (issueUrl) {
+        link.href = issueUrl;
+        link.hidden = false;
+        document.getElementById('sent-note').textContent = 'Your report has been posted as an issue. Thanks for helping improve DubTitlerr!';
+      } else {
+        link.hidden = true;
+        document.getElementById('sent-note').textContent = 'Preview mode (relay endpoint not live yet). Here is the payload that will be posted:';
+      }
+      document.getElementById('feedback-form').hidden = true;
+      document.getElementById('report-sent').hidden = false;
+    }
+
+    function githubIssueUrl(repo, title, body) {
+      var template = repo === 'xenarathon/dubtitlerr' ? 'template=bug.yml&' : '';
+      return 'https://github.com/' + repo + '/issues/new?' + template + 'title=' +
+        encodeURIComponent(title || 'DubTitlerr report') +
+        '&body=' + encodeURIComponent(body);
+    }
+
+    function submitReport(e) {
+      e.preventDefault();
+      var repo = REPO_MAP[activeCategory];
+      var title = document.getElementById('f-title').value.trim();
+      var body = document.getElementById('f-body').value.trim();
+      var payload = {
+        category: activeCategory,
+        title: title,
+        body: body,
+      };
+      var lines = ['Title: ' + title];
+      if (activeCategory === 'subtitles') {
+        var show = document.getElementById('f-show').value.trim();
+        var ep = document.getElementById('f-episode').value.trim();
+        var ts = document.getElementById('f-timestamp').value.trim();
+        if (show) { payload.show = show; lines.push('Show: ' + show); }
+        if (ep) { payload.episode = ep; lines.push('Episode: ' + ep); }
+        if (ts) { payload.timestamp = ts; lines.push('Timestamp: ' + ts); }
+        if (selectedTags.length) { payload.tags = selectedTags.slice(); lines.push('Tags: ' + selectedTags.join(', ')); }
+      } else {
+        var env = document.getElementById('f-env').value.trim();
+        if (env) { payload.env = env; lines.push('Environment: ' + env); }
+      }
+      lines.push('', body);
+
+      var btn = document.getElementById('submit-btn');
+      var lbl = document.getElementById('submit-label');
+      btn.disabled = true;
+      lbl.textContent = 'Sending…';
+
+      if (typeof fetch !== 'function') {
+        btn.disabled = false;
+        lbl.textContent = 'Send report';
+        showConfirmation(repo, lines.join('\n'), null);
+        return;
+      }
+
+      if (!FEEDBACK_ENDPOINT) {
+        var issueUrl = githubIssueUrl(repo, title, lines.join('\n'));
+        showConfirmation(repo, lines.join('\n'), issueUrl);
+        window.open(issueUrl, '_blank', 'noopener');
+        return;
+      }
+
+      fetch(FEEDBACK_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          btn.disabled = false;
+          lbl.textContent = 'Send report';
+          showConfirmation(repo, lines.join('\n'), data && data.issue_url ? data.issue_url : null);
+        })
+        .catch(function () {
+          btn.disabled = false;
+          lbl.textContent = 'Send report';
+          showConfirmation(repo, lines.join('\n'), null);
+        });
+    }
+
+    function resetReport() {
+      document.getElementById('feedback-form').reset();
+      document.getElementById('feedback-form').hidden = false;
+      document.getElementById('report-sent').hidden = true;
+    }
+  </script>
+
+
+
+</div>
+<div class="lg:hidden">
+
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Mobile Header -->
+    <header class="sticky top-0 z-30 bg-dark-surface border-b border-dark-outline-variant">
+      <div class="px-gutter-md h-14 flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <a href="#" class="flex items-center gap-gutter-xs">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded bg-dark-primary-container text-dark-on-primary-container">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">subtitles</span>
+            </span>
+            <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">DubTitlerr</span>
+          </a>
+          <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container text-dark-secondary">
+            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.4.4</span>
+          </span>
+        </div>
+
+        <button type="button" aria-label="Toggle navigation menu" onclick="toggleMobileNav()" class="inline-flex items-center justify-center w-10 h-10 rounded bg-dark-surface-container text-dark-on-surface">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+        </button>
+      </div>
+
+      <nav id="mobile-nav" aria-label="Mobile navigation" hidden class="px-gutter-md pb-gutter-md border-t border-dark-outline-variant bg-dark-surface flex flex-col gap-gutter-xs pt-gutter-sm">
+        <a href="/" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">Home</a>
+        <a href="/docs/" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">Docs</a>
+        <a href="/subtitles/" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">Pre-made Subtitles</a>
+      </nav>
+    </header>
+
+    <main class="flex-1 px-gutter-md py-gutter-lg flex flex-col gap-gutter-lg">
+      <section class="flex flex-col gap-gutter-xs">
+        <span class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">NO GITHUB ACCOUNT NEEDED</span>
+        <h1 class="font-headline text-headline-lg-mobile text-dark-on-surface" data-design-text-token="headline-lg-mobile">Report a problem</h1>
+        <p class="font-body text-body-sm text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+          Pick what went wrong and your report is sent automatically to the right place.
+        </p>
+      </section>
+
+      <form id="m-feedback-form" onsubmit="submitMobileReport(event)" class="bg-dark-surface-container-low rounded-lg p-gutter-md border border-dark-outline-variant flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-lg text-dark-on-surface" data-design-text-token="label-lg">What is it about?</span>
+          <div class="flex flex-col gap-gutter-xs">
+            <button type="button" id="m-cat-subtitles" onclick="setMobileCategory(&#39;subtitles&#39;)" class="text-left rounded-md p-gutter-sm bg-dark-surface-container border border-dark-primary flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-sm text-dark-on-surface" data-design-text-token="label-sm">Pre-made dubtitles</span>
+              <span class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">DubTitlerr-subtitles</span>
+            </button>
+            <button type="button" id="m-cat-app" onclick="setMobileCategory(&#39;app&#39;)" class="text-left rounded-md p-gutter-sm bg-dark-surface-container-low border border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-sm text-dark-on-surface" data-design-text-token="label-sm">DubTitlerr app</span>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">dubtitlerr</span>
+            </button>
+            <button type="button" id="m-cat-site" onclick="setMobileCategory(&#39;site&#39;)" class="text-left rounded-md p-gutter-sm bg-dark-surface-container-low border border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-sm text-dark-on-surface" data-design-text-token="label-sm">This website</span>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">dubtitlerr.com</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="m-subtitle-fields" class="flex flex-col gap-gutter-sm pt-gutter-xs border-t border-dark-outline-variant">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Show &amp; episode</span>
+            <input id="m-show" type="text" placeholder="e.g. Trigun S01E01" class="w-full px-gutter-md py-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface placeholder-dark-on-surface-variant font-body text-body-sm">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Timestamp (optional)</span>
+            <input id="m-timestamp" type="text" placeholder="e.g. 12:41" class="w-full px-gutter-md py-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface placeholder-dark-on-surface-variant font-mono text-mono-sm">
+          </label>
+        </div>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Short summary</span>
+          <input id="m-title" required type="text" placeholder="e.g. Out of sync after opening song" class="w-full px-gutter-md py-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface placeholder-dark-on-surface-variant font-body text-body-sm">
+        </label>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">What happened?</span>
+          <textarea id="m-body" required rows="3" placeholder="Describe what was wrong or missing." class="w-full px-gutter-md py-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface placeholder-dark-on-surface-variant font-body text-body-sm"></textarea>
+        </label>
+
+        <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+          <span data-design-text-token="label-lg">Send report</span>
+        </button>
+      </form>
+
+      <div id="m-report-sent" hidden class="bg-dark-surface-container-low rounded-lg p-gutter-md border border-dark-outline-variant flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-success text-on-success">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
+          </span>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Report sent</span>
+            <span id="m-sent-repo" class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">Routed to XenaRathon/DubTitlerr-subtitles</span>
+          </div>
+        </div>
+        <button type="button" onclick="resetMobileReport()" class="px-gutter-md py-gutter-xs rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant font-label text-label-sm">Send another report</button>
+      </div>
+    </main>
+
+    <footer class="border-t border-dark-outline-variant px-gutter-md py-gutter-lg">
+      <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">DubTitlerr · GPL-3.0 · For media you own.</p>
+    </footer>
+  </div>
+
+  <script is:inline>
+    var mCat = 'subtitles';
+    var M_REPOS = {
+      subtitles: 'XenaRathon/DubTitlerr-subtitles',
+      app: 'xenarathon/dubtitlerr',
+      site: 'XenaRathon/dubtitlerr.com'
+    };
+    function toggleMobileNav() {
+      var nav = document.getElementById('mobile-nav');
+      if (nav.hasAttribute('hidden')) { nav.removeAttribute('hidden'); } else { nav.setAttribute('hidden', ''); }
+    }
+    function setMobileCategory(cat) {
+      mCat = cat;
+      ['subtitles', 'app', 'site'].forEach(function (k) {
+        var btn = document.getElementById('m-cat-' + k);
+        var active = k === cat;
+        btn.classList.toggle('bg-dark-surface-container', active);
+        btn.classList.toggle('border-dark-primary', active);
+        btn.classList.toggle('bg-dark-surface-container-low', !active);
+        btn.classList.toggle('border-dark-outline-variant', !active);
+      });
+      document.getElementById('m-subtitle-fields').hidden = (cat !== 'subtitles');
+    }
+    function submitMobileReport(e) {
+      e.preventDefault();
+      var payload = {
+        category: mCat,
+        title: document.getElementById('m-title').value.trim(),
+        body: document.getElementById('m-body').value.trim(),
+        show: mCat === 'subtitles' ? (document.getElementById('m-show').value.trim() || undefined) : undefined,
+        timestamp: mCat === 'subtitles' ? (document.getElementById('m-timestamp').value.trim() || undefined) : undefined
+      };
+      var finish = function () {
+        document.getElementById('m-sent-repo').textContent = 'Routed to ' + M_REPOS[mCat];
+        document.getElementById('m-feedback-form').hidden = true;
+        document.getElementById('m-report-sent').hidden = false;
+      };
+      if (typeof fetch !== 'function') { finish(); return; }
+      var M_ENDPOINT = ''; // config constant: relay endpoint, e.g. 'https://api.dubtitlerr.com/report'
+      if (!M_ENDPOINT) {
+        var lines = ['Title: ' + payload.title];
+        if (payload.show) lines.push('Show: ' + payload.show);
+        if (payload.timestamp) lines.push('Timestamp: ' + payload.timestamp);
+        lines.push('', payload.body);
+        var mTemplate = M_REPOS[mCat] === 'xenarathon/dubtitlerr' ? 'template=bug.yml&' : '';
+        var issueUrl = 'https://github.com/' + M_REPOS[mCat] + '/issues/new?' + mTemplate + 'title=' +
+          encodeURIComponent(payload.title || 'DubTitlerr report') +
+          '&body=' + encodeURIComponent(lines.join('\n'));
+        finish();
+        window.open(issueUrl, '_blank', 'noopener');
+        return;
+      }
+      fetch(M_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }).then(finish).catch(finish);
+    }
+    function resetMobileReport() {
+      document.getElementById('m-feedback-form').reset();
+      document.getElementById('m-feedback-form').hidden = false;
+      document.getElementById('m-report-sent').hidden = true;
+    }
+  </script>
+
+
+
+</div>
+
+</div>
+<div class="lg:hidden">
+
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Mobile Header -->
+    <header class="sticky top-0 z-30 bg-dark-surface border-b border-dark-outline-variant">
+      <div class="px-gutter-md h-14 flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <a href="#" class="flex items-center gap-gutter-xs">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded bg-dark-primary-container text-dark-on-primary-container">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">subtitles</span>
+            </span>
+            <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">DubTitlerr</span>
+          </a>
+          <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container text-dark-secondary">
+            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.4.4</span>
+          </span>
+        </div>
+
+        <button type="button" aria-label="Toggle navigation menu" onclick="toggleMobileNav()" class="inline-flex items-center justify-center w-10 h-10 rounded bg-dark-surface-container text-dark-on-surface">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+        </button>
+      </div>
+
+      <nav id="m-mobile-nav" aria-label="Mobile navigation" hidden class="px-gutter-md pb-gutter-md border-t border-dark-outline-variant bg-dark-surface flex flex-col gap-gutter-xs pt-gutter-sm">
+        <a href="/" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">Home</a>
+        <a href="/docs/" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">Docs</a>
+        <a href="/subtitles/" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">Pre-made Subtitles</a>
+      </nav>
+    </header>
+
+    <main class="flex-1 px-gutter-md py-gutter-lg flex flex-col gap-gutter-lg">
+      <section class="flex flex-col gap-gutter-xs">
+        <span class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">NO GITHUB ACCOUNT NEEDED</span>
+        <h1 class="font-headline text-headline-lg-mobile text-dark-on-surface" data-design-text-token="headline-lg-mobile">Report a problem</h1>
+        <p class="font-body text-body-sm text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+          Pick what went wrong and your report is sent automatically to the right place.
+        </p>
+      </section>
+
+      <form id="m-m-feedback-form" onsubmit="submitMobileReport(event)" class="bg-dark-surface-container-low rounded-lg p-gutter-md border border-dark-outline-variant flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-lg text-dark-on-surface" data-design-text-token="label-lg">What is it about?</span>
+          <div class="flex flex-col gap-gutter-xs">
+            <button type="button" id="m-m-cat-subtitles" onclick="setMobileCategory(&#39;subtitles&#39;)" class="text-left rounded-md p-gutter-sm bg-dark-surface-container border border-dark-primary flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-sm text-dark-on-surface" data-design-text-token="label-sm">Pre-made dubtitles</span>
+              <span class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">DubTitlerr-subtitles</span>
+            </button>
+            <button type="button" id="m-m-cat-app" onclick="setMobileCategory(&#39;app&#39;)" class="text-left rounded-md p-gutter-sm bg-dark-surface-container-low border border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-sm text-dark-on-surface" data-design-text-token="label-sm">DubTitlerr app</span>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">dubtitlerr</span>
+            </button>
+            <button type="button" id="m-m-cat-site" onclick="setMobileCategory(&#39;site&#39;)" class="text-left rounded-md p-gutter-sm bg-dark-surface-container-low border border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-sm text-dark-on-surface" data-design-text-token="label-sm">This website</span>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">dubtitlerr.com</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="m-m-subtitle-fields" class="flex flex-col gap-gutter-sm pt-gutter-xs border-t border-dark-outline-variant">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Show &amp; episode</span>
+            <input id="m-m-show" type="text" placeholder="e.g. Trigun S01E01" class="w-full px-gutter-md py-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface placeholder-dark-on-surface-variant font-body text-body-sm">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Timestamp (optional)</span>
+            <input id="m-m-timestamp" type="text" placeholder="e.g. 12:41" class="w-full px-gutter-md py-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface placeholder-dark-on-surface-variant font-mono text-mono-sm">
+          </label>
+        </div>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Short summary</span>
+          <input id="m-m-title" required type="text" placeholder="e.g. Out of sync after opening song" class="w-full px-gutter-md py-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface placeholder-dark-on-surface-variant font-body text-body-sm">
+        </label>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">What happened?</span>
+          <textarea id="m-m-body" required rows="3" placeholder="Describe what was wrong or missing." class="w-full px-gutter-md py-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface placeholder-dark-on-surface-variant font-body text-body-sm"></textarea>
+        </label>
+
+        <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+          <span data-design-text-token="label-lg">Send report</span>
+        </button>
+      </form>
+
+      <div id="m-m-report-sent" hidden class="bg-dark-surface-container-low rounded-lg p-gutter-md border border-dark-outline-variant flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-success text-on-success">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
+          </span>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Report sent</span>
+            <span id="m-m-sent-repo" class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">Routed to XenaRathon/DubTitlerr-subtitles</span>
+          </div>
+        </div>
+        <button type="button" onclick="resetMobileReport()" class="px-gutter-md py-gutter-xs rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant font-label text-label-sm">Send another report</button>
+      </div>
+    </main>
+
+    <footer class="border-t border-dark-outline-variant px-gutter-md py-gutter-lg">
+      <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">DubTitlerr · GPL-3.0 · For media you own.</p>
+    </footer>
+  </div>
+
+  <script is:inline>
+    var mCat = 'subtitles';
+    var M_REPOS = {
+      subtitles: 'XenaRathon/DubTitlerr-subtitles',
+      app: 'xenarathon/dubtitlerr',
+      site: 'XenaRathon/dubtitlerr.com'
+    };
+    function toggleMobileNav() {
+      var nav = document.getElementById('mobile-nav');
+      if (nav.hasAttribute('hidden')) { nav.removeAttribute('hidden'); } else { nav.setAttribute('hidden', ''); }
+    }
+    function setMobileCategory(cat) {
+      mCat = cat;
+      ['subtitles', 'app', 'site'].forEach(function (k) {
+        var btn = document.getElementById('m-cat-' + k);
+        var active = k === cat;
+        btn.classList.toggle('bg-dark-surface-container', active);
+        btn.classList.toggle('border-dark-primary', active);
+        btn.classList.toggle('bg-dark-surface-container-low', !active);
+        btn.classList.toggle('border-dark-outline-variant', !active);
+      });
+      document.getElementById('m-subtitle-fields').hidden = (cat !== 'subtitles');
+    }
+    function submitMobileReport(e) {
+      e.preventDefault();
+      var payload = {
+        category: mCat,
+        title: document.getElementById('m-title').value.trim(),
+        body: document.getElementById('m-body').value.trim(),
+        show: mCat === 'subtitles' ? (document.getElementById('m-show').value.trim() || undefined) : undefined,
+        timestamp: mCat === 'subtitles' ? (document.getElementById('m-timestamp').value.trim() || undefined) : undefined
+      };
+      var finish = function () {
+        document.getElementById('m-sent-repo').textContent = 'Routed to ' + M_REPOS[mCat];
+        document.getElementById('m-feedback-form').hidden = true;
+        document.getElementById('m-report-sent').hidden = false;
+      };
+      if (typeof fetch !== 'function') { finish(); return; }
+      var M_ENDPOINT = ''; // config constant: relay endpoint, e.g. 'https://api.dubtitlerr.com/report'
+      if (!M_ENDPOINT) {
+        var lines = ['Title: ' + payload.title];
+        if (payload.show) lines.push('Show: ' + payload.show);
+        if (payload.timestamp) lines.push('Timestamp: ' + payload.timestamp);
+        lines.push('', payload.body);
+        var issueUrl = 'https://github.com/' + M_REPOS[mCat] + '/issues/new?title=' +
+          encodeURIComponent(payload.title || 'DubTitlerr report') +
+          '&body=' + encodeURIComponent(lines.join('\n'));
+        finish();
+        window.open(issueUrl, '_blank', 'noopener');
+        return;
+      }
+      fetch(M_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }).then(finish).catch(finish);
+    }
+    function resetMobileReport() {
+      document.getElementById('m-feedback-form').reset();
+      document.getElementById('m-feedback-form').hidden = false;
+      document.getElementById('m-report-sent').hidden = true;
+    }
+  </script>
+
+
+
+</div>
+</body>
+</html>

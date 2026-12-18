@@ -5,8 +5,8 @@ The project site for DubTitlerr. It will be public: no personal names, emails, I
 ## Stack
 
 - Astro with the Starlight docs theme. Static output only: no adapter, no server.
-- No analytics, cookies, third-party fonts or third-party scripts at runtime. Keep dependencies to Astro and Starlight unless something is clearly needed.
-- The homepage (`src/pages/index.astro`) is standalone HTML and CSS. Its toggle works without JavaScript; keep it that way.
+- No analytics or cookies at runtime. Fonts and Material Symbols are self-hosted through `@fontsource` packages and Tailwind is compiled at build time, so the pages make no third-party font or CSS request. First-party inline scripts are fine (the before/after slider, audio preview, live subtitle catalogue and feedback form). Live data may come from the user's own GitHub repositories (the pre-made subtitles manifest).
+- The four ported screens keep the Stitch layouts, sections, palette, type and icons. Each page carries a desktop tree and a mobile tree, switched by `lg:` classes; do not collapse them into one responsive layout. Their interactions run as small first-party scripts, self-contained.
 
 ## Commands
 
@@ -22,7 +22,7 @@ Check layouts at 390 px wide, 1440×900, and a large foldable inner screen (abou
 
 Every product claim on the site comes from DubTitlerr's own docs, never from a mockup or from memory:
 
-- The site advertises the latest released tag (`v0.4.3` at the time of writing). Each claim must hold in `git show <tag>:README.md` and `git show <tag>:CHANGELOG.md` of the DubTitlerr repo. Work that exists only on `main` stays off the site until it is released.
+- The site advertises the latest released tag (`v0.4.4` at the time of writing). Each claim must hold in `git show <tag>:README.md` and `git show <tag>:CHANGELOG.md` of the DubTitlerr repo. Work that exists only on `main` stays off the site until it is released.
 - The install block is the Quickstart from DubTitlerr's `README.md` on `main`, copied exactly. It appears on the homepage and on `/docs/getting-started/`; keep both identical to the README.
 - Describe the repair model as an "OpenAI-compatible endpoint" (people run local servers or hosted APIs).
 - Before releasing a site change, fetch the tags (`git fetch origin --tags`) and check against the remote's tags, not a local clone's: a clone can carry tags that were never published.

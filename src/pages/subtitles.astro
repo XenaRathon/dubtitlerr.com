@@ -1,0 +1,946 @@
+---
+import '../styles/site.css';
+---
+
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DubTitlerr — Pre-made Dubtitles Browser</title>
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface antialiased">
+<div class="hidden lg:block">
+
+<div class="hidden lg:block">
+
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Shared Top Site Navigation -->
+    <header class="sticky top-0 z-30 bg-dark-surface border-b border-dark-outline-variant">
+      <div class="max-w-[1200px] mx-auto px-gutter-xl h-16 flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm">
+          <a href="#" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary rounded">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-dark-primary-container text-dark-on-primary-container">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">subtitles</span>
+            </span>
+            <span class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">DubTitlerr</span>
+          </a>
+          <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container text-dark-secondary">
+            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.4.4</span>
+          </span>
+          <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-warning text-on-warning">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Beta</span>
+          </span>
+        </div>
+
+        <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="/" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Home</a>
+          <a href="http://localhost:8842/review" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Review Inbox</a>
+          <a href="/docs/" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Docs</a>
+          <a href="/subtitles/" class="font-label text-label-lg text-dark-primary" data-design-text-token="label-lg">Pre-made Subtitles</a>
+          <a href="https://github.com/xenarathon/dubtitlerr" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant hover:bg-dark-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">code</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">GitHub</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-[1200px] w-full mx-auto px-gutter-xl py-gutter-xl flex flex-col gap-gutter-xl">
+
+      <!-- Page Header + Repo Sync Summary -->
+      <section class="flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">SOURCE · XENARATHON/DUBTITLERR-SUBTITLES</span>
+            <h1 class="font-headline text-headline-lg text-dark-on-surface" data-design-text-token="headline-lg">Pre-made dubtitles</h1>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <span id="stat-totals" class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container font-mono text-mono-sm text-dark-on-surface tabular-nums" data-design-text-token="mono-sm"></span>
+            <span id="stat-updated" class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container font-mono text-mono-sm text-dark-secondary tabular-nums" data-design-text-token="mono-sm">Updated 2026-12-15</span>
+          </div>
+        </div>
+
+        <p class="font-body text-body-md text-dark-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-md">
+          Download ready-made English dub subtitles for your episodes. Check that the episode length matches your video so the timing lines up, then pick <span class="font-mono text-mono-sm">.ass</span> (with styled signs &amp; songs) or <span class="font-mono text-mono-sm">.srt</span> (plain text) and load it in your video player.
+        </p>
+
+        <!-- Honest Draft Notice -->
+        <div class="rounded-lg bg-dark-surface-container-low border border-dark-outline-variant p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[20px] text-dark-tertiary" aria-hidden="true">info</span>
+            <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">
+              <strong class="text-dark-on-surface">Status: unreviewed drafts.</strong> These subtitles are auto-generated and haven&#39;t been human-checked yet. Spot a wrong name or mistimed line? No GitHub account needed—send a quick report.
+            </span>
+          </div>
+          <a href="/feedback/" class="font-label text-label-sm text-dark-primary hover:underline whitespace-nowrap" data-design-text-token="label-sm">Report a problem →</a>
+        </div>
+      </section>
+
+      <!-- Search & Format Filter Bar -->
+      <section class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="relative flex-1 min-w-[260px] max-w-md">
+          <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+          <input id="show-search" type="search" placeholder="Search by title, TVDB, or AniList ID…" oninput="filterShows()" class="w-full pl-10 pr-gutter-md py-gutter-sm rounded bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface placeholder-dark-on-surface-variant font-body text-body-sm focus:border-dark-primary focus:ring-1 focus:ring-dark-primary">
+        </div>
+
+        <div role="tablist" aria-label="Format filter" class="inline-flex flex-wrap p-gutter-xs rounded-md bg-dark-surface-container gap-gutter-xs">
+          <button type="button" onclick="setFormatFilter(&#39;all&#39;)" id="fmt-all" class="px-gutter-md py-gutter-xs rounded bg-dark-surface-container-high text-dark-primary font-label text-label-sm whitespace-nowrap">All formats</button>
+          <button type="button" onclick="setFormatFilter(&#39;ass&#39;)" id="fmt-ass" class="px-gutter-md py-gutter-xs rounded text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm whitespace-nowrap">.ass (signs + styles)</button>
+          <button type="button" onclick="setFormatFilter(&#39;srt&#39;)" id="fmt-srt" class="px-gutter-md py-gutter-xs rounded text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm whitespace-nowrap">.srt (plain text)</button>
+        </div>
+      </section>
+
+      <!-- Master-Detail Browser: Show List (Left) + Episode Manifest Table (Right) -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+        <!-- Left: Show Directory -->
+        <aside aria-label="Available shows" class="lg:col-span-4 flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <h2 class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Shows</h2>
+            <span id="show-count" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">10 shown (of 10)</span>
+          </div>
+
+          <div id="show-list" class="flex flex-col gap-gutter-xs max-h-[540px] overflow-y-auto pr-gutter-xs">
+            <p id="catalogue-status" class="font-body text-body-sm text-dark-on-surface-variant px-gutter-sm py-gutter-xs" hidden></p>
+            <button type="button" data-show="one-pace" data-search="one pace onepace.net" onclick="selectShow(&#39;one-pace&#39;)" class="show-item text-left rounded-lg p-gutter-md bg-dark-surface-container border border-dark-primary flex items-center justify-between gap-gutter-sm shrink-0">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">One Pace</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">onepace.net · 412 episodes</span>
+              </div>
+              <span class="material-symbols-outlined text-[18px] text-dark-primary" aria-hidden="true">chevron_right</span>
+            </button>
+
+            <button type="button" data-show="trigun" data-search="trigun 1998 tvdb-77680 anilist-6" onclick="selectShow(&#39;trigun&#39;)" class="show-item text-left rounded-lg p-gutter-md bg-dark-surface-container-low border border-dark-outline-variant hover:bg-dark-surface-container flex items-center justify-between gap-gutter-sm shrink-0">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Trigun (1998)</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">tvdb-77680 · anilist-6 · 26 eps</span>
+              </div>
+              <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+            </button>
+
+            <button type="button" data-show="sao" data-search="sword art online tvdb-259640 anilist-11757" onclick="selectShow(&#39;sao&#39;)" class="show-item text-left rounded-lg p-gutter-md bg-dark-surface-container-low border border-dark-outline-variant hover:bg-dark-surface-container flex items-center justify-between gap-gutter-sm shrink-0">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Sword Art Online</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">tvdb-259640 · anilist-11757 · 96 eps</span>
+              </div>
+              <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+            </button>
+
+            <button type="button" data-show="digimon" data-search="digimon adventure tvdb-72186 anilist-552" onclick="selectShow(&#39;digimon&#39;)" class="show-item text-left rounded-lg p-gutter-md bg-dark-surface-container-low border border-dark-outline-variant hover:bg-dark-surface-container flex items-center justify-between gap-gutter-sm shrink-0">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Digimon Adventure</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">tvdb-72186 · anilist-552 · 54 eps</span>
+              </div>
+              <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+            </button>
+
+            <button type="button" data-show="frieren" data-search="frieren beyond journeys end tvdb-424536 anilist-154587" onclick="selectShow(&#39;frieren&#39;)" class="show-item text-left rounded-lg p-gutter-md bg-dark-surface-container-low border border-dark-outline-variant hover:bg-dark-surface-container flex items-center justify-between gap-gutter-sm shrink-0">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Frieren: Beyond Journey&#39;s End</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">tvdb-424536 · anilist-154587 · 28 eps</span>
+              </div>
+              <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+            </button>
+
+            <button type="button" data-show="fmab" data-search="fullmetal alchemist brotherhood tvdb-85249 anilist-5114" onclick="selectShow(&#39;fmab&#39;)" class="show-item text-left rounded-lg p-gutter-md bg-dark-surface-container-low border border-dark-outline-variant hover:bg-dark-surface-container flex items-center justify-between gap-gutter-sm shrink-0">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Fullmetal Alchemist: Brotherhood</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">tvdb-85249 · anilist-5114 · 64 eps</span>
+              </div>
+              <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+            </button>
+
+            <button type="button" data-show="cowboy-bebop" data-search="cowboy bebop tvdb-76885 anilist-1" onclick="selectShow(&#39;cowboy-bebop&#39;)" class="show-item text-left rounded-lg p-gutter-md bg-dark-surface-container-low border border-dark-outline-variant hover:bg-dark-surface-container flex items-center justify-between gap-gutter-sm shrink-0">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Cowboy Bebop</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">tvdb-76885 · anilist-1 · 26 eps</span>
+              </div>
+              <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+            </button>
+
+            <button type="button" data-show="samurai-champloo" data-search="samurai champloo tvdb-79089 anilist-205" onclick="selectShow(&#39;samurai-champloo&#39;)" class="show-item text-left rounded-lg p-gutter-md bg-dark-surface-container-low border border-dark-outline-variant hover:bg-dark-surface-container flex items-center justify-between gap-gutter-sm shrink-0">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Samurai Champloo</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">tvdb-79089 · anilist-205 · 26 eps</span>
+              </div>
+              <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+            </button>
+
+            <button type="button" data-show="steins-gate" data-search="steins gate tvdb-244061 anilist-9253" onclick="selectShow(&#39;steins-gate&#39;)" class="show-item text-left rounded-lg p-gutter-md bg-dark-surface-container-low border border-dark-outline-variant hover:bg-dark-surface-container flex items-center justify-between gap-gutter-sm shrink-0">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Steins;Gate</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">tvdb-244061 · anilist-9253 · 24 eps</span>
+              </div>
+              <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+            </button>
+
+            <button type="button" data-show="mob-psycho-100" data-search="mob psycho 100 tvdb-307375 anilist-21507" onclick="selectShow(&#39;mob-psycho-100&#39;)" class="show-item text-left rounded-lg p-gutter-md bg-dark-surface-container-low border border-dark-outline-variant hover:bg-dark-surface-container flex items-center justify-between gap-gutter-sm shrink-0">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Mob Psycho 100</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">tvdb-307375 · anilist-21507 · 37 eps</span>
+              </div>
+              <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+        </aside>
+
+        <!-- Right: Selected Show Episode Manifest -->
+        <div class="lg:col-span-8 flex flex-col gap-gutter-md">
+          <div class="bg-dark-surface-container-low rounded-xl p-gutter-lg border border-dark-outline-variant flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-dark-outline-variant">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 id="active-show-title" class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">One Pace</h2>
+                <span id="active-show-meta" class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">onepace.net · manifest/One Pace.json · 412 episodes · status: unreviewed</span>
+              </div>
+              <a id="active-folder-link" href="https://github.com/XenaRathon/DubTitlerr-subtitles" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant hover:bg-dark-surface-container-high font-label text-label-sm whitespace-nowrap">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">folder_open</span>
+                <span data-design-text-token="label-sm">Open show folder</span>
+              </a>
+            </div>
+
+            <!-- Season Pagination -->
+            <div id="season-tabs" role="tablist" aria-label="Season pagination" class="flex flex-wrap items-center gap-gutter-xs">
+              <!-- Populated by script -->
+            </div>
+
+            <!-- Episode Table -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-dark-outline-variant">
+                    <th class="py-gutter-sm pr-gutter-md font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Episode</th>
+                    <th class="py-gutter-sm pr-gutter-md font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Duration match</th>
+                    <th class="py-gutter-sm pr-gutter-md font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Status</th>
+                    <th class="py-gutter-sm font-label text-label-sm text-dark-on-surface-variant text-right" data-design-text-token="label-sm">Subtitle files</th>
+                  </tr>
+                </thead>
+                <tbody id="episode-rows" class="divide-y divide-dark-outline-variant">
+                  <!-- Populated by script -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Shared Footer -->
+    <footer class="border-t border-dark-outline-variant bg-dark-surface">
+      <div class="max-w-[1200px] mx-auto px-gutter-xl py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-lg">
+        <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">
+          DubTitlerr · GPL-3.0 · Not meant to replace human SDH—built for when none exists.
+        </p>
+        <div class="flex flex-wrap items-center gap-gutter-lg">
+          <a href="/" class="font-label text-label-sm text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="label-sm">Home</a>
+          <a href="/docs/" class="font-label text-label-sm text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="label-sm">Docs</a>
+          <a href="/feedback/" class="font-label text-label-sm text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="label-sm">Report a problem</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script is:inline>
+    var currentFormat = 'all';
+    var currentShow = 'one-pace';
+    var currentSeason = null;
+    var REPO_RAW_BASE = 'https://raw.githubusercontent.com/XenaRathon/DubTitlerr-subtitles/main/';
+    var MANIFEST_API = 'https://api.github.com/repos/XenaRathon/DubTitlerr-subtitles/contents/manifest';
+
+    var SHOW_DATA = {
+      'one-pace': {
+        title: 'One Pace',
+        meta: 'onepace.net · manifest/One Pace.json · 412 episodes · status: unreviewed',
+        episodes: [
+          { code: 'S01E01', abs: '—', title: 'Romance Dawn 01', dur: '1,684s (28m 04s)' },
+          { code: 'S01E02', abs: '—', title: 'Romance Dawn 02', dur: '1,512s (25m 12s)' },
+          { code: 'S02E01', abs: '—', title: 'Orange Town 01', dur: '1,840s (30m 40s)' },
+          { code: 'S02E02', abs: '—', title: 'Orange Town 02', dur: '1,795s (29m 55s)' },
+          { code: 'S14E07', abs: '—', title: 'Water Seven 07', dur: '1,920s (32m 00s)' }
+        ]
+      },
+      'trigun': {
+        title: 'Trigun (1998) · tvdb-77680 · anilist-6',
+        meta: 'manifest/Trigun (1998) {tvdb-77680}.json · 26 episodes · status: unreviewed',
+        episodes: [
+          { code: 'S01E01', abs: 'Ep 01', title: 'The $$60,000,000,000 Man', dur: '1,420s (23m 40s)' },
+          { code: 'S01E02', abs: 'Ep 02', title: 'Truth of Mistake', dur: '1,422s (23m 42s)' },
+          { code: 'S01E03', abs: 'Ep 03', title: 'Peace Maker', dur: '1,418s (23m 38s)' },
+          { code: 'S01E04', abs: 'Ep 04', title: 'Love & Peace', dur: '1,421s (23m 41s)' }
+        ]
+      },
+      'sao': {
+        title: 'Sword Art Online · tvdb-259640 · anilist-11757',
+        meta: 'manifest/Sword Art Online {tvdb-259640}.json · 96 episodes · status: unreviewed',
+        episodes: [
+          { code: 'S01E01', abs: 'Ep 01', title: 'The World of Swords', dur: '1,425s (23m 45s)' },
+          { code: 'S01E02', abs: 'Ep 02', title: 'Beater', dur: '1,424s (23m 44s)' },
+          { code: 'S02E01', abs: 'Ep 26', title: 'The World of Guns', dur: '1,420s (23m 40s)' },
+          { code: 'S02E02', abs: 'Ep 27', title: 'Cold-Hearted Sniper', dur: '1,422s (23m 42s)' }
+        ]
+      },
+      'digimon': {
+        title: 'Digimon Adventure · tvdb-72186 · anilist-552',
+        meta: 'manifest/Digimon Adventure {tvdb-72186}.json · 54 episodes · status: unreviewed',
+        episodes: [
+          { code: 'S01E01', abs: 'Ep 01', title: 'And So It Begins…', dur: '1,290s (21m 30s)' },
+          { code: 'S01E02', abs: 'Ep 02', title: 'The Birth of Greymon', dur: '1,288s (21m 28s)' },
+          { code: 'S01E03', abs: 'Ep 03', title: 'Garurumon', dur: '1,292s (21m 32s)' }
+        ]
+      },
+      'frieren': {
+        title: "Frieren: Beyond Journey's End · tvdb-424536 · anilist-154587",
+        meta: "manifest/Frieren {tvdb-424536}.json · 28 episodes · status: unreviewed",
+        episodes: [
+          { code: 'S01E01', abs: 'Ep 01', title: "The Journey's End", dur: '1,460s (24m 20s)' },
+          { code: 'S01E02', abs: 'Ep 02', title: "It Didn't Have to Be Magic…", dur: '1,440s (24m 00s)' },
+          { code: 'S01E03', abs: 'Ep 03', title: 'Killing Magic', dur: '1,440s (24m 00s)' }
+        ]
+      },
+      'fmab': {
+        title: 'Fullmetal Alchemist: Brotherhood · tvdb-85249 · anilist-5114',
+        meta: 'manifest/Fullmetal Alchemist Brotherhood {tvdb-85249}.json · 64 episodes · status: unreviewed',
+        episodes: [
+          { code: 'S01E01', abs: 'Ep 01', title: 'Fullmetal Alchemist', dur: '1,452s (24m 12s)' },
+          { code: 'S01E02', abs: 'Ep 02', title: 'The First Day', dur: '1,450s (24m 10s)' },
+          { code: 'S01E03', abs: 'Ep 03', title: 'City of Heresy', dur: '1,451s (24m 11s)' }
+        ]
+      },
+      'cowboy-bebop': {
+        title: 'Cowboy Bebop · tvdb-76885 · anilist-1',
+        meta: 'manifest/Cowboy Bebop {tvdb-76885}.json · 26 episodes · status: unreviewed',
+        episodes: [
+          { code: 'S01E01', abs: 'Ep 01', title: 'Asteroid Blues', dur: '1,468s (24m 28s)' },
+          { code: 'S01E02', abs: 'Ep 02', title: 'Stray Dog Strut', dur: '1,465s (24m 25s)' }
+        ]
+      },
+      'samurai-champloo': {
+        title: 'Samurai Champloo · tvdb-79089 · anilist-205',
+        meta: 'manifest/Samurai Champloo {tvdb-79089}.json · 26 episodes · status: unreviewed',
+        episodes: [
+          { code: 'S01E01', abs: 'Ep 01', title: 'Tempestuous Temperaments', dur: '1,422s (23m 42s)' },
+          { code: 'S01E02', abs: 'Ep 02', title: 'Redeye Reprisal', dur: '1,420s (23m 40s)' }
+        ]
+      },
+      'steins-gate': {
+        title: 'Steins;Gate · tvdb-244061 · anilist-9253',
+        meta: 'manifest/Steins;Gate {tvdb-244061}.json · 24 episodes · status: unreviewed',
+        episodes: [
+          { code: 'S01E01', abs: 'Ep 01', title: 'Turning Point', dur: '1,450s (24m 10s)' },
+          { code: 'S01E02', abs: 'Ep 02', title: 'Time Travel Paranoia', dur: '1,448s (24m 08s)' }
+        ]
+      },
+      'mob-psycho-100': {
+        title: 'Mob Psycho 100 · tvdb-307375 · anilist-21507',
+        meta: 'manifest/Mob Psycho 100 {tvdb-307375}.json · 37 episodes · status: unreviewed',
+        episodes: [
+          { code: 'S01E01', abs: 'Ep 01', title: 'Self-Proclaimed Psychic: Reigen Arataka', dur: '1,445s (24m 05s)' },
+          { code: 'S02E01', abs: 'Ep 13', title: 'Ripped Apart ~Someone Is Watching~', dur: '1,442s (24m 02s)' },
+          { code: 'S03E01', abs: 'Ep 26', title: "Future ~Career Paths~", dur: '1,440s (24m 00s)' }
+        ]
+      }
+    };
+
+    function formatDur(sec) {
+      if (!sec && sec !== 0) return '—';
+      var s = Math.round(Number(sec));
+      var m = Math.floor(s / 60);
+      var r = s % 60;
+      return s.toLocaleString() + 's (' + m + 'm ' + (r < 10 ? '0' : '') + r + 's)';
+    }
+
+    function extractSeason(ep) {
+      if (ep.season !== undefined && ep.season !== null && String(ep.season).trim() !== '') {
+        var raw = String(ep.season).trim();
+        if (/^\d+$/.test(raw)) return 'Season ' + Number(raw);
+        return raw;
+      }
+      var m = String(ep.code || '').match(/S(\d+)/i);
+      if (m) return 'Season ' + Number(m[1]);
+      return 'Season 1';
+    }
+
+    function getSeasons(episodes) {
+      var seen = {};
+      var list = [];
+      episodes.forEach(function (ep) {
+        var s = extractSeason(ep);
+        if (!seen[s]) { seen[s] = true; list.push(s); }
+      });
+      return list;
+    }
+
+    function renderSeasonTabs(seasons) {
+      var container = document.getElementById('season-tabs');
+      container.innerHTML = '';
+      if (seasons.length === 0) return;
+      if (seasons.indexOf(currentSeason) === -1) currentSeason = seasons[0];
+
+      seasons.forEach(function (s) {
+        var btn = document.createElement('button');
+        var active = s === currentSeason;
+        btn.type = 'button';
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        btn.textContent = s;
+        btn.onclick = function () { selectSeason(s); };
+        btn.className = active
+          ? 'px-gutter-md py-gutter-xs rounded-full bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm whitespace-nowrap'
+          : 'px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container text-dark-on-surface-variant hover:text-dark-on-surface border border-dark-outline-variant font-label text-label-sm whitespace-nowrap';
+        container.appendChild(btn);
+      });
+    }
+
+    function selectSeason(s) {
+      currentSeason = s;
+      renderEpisodes();
+    }
+
+    function renderEpisodes() {
+      var data = SHOW_DATA[currentShow];
+      if (!data) return;
+      document.getElementById('active-show-title').textContent = data.title;
+      document.getElementById('active-show-meta').textContent = data.meta;
+      var folderLink = document.getElementById('active-folder-link');
+      if (folderLink && data.folderUrl) folderLink.href = data.folderUrl;
+
+      var seasons = getSeasons(data.episodes);
+      renderSeasonTabs(seasons);
+
+      var tbody = document.getElementById('episode-rows');
+      tbody.innerHTML = '';
+
+      var filtered = data.episodes.filter(function (ep) {
+        return extractSeason(ep) === currentSeason;
+      });
+
+      filtered.forEach(function (ep) {
+        var tr = document.createElement('tr');
+        var assHref = ep.assUrl || 'https://github.com/XenaRathon/DubTitlerr-subtitles';
+        var srtHref = ep.srtUrl || 'https://github.com/XenaRathon/DubTitlerr-subtitles';
+        var assBtn = currentFormat === 'srt' ? '' : '<a href="' + assHref + '" target="_blank" rel="noopener" class="px-gutter-sm py-gutter-xs rounded bg-dark-primary-container text-dark-on-primary-container font-mono text-mono-sm whitespace-nowrap">.ass</a>';
+        var srtBtn = currentFormat === 'ass' ? '' : '<a href="' + srtHref + '" target="_blank" rel="noopener" class="px-gutter-sm py-gutter-xs rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant font-mono text-mono-sm whitespace-nowrap">.srt</a>';
+        var absBadge = !ep.abs || ep.abs === '—' ? '' : '<span class="px-gutter-xs py-gutter-xs rounded bg-dark-surface-container font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">' + ep.abs + '</span>';
+
+        tr.innerHTML =
+          '<td class="py-gutter-sm pr-gutter-md">' +
+            '<div class="flex items-center gap-gutter-sm">' +
+              '<span class="font-mono text-mono-sm text-dark-secondary tabular-nums">' + ep.code + '</span>' +
+              absBadge +
+              '<span class="font-body text-body-sm text-dark-on-surface">' + ep.title + '</span>' +
+            '</div>' +
+          '</td>' +
+          '<td class="py-gutter-sm pr-gutter-md font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">' + ep.dur + '</td>' +
+          '<td class="py-gutter-sm pr-gutter-md">' +
+            '<span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container font-label text-label-sm text-dark-on-surface-variant whitespace-nowrap">' + (ep.status || 'unreviewed') + '</span>' +
+          '</td>' +
+          '<td class="py-gutter-sm text-right">' +
+            '<div class="inline-flex items-center gap-gutter-xs">' + assBtn + srtBtn + '</div>' +
+          '</td>';
+        tbody.appendChild(tr);
+      });
+    }
+
+    function fetchShowManifest(id) {
+      var data = SHOW_DATA[id];
+      if (!data || !data.manifestUrl || data.loaded) return;
+      fetch(data.manifestUrl)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (json) {
+          if (!json) return;
+          var eps = Array.isArray(json.episodes) ? json.episodes : (Array.isArray(json) ? json : []);
+          if (eps.length > 0) {
+            data.episodes = eps.map(function (item, idx) {
+              var code = item.episode || item.code || ('S01E' + (idx + 1 < 10 ? '0' : '') + (idx + 1));
+              var abs = item.absolute_episode ? ('Ep ' + (item.absolute_episode < 10 ? '0' : '') + item.absolute_episode) : (id === 'one-pace' ? '—' : '');
+              return {
+                code: code,
+                season: item.season || item.arc,
+                abs: abs,
+                title: item.title || item.name || code,
+                dur: formatDur(item.duration_seconds),
+                status: item.status || 'unreviewed',
+                assUrl: item.ass_path ? (REPO_RAW_BASE + encodeURI(item.ass_path)) : data.folderUrl,
+                srtUrl: item.srt_path ? (REPO_RAW_BASE + encodeURI(item.srt_path)) : data.folderUrl
+              };
+            });
+            data.loaded = true;
+            if (currentShow === id) {
+              currentSeason = null;
+              renderEpisodes();
+            }
+          }
+        })
+        .catch(function () {});
+    }
+
+    function selectShow(id) {
+      currentShow = id;
+      currentSeason = null;
+      var items = document.querySelectorAll('.show-item');
+      items.forEach(function (btn) {
+        var active = btn.getAttribute('data-show') === id;
+        btn.classList.toggle('bg-dark-surface-container', active);
+        btn.classList.toggle('border-dark-primary', active);
+        btn.classList.toggle('bg-dark-surface-container-low', !active);
+        btn.classList.toggle('border-dark-outline-variant', !active);
+      });
+      renderEpisodes();
+      fetchShowManifest(id);
+    }
+
+    function setFormatFilter(fmt) {
+      currentFormat = fmt;
+      ['all', 'ass', 'srt'].forEach(function (k) {
+        var el = document.getElementById('fmt-' + k);
+        var active = k === fmt;
+        el.classList.toggle('bg-dark-surface-container-high', active);
+        el.classList.toggle('text-dark-primary', active);
+        el.classList.toggle('text-dark-on-surface-variant', !active);
+      });
+      renderEpisodes();
+    }
+
+    function filterShows() {
+      var q = document.getElementById('show-search').value.toLowerCase().trim();
+      var items = document.querySelectorAll('.show-item');
+      var visible = 0;
+      items.forEach(function (btn) {
+        var hay = btn.getAttribute('data-search');
+        var match = !q || hay.indexOf(q) !== -1;
+        btn.hidden = !match;
+        if (match) visible++;
+      });
+      var total = items.length;
+      document.getElementById('show-count').textContent = visible + ' shown (of ' + total + ')';
+    }
+
+    function appendShowButton(slug, displayTitle, subMeta, searchHay, isActive) {
+      var list = document.getElementById('show-list');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('data-show', slug);
+      btn.setAttribute('data-search', searchHay.toLowerCase());
+      btn.onclick = function () { selectShow(slug); };
+      btn.className = isActive
+        ? 'show-item text-left rounded-lg p-gutter-md bg-dark-surface-container border border-dark-primary flex items-center justify-between gap-gutter-sm shrink-0'
+        : 'show-item text-left rounded-lg p-gutter-md bg-dark-surface-container-low border border-dark-outline-variant hover:bg-dark-surface-container flex items-center justify-between gap-gutter-sm shrink-0';
+      btn.innerHTML =
+        '<div class="flex flex-col gap-gutter-xs">' +
+          '<span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">' + displayTitle + '</span>' +
+          '<span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">' + subMeta + '</span>' +
+        '</div>' +
+        '<span class="material-symbols-outlined text-[18px] ' + (isActive ? 'text-dark-primary' : 'text-dark-on-surface-variant') + '" aria-hidden="true">chevron_right</span>';
+      list.appendChild(btn);
+    }
+
+    function fetchShowCount(slug) {
+      var data = SHOW_DATA[slug];
+      if (!data || data.loaded) return Promise.resolve();
+      return fetch(data.manifestUrl)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (json) {
+          if (!json) return;
+          var eps = Array.isArray(json.episodes) ? json.episodes : (Array.isArray(json) ? json : []);
+          var status = json.status || (eps.length && eps[0].status) || 'unreviewed';
+          data.episodes = eps.map(function (item, idx) {
+            var code = item.episode || item.code || ('S01E' + (idx + 1 < 10 ? '0' : '') + (idx + 1));
+            var abs = item.absolute_episode ? ('Ep ' + (item.absolute_episode < 10 ? '0' : '') + item.absolute_episode) : (slug === 'one-pace' ? '—' : '');
+            return {
+              code: code,
+              season: item.season || item.arc,
+              abs: abs,
+              title: item.title || item.name || code,
+              dur: formatDur(item.duration_seconds),
+              status: item.status || 'unreviewed',
+              assUrl: item.ass_path ? (REPO_RAW_BASE + encodeURI(item.ass_path)) : data.folderUrl,
+              srtUrl: item.srt_path ? (REPO_RAW_BASE + encodeURI(item.srt_path)) : data.folderUrl
+            };
+          });
+          data.loaded = true;
+          data.meta = data.meta + ' · ' + eps.length + ' episodes · status: ' + status;
+          var btn = document.querySelector('.show-item[data-show="' + slug + '"] .font-mono');
+          if (btn) btn.textContent = data.meta;
+          if (currentShow === slug) {
+            currentSeason = null;
+            renderEpisodes();
+          }
+        })
+        .catch(function () {});
+    }
+
+    (function loadLiveManifests() {
+      if (typeof fetch !== 'function') return;
+      var statusEl = document.getElementById('catalogue-status');
+      fetch(MANIFEST_API)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (files) {
+          if (!Array.isArray(files)) throw new Error('unexpected manifest listing');
+          var manifests = files.filter(function (f) { return f.name && f.name.slice(-5) === '.json'; });
+          if (manifests.length === 0) throw new Error('no manifests listed');
+          var list = document.getElementById('show-list');
+          list.innerHTML = '';
+          var slugs = [];
+          manifests.forEach(function (f) {
+            var baseName = f.name.replace(/\.json$/i, '');
+            var slug = baseName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+            var folderUrl = 'https://github.com/XenaRathon/DubTitlerr-subtitles/tree/main/' + encodeURIComponent(baseName);
+            var idMatch = baseName.match(/\{([^}]+)\}/);
+            var ids = idMatch ? idMatch[1].split(',').map(function (s) { return s.trim(); }).filter(Boolean) : [];
+            var isOnePace = slug === 'one-pace';
+            var displayTitle = isOnePace ? 'One Pace' : baseName.replace(/\s*\{[^}]*\}\s*/, '').trim();
+            var subMeta = (isOnePace ? 'onepace.net · ' : '') + (ids.length ? ids.join(' · ') + ' · ' : '') + 'manifest/' + f.name;
+            var existing = SHOW_DATA[slug];
+            SHOW_DATA[slug] = {
+              title: displayTitle,
+              meta: subMeta,
+              manifestUrl: f.download_url,
+              folderUrl: folderUrl,
+              episodes: existing ? existing.episodes : [],
+              loaded: false
+            };
+            slugs.push(slug);
+            appendShowButton(slug, displayTitle, subMeta, displayTitle + ' ' + ids.join(' ') + (isOnePace ? ' onepace.net' : ''), slug === currentShow);
+          });
+          document.getElementById('stat-totals').textContent = 'loading…';
+          filterShows();
+
+          var chain = Promise.resolve();
+          var total = 0;
+          slugs.forEach(function (slug) {
+            chain = chain.then(function () { return fetchShowCount(slug); });
+          });
+          chain.then(function () {
+            var total = 0;
+            slugs.forEach(function (slug) { total += (SHOW_DATA[slug].episodes || []).length; });
+            if (total > 0) {
+              document.getElementById('stat-totals').textContent =
+                total.toLocaleString('en-US') + ' episodes · ' + slugs.length + ' shows';
+              document.getElementById('stat-updated').textContent =
+                'Updated ' + new Date().toISOString().slice(0, 10);
+            }
+            if (slugs.length) {
+              selectShow(SHOW_DATA[currentShow] ? currentShow : slugs[0]);
+            }
+            if (statusEl) statusEl.hidden = true;
+          });
+        })
+        .catch(function () {
+          if (statusEl) {
+            statusEl.textContent = 'The live catalogue could not be loaded just now — showing the last known list.';
+            statusEl.hidden = false;
+          }
+        });
+    })();
+
+
+
+    renderEpisodes();
+  </script>
+
+
+
+</div>
+<div class="lg:hidden">
+
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Mobile Header -->
+    <header class="sticky top-0 z-30 bg-dark-surface border-b border-dark-outline-variant">
+      <div class="px-gutter-md h-14 flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <a href="#" class="flex items-center gap-gutter-xs">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded bg-dark-primary-container text-dark-on-primary-container">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">subtitles</span>
+            </span>
+            <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">DubTitlerr</span>
+          </a>
+          <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container text-dark-secondary">
+            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.4.4</span>
+          </span>
+        </div>
+
+        <button type="button" aria-label="Toggle navigation menu" onclick="toggleMobileNav()" class="inline-flex items-center justify-center w-10 h-10 rounded bg-dark-surface-container text-dark-on-surface">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+        </button>
+      </div>
+
+      <nav id="mobile-nav" aria-label="Mobile navigation" hidden class="px-gutter-md pb-gutter-md border-t border-dark-outline-variant bg-dark-surface flex flex-col gap-gutter-xs pt-gutter-sm">
+        <a href="/" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">Home</a>
+        <a href="/docs/" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">Docs</a>
+        <a href="/subtitles/" class="py-gutter-xs font-label text-label-lg text-dark-primary" data-design-text-token="label-lg">Pre-made Subtitles</a>
+      </nav>
+    </header>
+
+    <main class="flex-1 px-gutter-md py-gutter-lg flex flex-col gap-gutter-lg">
+      <section class="flex flex-col gap-gutter-xs">
+        <span class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">DUBTITLERR-SUBTITLES · 18 SHOWS</span>
+        <h1 class="font-headline text-headline-lg-mobile text-dark-on-surface" data-design-text-token="headline-lg-mobile">Pre-made dubtitles</h1>
+        <p class="font-body text-body-sm text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+          Download ready-made English dub subtitles. Check that the episode length matches your video so timing lines up, then load the <span class="font-mono text-mono-sm">.ass</span> or <span class="font-mono text-mono-sm">.srt</span> file in your player.
+        </p>
+      </section>
+
+      <!-- Search Input -->
+      <div class="relative">
+        <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+        <input id="m-show-search" type="search" placeholder="Search by title, TVDB, or AniList ID…" oninput="filterMobileShows()" class="w-full pl-10 pr-gutter-md py-gutter-sm rounded bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface placeholder-dark-on-surface-variant font-body text-body-sm">
+      </div>
+
+      <!-- Show Cards -->
+      <section id="m-show-list" class="flex flex-col gap-gutter-sm">
+        <article data-search="one pace onepace.net" class="m-show-card bg-dark-surface-container-low rounded-lg p-gutter-md border border-dark-outline-variant flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">One Pace</h2>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">onepace.net · 412 episodes · unreviewed</span>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container font-mono text-mono-sm text-dark-secondary whitespace-nowrap" data-design-text-token="mono-sm">.ass / .srt</span>
+          </div>
+          <div class="rounded-md bg-dark-surface-container p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span class="font-mono text-mono-sm text-dark-on-surface" data-design-text-token="mono-sm">S01E01 · Romance Dawn 01</span>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">1,684s (28m 04s)</span>
+            </div>
+            <a href="https://github.com/XenaRathon/DubTitlerr-subtitles" class="px-gutter-sm py-gutter-xs rounded bg-dark-primary-container text-dark-on-primary-container font-mono text-mono-sm whitespace-nowrap">.ass</a>
+          </div>
+        </article>
+
+        <article data-search="trigun 1998 tvdb-77680 anilist-6" class="m-show-card bg-dark-surface-container-low rounded-lg p-gutter-md border border-dark-outline-variant flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Trigun (1998)</h2>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">tvdb-77680 · anilist-6 · 26 eps</span>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container font-mono text-mono-sm text-dark-secondary whitespace-nowrap" data-design-text-token="mono-sm">.ass / .srt</span>
+          </div>
+          <div class="rounded-md bg-dark-surface-container p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <span class="font-mono text-mono-sm text-dark-secondary tabular-nums" data-design-text-token="mono-sm">S01E01</span>
+                <span class="px-gutter-xs py-gutter-xs rounded bg-dark-surface-container-high font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">Ep 01</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface" data-design-text-token="mono-sm">The $60B Man</span>
+              </div>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">1,420s (23m 40s)</span>
+            </div>
+            <a href="https://github.com/XenaRathon/DubTitlerr-subtitles" class="px-gutter-sm py-gutter-xs rounded bg-dark-primary-container text-dark-on-primary-container font-mono text-mono-sm whitespace-nowrap">.ass</a>
+          </div>
+        </article>
+
+        <article data-search="sword art online tvdb-259640 anilist-11757" class="m-show-card bg-dark-surface-container-low rounded-lg p-gutter-md border border-dark-outline-variant flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Sword Art Online</h2>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">tvdb-259640 · anilist-11757 · 96 eps</span>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container font-mono text-mono-sm text-dark-secondary whitespace-nowrap" data-design-text-token="mono-sm">.ass / .srt</span>
+          </div>
+          <div class="rounded-md bg-dark-surface-container p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <span class="font-mono text-mono-sm text-dark-secondary tabular-nums" data-design-text-token="mono-sm">S01E01</span>
+                <span class="px-gutter-xs py-gutter-xs rounded bg-dark-surface-container-high font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">Ep 01</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface" data-design-text-token="mono-sm">World of Swords</span>
+              </div>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">1,425s (23m 45s)</span>
+            </div>
+            <a href="https://github.com/XenaRathon/DubTitlerr-subtitles" class="px-gutter-sm py-gutter-xs rounded bg-dark-primary-container text-dark-on-primary-container font-mono text-mono-sm whitespace-nowrap">.ass</a>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="border-t border-dark-outline-variant px-gutter-md py-gutter-lg flex items-center justify-between gap-gutter-sm">
+      <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">DubTitlerr · GPL-3.0</p>
+      <a href="/feedback/" class="font-label text-label-sm text-dark-primary hover:underline whitespace-nowrap" data-design-text-token="label-sm">Report a problem →</a>
+    </footer>
+  </div>
+
+  <script is:inline>
+    function toggleMobileNav() {
+      var nav = document.getElementById('mobile-nav');
+      if (nav.hasAttribute('hidden')) { nav.removeAttribute('hidden'); } else { nav.setAttribute('hidden', ''); }
+    }
+    function filterMobileShows() {
+      var q = document.getElementById('m-show-search').value.toLowerCase().trim();
+      var cards = document.querySelectorAll('.m-show-card');
+      cards.forEach(function (card) {
+        var hay = card.getAttribute('data-search');
+        card.hidden = !(!q || hay.indexOf(q) !== -1);
+      });
+    }
+    (function syncLiveManifestCount() {
+      if (typeof fetch !== 'function') return;
+      fetch('https://api.github.com/repos/XenaRathon/DubTitlerr-subtitles/contents/manifest')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (files) {
+          if (!Array.isArray(files)) return;
+          var manifests = files.filter(function (f) { return f.name && f.name.slice(-5) === '.json'; });
+          var eyebrow = document.querySelector('main section span');
+          if (eyebrow && manifests.length > 0) {
+            eyebrow.textContent = 'DUBTITLERR-SUBTITLES · ' + manifests.length + ' SHOWS';
+          }
+        })
+        .catch(function () {});
+    })();
+  </script>
+
+
+
+</div>
+
+</div>
+<div class="lg:hidden">
+
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Mobile Header -->
+    <header class="sticky top-0 z-30 bg-dark-surface border-b border-dark-outline-variant">
+      <div class="px-gutter-md h-14 flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <a href="#" class="flex items-center gap-gutter-xs">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded bg-dark-primary-container text-dark-on-primary-container">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">subtitles</span>
+            </span>
+            <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">DubTitlerr</span>
+          </a>
+          <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container text-dark-secondary">
+            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.4.4</span>
+          </span>
+        </div>
+
+        <button type="button" aria-label="Toggle navigation menu" onclick="toggleMobileNav()" class="inline-flex items-center justify-center w-10 h-10 rounded bg-dark-surface-container text-dark-on-surface">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+        </button>
+      </div>
+
+      <nav id="m-mobile-nav" aria-label="Mobile navigation" hidden class="px-gutter-md pb-gutter-md border-t border-dark-outline-variant bg-dark-surface flex flex-col gap-gutter-xs pt-gutter-sm">
+        <a href="/" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">Home</a>
+        <a href="/docs/" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">Docs</a>
+        <a href="/subtitles/" class="py-gutter-xs font-label text-label-lg text-dark-primary" data-design-text-token="label-lg">Pre-made Subtitles</a>
+      </nav>
+    </header>
+
+    <main class="flex-1 px-gutter-md py-gutter-lg flex flex-col gap-gutter-lg">
+      <section class="flex flex-col gap-gutter-xs">
+        <span class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">DUBTITLERR-SUBTITLES · 18 SHOWS</span>
+        <h1 class="font-headline text-headline-lg-mobile text-dark-on-surface" data-design-text-token="headline-lg-mobile">Pre-made dubtitles</h1>
+        <p class="font-body text-body-sm text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+          Download ready-made English dub subtitles. Check that the episode length matches your video so timing lines up, then load the <span class="font-mono text-mono-sm">.ass</span> or <span class="font-mono text-mono-sm">.srt</span> file in your player.
+        </p>
+      </section>
+
+      <!-- Search Input -->
+      <div class="relative">
+        <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+        <input id="m-m-show-search" type="search" placeholder="Search by title, TVDB, or AniList ID…" oninput="filterMobileShows()" class="w-full pl-10 pr-gutter-md py-gutter-sm rounded bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface placeholder-dark-on-surface-variant font-body text-body-sm">
+      </div>
+
+      <!-- Show Cards -->
+      <section id="m-m-show-list" class="flex flex-col gap-gutter-sm">
+        <article data-search="one pace onepace.net" class="m-show-card bg-dark-surface-container-low rounded-lg p-gutter-md border border-dark-outline-variant flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">One Pace</h2>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">onepace.net · 412 episodes · unreviewed</span>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container font-mono text-mono-sm text-dark-secondary whitespace-nowrap" data-design-text-token="mono-sm">.ass / .srt</span>
+          </div>
+          <div class="rounded-md bg-dark-surface-container p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span class="font-mono text-mono-sm text-dark-on-surface" data-design-text-token="mono-sm">S01E01 · Romance Dawn 01</span>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">1,684s (28m 04s)</span>
+            </div>
+            <a href="https://github.com/XenaRathon/DubTitlerr-subtitles" class="px-gutter-sm py-gutter-xs rounded bg-dark-primary-container text-dark-on-primary-container font-mono text-mono-sm whitespace-nowrap">.ass</a>
+          </div>
+        </article>
+
+        <article data-search="trigun 1998 tvdb-77680 anilist-6" class="m-show-card bg-dark-surface-container-low rounded-lg p-gutter-md border border-dark-outline-variant flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Trigun (1998)</h2>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">tvdb-77680 · anilist-6 · 26 eps</span>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container font-mono text-mono-sm text-dark-secondary whitespace-nowrap" data-design-text-token="mono-sm">.ass / .srt</span>
+          </div>
+          <div class="rounded-md bg-dark-surface-container p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <span class="font-mono text-mono-sm text-dark-secondary tabular-nums" data-design-text-token="mono-sm">S01E01</span>
+                <span class="px-gutter-xs py-gutter-xs rounded bg-dark-surface-container-high font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">Ep 01</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface" data-design-text-token="mono-sm">The $60B Man</span>
+              </div>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">1,420s (23m 40s)</span>
+            </div>
+            <a href="https://github.com/XenaRathon/DubTitlerr-subtitles" class="px-gutter-sm py-gutter-xs rounded bg-dark-primary-container text-dark-on-primary-container font-mono text-mono-sm whitespace-nowrap">.ass</a>
+          </div>
+        </article>
+
+        <article data-search="sword art online tvdb-259640 anilist-11757" class="m-show-card bg-dark-surface-container-low rounded-lg p-gutter-md border border-dark-outline-variant flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Sword Art Online</h2>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">tvdb-259640 · anilist-11757 · 96 eps</span>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container font-mono text-mono-sm text-dark-secondary whitespace-nowrap" data-design-text-token="mono-sm">.ass / .srt</span>
+          </div>
+          <div class="rounded-md bg-dark-surface-container p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <span class="font-mono text-mono-sm text-dark-secondary tabular-nums" data-design-text-token="mono-sm">S01E01</span>
+                <span class="px-gutter-xs py-gutter-xs rounded bg-dark-surface-container-high font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">Ep 01</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface" data-design-text-token="mono-sm">World of Swords</span>
+              </div>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">1,425s (23m 45s)</span>
+            </div>
+            <a href="https://github.com/XenaRathon/DubTitlerr-subtitles" class="px-gutter-sm py-gutter-xs rounded bg-dark-primary-container text-dark-on-primary-container font-mono text-mono-sm whitespace-nowrap">.ass</a>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="border-t border-dark-outline-variant px-gutter-md py-gutter-lg flex items-center justify-between gap-gutter-sm">
+      <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">DubTitlerr · GPL-3.0</p>
+      <a href="/feedback/" class="font-label text-label-sm text-dark-primary hover:underline whitespace-nowrap" data-design-text-token="label-sm">Report a problem →</a>
+    </footer>
+  </div>
+
+  <script is:inline>
+    function toggleMobileNav() {
+      var nav = document.getElementById('mobile-nav');
+      if (nav.hasAttribute('hidden')) { nav.removeAttribute('hidden'); } else { nav.setAttribute('hidden', ''); }
+    }
+    function filterMobileShows() {
+      var q = document.getElementById('m-show-search').value.toLowerCase().trim();
+      var cards = document.querySelectorAll('.m-show-card');
+      cards.forEach(function (card) {
+        var hay = card.getAttribute('data-search');
+        card.hidden = !(!q || hay.indexOf(q) !== -1);
+      });
+    }
+    (function syncLiveManifestCount() {
+      if (typeof fetch !== 'function') return;
+      fetch('https://api.github.com/repos/XenaRathon/DubTitlerr-subtitles/contents/manifest')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (files) {
+          if (!Array.isArray(files)) return;
+          var manifests = files.filter(function (f) { return f.name && f.name.slice(-5) === '.json'; });
+          var eyebrow = document.querySelector('main section span');
+          if (eyebrow && manifests.length > 0) {
+            eyebrow.textContent = 'DUBTITLERR-SUBTITLES · ' + manifests.length + ' SHOWS';
+          }
+        })
+        .catch(function () {});
+    })();
+  </script>
+
+
+
+</div>
+</body>
+</html>
