@@ -1,6 +1,7 @@
 ---
-// The homepage: direction B (before/after hero). A standalone page outside Starlight, static HTML and CSS; the only
-// script is the copy button. Every product claim here must hold for the released DubTitlerr (see AGENTS.md).
+// The homepage: the Stitch landing design, restyled into this site's own HTML/CSS. Standalone page outside
+// Starlight, static output, no third-party requests. The before/after toggle is native radios + :has, so it
+// works without JavaScript. Every product claim here must hold for the released DubTitlerr (see AGENTS.md).
 import { Image } from 'astro:assets';
 import reviewInbox from '../assets/review-inbox.png';
 const repo = 'https://github.com/XenaRathon/DubTitlerr';
@@ -11,12 +12,14 @@ const description =
 const site = Astro.site ?? new URL('https://dubtitlerr.com');
 const canonical = new URL('/', site).href;
 const ogImage = new URL('/og.png', site).href;
+// The Quickstart from DubTitlerr's README on main, copied exactly. Keep identical on /docs/getting-started/.
 const install = `curl -LO https://raw.githubusercontent.com/XenaRathon/DubTitlerr/main/compose.yaml
 curl -L -o .env https://raw.githubusercontent.com/XenaRathon/DubTitlerr/main/.env.example
 # edit .env: MEDIA_ROOT, ANIME_ROOT, and pin DUBTITLERR_TAG=v0.4.3
 docker compose up -d`;
 const changelog = `${repo}/blob/v0.4.3/CHANGELOG.md#043---2026-12-17`;
 const upgrading = `${repo}/blob/v0.4.3/README.md#upgrading-from-030`;
+const report = `${repo}/issues/new/choose`;
 ---
 
 <!doctype html>
@@ -49,55 +52,59 @@ const upgrading = `${repo}/blob/v0.4.3/README.md#upgrading-from-030`;
           <a href={`${repo}/releases`}>Releases</a>
           <a href={repo}>GitHub</a>
         </div>
-        <a class="gh" href={repo}>View on GitHub</a>
+        <a class="gh" href={report}>Report an issue</a>
       </div>
     </nav>
 
     <main id="main">
       <section class="wrap hero">
         <div class="top">
-          <p class="eyebrow mono">the problem, on screen</p>
-          <h1>The dub says one thing. The subtitles say <span class="hl">another</span>.</h1>
+          <p class="eyebrow mono">english dub subtitles &middot; signs &amp; songs merged</p>
+          <h1>Subtitles that match <span class="hl">what the dub says.</span></h1>
           <p class="sub">
-            Most anime subs translate the Japanese script, not the English dub. DubTitlerr listens to the <b>dub audio</b>,
-            fixes the names Whisper mishears, and merges the <b>signs and songs</b> into the same track.
+            Most anime subtitles translate the Japanese script, not the English dub &mdash; so watching dubbed gives you two different scripts at once,
+            while signs and songs sit on a separate track. DubTitlerr listens to the <b>dub audio</b>, fixes character names, and merges everything into{' '}
+            <b>one track</b>.
           </p>
-          <p class="betaline"><span class="beta mono">BETA</span> Not every show has been validated end to end yet. Pin your image tag, and <a href={`${repo}/issues`}>file an issue</a> if something looks wrong.</p>
+          <div class="ctas">
+            <a class="btn" href="#install">Self-host with Docker</a>
+            <a class="btn2" href="/docs/getting-started/">Read the docs</a>
+          </div>
+          <p class="betaline"><span class="beta mono">BETA</span> Validated end to end on One Pace, Sword Art Online and Digimon. Pin your image tag, and <a href={report}>report a problem</a> if something looks wrong.</p>
         </div>
 
         <div class="demo">
-          <!-- The before/after toggle: two native radio buttons in a fieldset. Click, touch and the arrow keys work without
-               any script; CSS (:has) swaps the subtitle line and the active card. -->
+          <!-- Native radios + CSS (:has): the before/after swap needs no script. Click, touch and arrow keys all work. -->
           <fieldset class="toggle mono">
             <legend class="vh">Show the line as</legend>
-            <input class="vh" type="radio" name="view" id="v-raw" checked /><label for="v-raw" class="t-raw">raw whisper</label>
-            <input class="vh" type="radio" name="view" id="v-rep" /><label for="v-rep" class="t-rep">repaired dubtitle</label>
+            <input class="vh" type="radio" name="view" id="v-raw" checked /><label for="v-raw" class="t-raw">before &middot; jp-script sub</label>
+            <input class="vh" type="radio" name="view" id="v-rep" /><label for="v-rep" class="t-rep">after &middot; dubtitlerr track</label>
           </fieldset>
 
           <div class="frame">
             <div class="still" aria-hidden="true"><span class="sun"></span><span class="ridge r1"></span><span class="ridge r2"></span></div>
-            <div class="fbadge mono" aria-hidden="true">S02E07 · 12:41 · english dub</div>
+            <div class="fbadge mono" aria-hidden="true">S02E07 &middot; 12:41 &middot; english dub audio</div>
             <p class="subline" aria-live="polite">
-              <span class="raw-only"><span class="w">Kay Lynn</span>, the gate opens on the third moon.</span>
-              <span class="rep-only"><span class="w">Kaelin</span>, the gate opens on the third moon.</span>
+              <span class="raw-only">[SIGN] NORTH GATE &mdash; SECTOR 4</span>
+              <span class="rep-only">[SIGN] NORTH GATE &mdash; SECTOR 4 &middot; <span class="w">Kaelin</span></span>
             </p>
           </div>
 
           <div class="compare">
             <div class="card rawc">
-              <div class="tag mono"><span class="d"></span>raw whisper · low confidence</div>
-              <p>"<span class="w">Kay Lynn</span>, the gate opens on the third moon."</p>
-              <div class="note mono">a name Whisper heard as two words</div>
+              <div class="tag mono"><span class="d"></span>jp-script sub</div>
+              <p>"I'll never forgive you, Kisama!"</p>
+              <div class="note mono">translates the Japanese script &middot; the sign sits on another track</div>
             </div>
             <div class="card repc">
-              <div class="tag mono"><span class="d"></span>repaired dubtitle · glossary + llm</div>
-              <p>"<span class="w">Kaelin</span>, the gate opens on the third moon."</p>
-              <div class="note mono">glossary: Kay Lynn → Kaelin · queued for your review</div>
+              <div class="tag mono"><span class="d"></span>dubtitlerr</div>
+              <p>"You're not walking out of here, <span class="w">Kaelin</span>!"</p>
+              <div class="note mono">transcribes the dub &middot; the sign is merged into the same track</div>
             </div>
           </div>
         </div>
 
-        <div class="install">
+        <div class="install" id="install">
           <aside class="upgrade" aria-labelledby="upgrade-h">
             <h2 id="upgrade-h" class="mono">Upgrading from 0.3.0 with a muxed library?</h2>
             <p>
@@ -124,32 +131,46 @@ const upgrading = `${repo}/blob/v0.4.3/README.md#upgrading-from-030`;
 
       <section class="strip">
         <div class="wrap">
-          <h2 class="label mono">how it works</h2>
-          <ol class="steps">
+          <h2 class="label mono">how dubtitlerr works</h2>
+          <ol class="steps steps-four">
             <li class="step">
               <div class="num mono" aria-hidden="true">1</div>
               <div>
-                <h3>Transcribe the dub</h3>
-                <p>Whisper large-v3-turbo reads the English dub audio and reflows it into clean cards of up to two lines and 42 characters, never shown before they're spoken.</p>
+                <h3>Listen</h3>
+                <p>Whisper large-v3-turbo reads the English dub audio and reflows it into clean cards of up to two lines and 42 characters, never shown before they are spoken.</p>
               </div>
             </li>
             <li class="step">
               <div class="num mono" aria-hidden="true">2</div>
               <div>
-                <h3>Repair and review</h3>
-                <p>Names fixed from a per-show glossary mined from your files and checked against the show's wiki. Weak lines repaired through any OpenAI-compatible endpoint, anchored on the show's own English subtitles (a show without them is left alone unless you opt in), then queued for you to review.</p>
+                <h3>Fix names</h3>
+                <p>A per-show glossary mined from your files and checked against the show&rsquo;s wiki keeps fantasy names and attacks from being mangled into random English words.</p>
               </div>
             </li>
             <li class="step">
               <div class="num mono" aria-hidden="true">3</div>
               <div>
-                <h3>Merge and deliver</h3>
-                <p>Signs and songs merged into the same track and saved beside the video as a subtitle file by default. Set <code>OUTPUT_MODE=mux</code> to embed it in the file as the default Dubtitles track instead. Plex is refreshed as each episode finishes.</p>
+                <h3>You check</h3>
+                <p>Weak or name-suspect lines are repaired through any OpenAI-compatible endpoint and queued in the web inbox with a short dub clip, a word diff and three verdicts.</p>
+              </div>
+            </li>
+            <li class="step">
+              <div class="num mono" aria-hidden="true">4</div>
+              <div>
+                <h3>One track</h3>
+                <p>Signs and songs are merged into the same subtitle, saved beside the video as <code>.eng.dubtitles.ass</code> by default. Set <code>OUTPUT_MODE=mux</code> to embed it, and Plex is refreshed as each episode finishes.</p>
               </div>
             </li>
           </ol>
+
           <section class="shot" aria-labelledby="review-h">
-            <h2 id="review-h" class="label mono shot-label">review queue</h2>
+            <h2 id="review-h" class="label mono shot-label">human-in-the-loop review</h2>
+            <p class="lead">Automated transcription isn&rsquo;t perfect. Instead of silently publishing a guess, DubTitlerr flags low-confidence repairs in a clean web inbox: hear the exact dub clip, compare the word diff, and approve or edit in one click.</p>
+            <ul class="ticks">
+              <li>Audio previews play the spoken line in your browser.</li>
+              <li>Fix a character name once for the whole show.</li>
+              <li>Non-destructive: a subtitle file is saved beside your video by default.</li>
+            </ul>
             <figure>
               <Image
                 src={reviewInbox}
@@ -165,6 +186,7 @@ const upgrading = `${repo}/blob/v0.4.3/README.md#upgrading-from-030`;
               <figcaption>Review queue with audio previews, word diffs, staged batch saves, and shared-line review.</figcaption>
             </figure>
           </section>
+
           <h2 class="label mono news-label">new in 0.4.3</h2>
           <ul class="news news-two">
             <li>
@@ -176,7 +198,7 @@ const upgrading = `${repo}/blob/v0.4.3/README.md#upgrading-from-030`;
               <p>Opt in with <code>FFMPEG_SSH=1</code> to run <code>ffmpeg</code> on the machine that holds your files, which helps with a slow sshfs mount. It is off by default.</p>
             </li>
           </ul>
-          <p class="more newsmore"><a href="/docs/whats-new/">What's new in 0.4.3, 0.4.2 and 0.4.1 &rarr;</a> · <a href={changelog}>Changelog</a></p>
+          <p class="more newsmore"><a href="/docs/whats-new/">What's new in 0.4.3, 0.4.2 and 0.4.1 &rarr;</a> &middot; <a href={changelog}>Changelog</a></p>
           <ul class="integrations mono" aria-label="Works with">
             <li>Sonarr</li><li>Radarr</li><li>Plex</li><li>llama.cpp</li><li>Ollama</li><li>OpenAI-compatible</li>
           </ul>
@@ -187,11 +209,12 @@ const upgrading = `${repo}/blob/v0.4.3/README.md#upgrading-from-030`;
     <footer>
       <div class="wrap footin">
         <b>DubTitlerr</b> <span class="beta mono">BETA</span> <a class="mono" href={`${repo}/blob/main/LICENSE`}>GPL-3.0</a>
-        <span class="own">For media you own, for personal viewing.</span>
+        <span class="own">For media you own, for personal viewing. Not meant to replace human SDH &mdash; built for when none exists.</span>
         <div class="links">
           <a href="/docs/getting-started/">Docs</a>
           <a href={`${wiki}/How-To-Guides`}>Guides</a>
           <a href={`${repo}/releases`}>Releases</a>
+          <a href="/docs/report/">Report a problem</a>
           <a href={repo}>GitHub</a>
         </div>
       </div>
@@ -232,10 +255,10 @@ const upgrading = `${repo}/blob/v0.4.3/README.md#upgrading-from-030`;
       .vh { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 
       nav { border-bottom: 1px solid var(--line); background: rgba(11, 10, 16, 0.9); }
-      .navin { height: 64px; display: flex; align-items: center; gap: 30px; }
+      .navin { min-height: 64px; display: flex; align-items: center; gap: 30px; flex-wrap: wrap; }
       .logo { display: flex; align-items: center; gap: 9px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
       .logo .mark { width: 22px; height: 22px; border-radius: 7px; background: linear-gradient(135deg, var(--mint), var(--violet)); display: grid; place-items: center; font-size: 12px; color: var(--bg); font-weight: 900; }
-      .links { display: flex; gap: 26px; font-size: 14px; color: var(--muted); }
+      .links { display: flex; gap: 26px; font-size: 14px; color: var(--muted); flex-wrap: wrap; }
       .links a:hover { color: var(--text); }
       .gh { margin-left: auto; font-size: 13px; border: 1px solid var(--line); border-radius: 8px; padding: 7px 13px; background: var(--panel); }
       .gh:hover { border-color: #3a3354; }
@@ -244,14 +267,21 @@ const upgrading = `${repo}/blob/v0.4.3/README.md#upgrading-from-030`;
       .hero > * { min-width: 0; } /* the install block scrolls inside its column instead of widening it */
       .hero { grid-template-areas: 'top demo' 'install demo'; grid-template-rows: auto 1fr; row-gap: 0; }
       .top { grid-area: top; } .demo { grid-area: demo; } .install { grid-area: install; }
-      .betaline { margin-top: 14px; font-size: 13.5px; line-height: 1.55; color: var(--muted); max-width: 60ch; }
+      .betaline { margin-top: 16px; font-size: 13.5px; line-height: 1.55; color: var(--muted); max-width: 62ch; }
       .betaline .beta { margin-right: 6px; }
       .betaline a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
       .eyebrow { font-size: 11.5px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--mint); margin-bottom: 14px; }
-      h1 { font-size: 44px; line-height: 1.07; letter-spacing: -0.03em; font-weight: 760; max-width: 15ch; }
+      h1 { font-size: 44px; line-height: 1.07; letter-spacing: -0.03em; font-weight: 760; max-width: 18ch; }
       h1 .hl { background: linear-gradient(90deg, var(--mint), var(--blue)); -webkit-background-clip: text; background-clip: text; color: transparent; }
       .sub { margin-top: 16px; font-size: 15.5px; line-height: 1.6; color: var(--muted); max-width: 56ch; }
       .sub b { color: var(--text); font-weight: 600; }
+
+      .ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
+      .btn, .btn2 { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 18px; border-radius: 9px; font-size: 14px; font-weight: 600; }
+      .btn { background: var(--mint); color: var(--bg); }
+      .btn:hover { background: #8df0c6; }
+      .btn2 { border: 1px solid var(--line); background: var(--panel); color: var(--text); }
+      .btn2:hover { border-color: #3a3354; }
 
       .snippet { margin-top: 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); overflow: hidden; }
       .snippet .head { display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-bottom: 1px solid var(--line); font-size: 11px; color: var(--dim); }
@@ -271,9 +301,9 @@ const upgrading = `${repo}/blob/v0.4.3/README.md#upgrading-from-030`;
       .upgrade p { font-size: 13px; line-height: 1.55; color: var(--muted); }
       .upgrade b { color: var(--text); font-weight: 600; }
       .upgrade a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
-      .upgrade code, .news code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; color: var(--text); }
+      .upgrade code, .news code, .step code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; color: var(--text); }
 
-      .toggle { min-width: 0; display: inline-flex; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); padding: 4px; gap: 4px; font-size: 12.5px; }
+      .toggle { min-width: 0; display: inline-flex; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); padding: 4px; gap: 4px; font-size: 12.5px; flex-wrap: wrap; }
       .toggle label { padding: 8px 12px; border-radius: 7px; color: var(--dim); cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
       .toggle label:hover { color: var(--muted); }
       .demo:has(#v-raw:checked) .t-raw { background: var(--panel); color: var(--raw); box-shadow: inset 0 0 0 1px var(--line); font-weight: 600; }
@@ -289,7 +319,7 @@ const upgrading = `${repo}/blob/v0.4.3/README.md#upgrading-from-030`;
       .still .r1 { height: 46%; background: linear-gradient(180deg, #2a2148, #15122a); clip-path: polygon(0 58%, 14% 40%, 27% 52%, 41% 30%, 55% 48%, 68% 36%, 82% 50%, 100% 34%, 100% 100%, 0 100%); opacity: 0.9; }
       .still .r2 { height: 32%; background: linear-gradient(180deg, #123a35, #0b1614); clip-path: polygon(0 40%, 18% 62%, 33% 44%, 50% 66%, 64% 48%, 80% 64%, 100% 46%, 100% 100%, 0 100%); }
       .fbadge { position: absolute; top: 10px; left: 12px; font-size: 10.5px; letter-spacing: 0.08em; color: #cfc9e0; background: rgba(10, 8, 16, 0.6); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 5px; padding: 3px 7px; }
-      .subline { position: absolute; left: 34px; right: 34px; bottom: 22px; text-align: center; font-size: 17px; font-weight: 600; line-height: 1.4; padding: 8px 14px; border-radius: 6px; background: rgba(8, 7, 12, 0.72); text-shadow: 0 2px 6px #000; color: #fff; }
+      .subline { position: absolute; left: 34px; right: 34px; bottom: 22px; text-align: center; font-size: 16px; font-weight: 600; line-height: 1.4; padding: 8px 14px; border-radius: 6px; background: rgba(8, 7, 12, 0.72); text-shadow: 0 2px 6px #000; color: #fff; }
       .subline .raw-only .w { color: var(--raw); text-decoration: underline wavy rgba(252, 165, 165, 0.7); text-underline-offset: 4px; }
       .subline .rep-only .w { color: var(--mint); }
       .rep-only { display: none; }
@@ -317,10 +347,15 @@ const upgrading = `${repo}/blob/v0.4.3/README.md#upgrading-from-030`;
       .strip { border-top: 1px solid var(--line); background: var(--panel2); padding: 24px 0 28px; }
       .strip .label { font-size: 11px; font-weight: 400; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); margin-bottom: 14px; }
       .steps { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      .steps-four { grid-template-columns: repeat(4, 1fr); }
       .step { display: flex; gap: 13px; align-items: flex-start; padding: 4px 0; }
       .step .num { flex: none; width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line); display: grid; place-items: center; font-size: 12px; color: var(--mint); background: var(--bg); }
       .news-label { margin-top: 26px; }
       .shot-label { margin-top: 26px; }
+      .lead { margin: 0 0 10px; font-size: 13.5px; line-height: 1.6; color: var(--muted); max-width: 76ch; }
+      .ticks { list-style: none; margin: 0 0 16px; display: grid; gap: 6px; font-size: 12.5px; color: var(--muted); max-width: 76ch; }
+      .ticks li { padding-left: 20px; position: relative; }
+      .ticks li::before { content: "\2713"; position: absolute; left: 0; color: var(--mint); }
       .shotimg { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 10px; }
       .shot figcaption { margin-top: 10px; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
       .news { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
@@ -346,7 +381,7 @@ const upgrading = `${repo}/blob/v0.4.3/README.md#upgrading-from-030`;
         nav .links { display: none; }
         h1 { font-size: 33px; }
         .sub { font-size: 14.5px; }
-        .subline { font-size: 15px; }
+        .subline { font-size: 14px; }
         .hero { grid-template-columns: 1fr; grid-template-areas: 'top' 'demo' 'install'; grid-template-rows: auto; padding-top: 20px; padding-bottom: 22px; gap: 22px; }
         .snippet pre { font-size: 11px; }
         .subline { left: 12px; right: 12px; bottom: 12px; padding: 6px 10px; }
@@ -354,7 +389,7 @@ const upgrading = `${repo}/blob/v0.4.3/README.md#upgrading-from-030`;
         /* on a phone only the card for the chosen view shows */
         .demo:has(#v-raw:checked) .compare .repc, .demo:has(#v-rep:checked) .compare .rawc { display: none; }
         .toggle label { padding: 10px 14px; }
-        .steps, .news { grid-template-columns: 1fr; gap: 14px; }
+        .steps, .steps-four, .news { grid-template-columns: 1fr; gap: 14px; }
         footer .links { margin-left: 0; gap: 14px; }
       }
       @media (prefers-reduced-motion: reduce) { .card { transition: none; } }

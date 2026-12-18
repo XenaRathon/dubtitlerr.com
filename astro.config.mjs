@@ -35,6 +35,8 @@ export default defineConfig({
         { label: "Getting started", slug: "docs/getting-started" },
         { label: "What's new", slug: "docs/whats-new" },
         { label: "Configuration", slug: "docs/configuration" },
+        { label: "Pre-made dubtitles", slug: "docs/subtitles" },
+        { label: "Report a problem", slug: "docs/report" },
         {
           label: "Links",
           items: [
