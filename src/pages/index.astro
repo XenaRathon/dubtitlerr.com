@@ -199,6 +199,18 @@ const report = `${repo}/issues/new/choose`;
             </li>
           </ul>
           <p class="more newsmore"><a href="/docs/whats-new/">What's new in 0.4.4, 0.4.3 and 0.4.2 &rarr;</a> &middot; <a href={changelog}>Changelog</a></p>
+
+          <h2 class="label mono optin-label">opt-in &amp; experimental setups</h2>
+          <ul class="optins">
+            <li>
+              <span class="optag mono">experimental &middot; off by default</span>
+              <div><b>audio.cpp backend.</b> <code>ASR_BACKEND=audiocpp</code> transcribes with Cohere Transcribe 2 through audio.cpp instead of faster-whisper. You supply the binary and the model.</div>
+            </li>
+            <li>
+              <span class="optag mono">off by default</span>
+              <div><b>Remote ffmpeg over SSH.</b> <code>FFMPEG_SSH=1</code> runs <code>ffmpeg</code> on the machine that holds your files, which helps when a library sits on a slow sshfs mount.</div>
+            </li>
+          </ul>
           <ul class="integrations mono" aria-label="Works with">
             <li>Sonarr</li><li>Radarr</li><li>Plex</li><li>llama.cpp</li><li>Ollama</li><li>OpenAI-compatible</li>
           </ul>
@@ -364,6 +376,13 @@ const report = `${repo}/issues/new/choose`;
       .news p { font-size: 12.5px; line-height: 1.55; color: var(--muted); overflow-wrap: anywhere; }
       .newsmore { margin-bottom: 4px; }
       .newsmore a { text-decoration: underline; text-underline-offset: 3px; }
+      .optin-label { margin-top: 26px; }
+      .optins { list-style: none; display: grid; gap: 10px; max-width: 900px; }
+      .optins li { border: 1px solid var(--line); border-radius: 9px; background: var(--panel2); padding: 11px 13px; }
+      .optins .optag { display: inline-block; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mint); border: 1px solid #1f4a3c; background: #0f2a23; border-radius: 5px; padding: 3px 7px; margin-bottom: 7px; }
+      .optins div { font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+      .optins b { color: var(--text); font-weight: 600; }
+      .optins code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; color: var(--text); }
       .step h3 { font-size: 14.5px; margin-bottom: 5px; }
       .step p { font-size: 12.5px; line-height: 1.55; color: var(--muted); }
       .integrations { list-style: none; display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; font-size: 11px; color: var(--dim); }
