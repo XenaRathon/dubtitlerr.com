@@ -366,9 +366,14 @@ docker compose up -d</pre>
         var key = Number(slider.value) >= 50 ? 'after' : 'before';
         active = key;
         stateLabel.textContent = DEMO_VTT[key].label;
+        var compact = prefix === 'm-';
         stateLabel.className = key === 'after'
-          ? 'ml-auto px-gutter-sm py-gutter-xs rounded bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-sm w-fit'
-          : 'w-fit px-gutter-sm py-gutter-xs rounded bg-dark-surface-container-lowest/90 font-label text-label-sm text-dark-on-surface-variant';
+          ? (compact
+              ? 'ml-auto mr-9 px-gutter-xs py-gutter-xs rounded bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-sm w-fit'
+              : 'ml-auto px-gutter-sm py-gutter-xs rounded bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-sm w-fit')
+          : (compact
+              ? 'w-fit px-gutter-xs py-gutter-xs rounded bg-dark-surface-container-lowest/90 font-label text-label-sm text-dark-on-surface-variant'
+              : 'w-fit px-gutter-sm py-gutter-xs rounded bg-dark-surface-container-lowest/90 font-label text-label-sm text-dark-on-surface-variant');
         if (track.getAttribute('src') !== DEMO_VTT[key].src) track.setAttribute('src', DEMO_VTT[key].src);
         currentText = null;
         renderCaption();
