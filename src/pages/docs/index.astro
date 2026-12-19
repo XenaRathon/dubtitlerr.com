@@ -29,7 +29,7 @@ import '../../styles/site.css';
             <span class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">DubTitlerr</span>
           </a>
           <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container text-dark-secondary">
-            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.4.4</span>
+            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.4.5</span>
           </span>
           <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-warning text-on-warning">
             <span class="font-label text-label-sm" data-design-text-token="label-sm">Beta</span>
@@ -67,7 +67,7 @@ import '../../styles/site.css';
           <span class="font-label text-label-sm text-dark-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">How-to Guides</span>
           <a href="#guides" class="px-gutter-sm py-gutter-xs rounded text-dark-on-surface-variant hover:text-dark-on-surface font-body text-body-sm" data-design-text-token="body-sm">Queue &amp; schedule runs</a>
           <a href="#guides" class="px-gutter-sm py-gutter-xs rounded text-dark-on-surface-variant hover:text-dark-on-surface font-body text-body-sm" data-design-text-token="body-sm">Repair backends (llama.cpp)</a>
-          <a href="#guides" class="px-gutter-sm py-gutter-xs rounded text-dark-on-surface-variant hover:text-dark-on-surface font-body text-body-sm" data-design-text-token="body-sm">Sonarr &amp; Radarr webhooks</a>
+          <a href="#guides" class="px-gutter-sm py-gutter-xs rounded text-dark-on-surface-variant hover:text-dark-on-surface font-body text-body-sm" data-design-text-token="body-sm">Sonarr, Radarr &amp; Scryer webhooks</a>
         </div>
 
         <div class="flex flex-col gap-gutter-xs">
@@ -105,12 +105,12 @@ import '../../styles/site.css';
         <section class="flex flex-col gap-gutter-md max-w-prose">
           <h2 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">1. Download compose and configure .env</h2>
           <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">
-            Pin <span class="font-mono text-mono-sm text-dark-primary">DUBTITLERR_TAG=v0.4.4</span> instead of <span class="font-mono text-mono-sm">:latest</span> while in beta, and point <span class="font-mono text-mono-sm">ANIME_ROOT</span> to your library.
+            Pin <span class="font-mono text-mono-sm text-dark-primary">DUBTITLERR_TAG=v0.4.5</span> instead of <span class="font-mono text-mono-sm">:latest</span> while in beta, and point <span class="font-mono text-mono-sm">ANIME_ROOT</span> to your library.
           </p>
           <div class="rounded-lg bg-dark-surface-container-lowest p-gutter-lg border border-dark-outline-variant">
             <pre class="font-mono text-mono-sm text-dark-on-surface overflow-x-auto leading-relaxed">curl -LO https://raw.githubusercontent.com/XenaRathon/DubTitlerr/main/compose.yaml
 curl -L -o .env https://raw.githubusercontent.com/XenaRathon/DubTitlerr/main/.env.example
-# edit .env: MEDIA_ROOT, ANIME_ROOT, and pin DUBTITLERR_TAG=v0.4.4
+# edit .env: MEDIA_ROOT, ANIME_ROOT, and pin DUBTITLERR_TAG=v0.4.5
 docker compose up -d</pre>
           </div>
           <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">
@@ -161,7 +161,7 @@ docker compose up -d</pre>
                 <span class="material-symbols-outlined text-[20px] text-dark-primary" aria-hidden="true">north_east</span>
               </header>
               <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">
-                Recipes for Sonarr/Radarr webhooks, hosted repair APIs, and user roles.
+                Recipes for Sonarr, Radarr and Scryer webhooks, hosted repair APIs, and user roles.
               </p>
             </a>
 
@@ -212,7 +212,7 @@ docker compose up -d</pre>
             <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">DubTitlerr</span>
           </a>
           <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container text-dark-secondary">
-            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.4.4</span>
+            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.4.5</span>
           </span>
         </div>
 
@@ -256,7 +256,7 @@ docker compose up -d</pre>
         <div class="rounded-lg bg-dark-surface-container-lowest p-gutter-md border border-dark-outline-variant">
           <pre class="font-mono text-mono-sm text-dark-on-surface overflow-x-auto leading-relaxed">curl -LO https://raw.githubusercontent.com/XenaRathon/DubTitlerr/main/compose.yaml
 curl -L -o .env https://raw.githubusercontent.com/XenaRathon/DubTitlerr/main/.env.example
-# edit .env: MEDIA_ROOT, ANIME_ROOT, and pin DUBTITLERR_TAG=v0.4.4
+# edit .env: MEDIA_ROOT, ANIME_ROOT, and pin DUBTITLERR_TAG=v0.4.5
 docker compose up -d</pre>
         </div>
         <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">
@@ -291,7 +291,7 @@ docker compose up -d</pre>
         <a href="#m-guides" class="bg-dark-surface-container rounded-lg p-gutter-md border border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
           <div class="flex flex-col gap-gutter-xs">
             <h3 class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">How-to guides</h3>
-            <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Webhooks, repair backends, and accounts</p>
+            <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Sonarr, Radarr and Scryer webhooks, repair backends, and accounts</p>
           </div>
           <span class="material-symbols-outlined text-[20px] text-dark-primary" aria-hidden="true">north_east</span>
         </a>

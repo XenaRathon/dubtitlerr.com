@@ -1,9 +1,27 @@
 ---
 title: What's new
-description: DubTitlerr 0.4.4 lets you choose the decision model for glossary verification and adds measured guidance for choosing models. 0.4.3 added two opt-in features, an experimental audio.cpp backend and remote ffmpeg over SSH. 0.4.2 added a glossary audit and stricter wiki fetches. 0.4.1 added an optional publish gate and possessive name fixes. 0.4.0 saved subtitles beside the video by default.
+description: DubTitlerr 0.4.5 adds a Scryer webhook receiver beside Sonarr and Radarr and makes unknown speech confidence explicit. 0.4.4 added decision-model choices and measured guidance for choosing models. 0.4.3 added two opt-in features, an experimental audio.cpp backend and remote ffmpeg over SSH. 0.4.2 added a glossary audit and stricter wiki fetches. 0.4.1 added an optional publish gate and possessive name fixes. 0.4.0 saved subtitles beside the video by default.
 ---
 
-0.4.4, 0.4.3, 0.4.2 and 0.4.1 are small releases on top of 0.4.0. None needs upgrade steps. The 0.4.0 section below still applies if you are coming from 0.3.0. This page summarizes the changelog ([0.4.4](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.4/CHANGELOG.md#044---2026-12-18), [0.4.3](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#043---2026-12-17), [0.4.2](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#042---2026-12-16), [0.4.1](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#041---2026-12-15), [0.4.0](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#040---2026-12-15)); the changelog and the [wiki](https://github.com/XenaRathon/DubTitlerr/wiki) have the detail.
+0.4.5, 0.4.4, 0.4.3, 0.4.2 and 0.4.1 are small releases on top of 0.4.0. None needs upgrade steps. The 0.4.0 section below still applies if you are coming from 0.3.0. This page summarizes the changelog ([0.4.5](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.5/CHANGELOG.md#045---2026-12-19), [0.4.4](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.4/CHANGELOG.md#044---2026-12-18), [0.4.3](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#043---2026-12-17), [0.4.2](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#042---2026-12-16), [0.4.1](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#041---2026-12-15), [0.4.0](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#040---2026-12-15)); the changelog and the [wiki](https://github.com/XenaRathon/DubTitlerr/wiki) have the detail.
+
+## 0.4.5
+
+0.4.5 is a patch release on 0.4.4 and needs no upgrade steps. The default speech model and sidecar output are unchanged.
+
+### Scryer webhooks
+
+`POST /api/webhook/scryer` is a new webhook receiver next to the Sonarr and Radarr routes. Scryer's `import_complete` event queues a Download, or an Upgrade when `import.upgrade` is true, and its `upgrade` event queues an Upgrade. Scryer puts the token in the URL (`?token=`), because its webhook plugin cannot send headers. Other Scryer events return 200 and are ignored, with one log line naming the event type and reason.
+
+All three webhook routes now fail closed on bad input: unusable payloads return `200 ignored` with reason `unusable payload`, failed queue writes return `500` with `queue unavailable`, and deeply nested JSON returns `400`. The log lines name only the source and exception class name.
+
+### Unknown speech confidence
+
+When a speech backend gives no confidence, DubTitlerr now records it as unknown instead of falling back to a neutral 0.0 or 1.0 default. This is an under-the-hood change for the review UI and the developer tools; there is no setting to change. Existing faster-whisper output and caches are unchanged, and a pre-change audio.cpp cache keeps its transcript and replays as unknown confidence. `TRANSCRIBE_VERSION` stays 4 and `TEXT_VERSION` stays 12.
+
+### Contract changes first
+
+Each release's changelog now puts its **Contract changes** section first, so a downstream fork or packager sees what it must act on before the rest.
 
 ## 0.4.4
 
