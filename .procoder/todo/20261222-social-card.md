@@ -18,11 +18,28 @@ Check the card at 1200x630 and scaled to 600x315 by opening both. Copy the two i
 
 ## Acceptance criteria
 
-- [ ] `public/og.png` is 1200x630 with the new logo or lockup and only the banner's wording, all inside an 80 px margin.
-- [ ] `npm run build` passes and the diff touches only Owns files.
+- [x] `public/og.png` is 1200x630 with the new logo or lockup and only the banner's wording, all inside an 80 px margin.
+- [x] `npm run build` passes and the diff touches only Owns files.
 
 ## Evidence
 
+- Card composed in headless Chromium at exactly 1200x630 from the brand lockup plus the banner's own
+  wording. `public/logo-lockup.png` was cropped to its content box (2160x645) and placed 900 px wide,
+  centred; the tagline `DUB-MATCHED SUBTITLES FOR ANIME` sits below in Space Grotesk 500, 29 px,
+  letter-spacing 6 px.
+- Palette from `tailwind.config.cjs`: background `dark-surface` `#131319`, tagline
+  `dark-on-surface-variant` `#CEC2D8`. No new claim or feature text; the only words are the lockup
+  wordmark and the banner tagline.
+- Margin check (non-background pixel bbox 150,145 → 1049,476 on 1200x630): left 150, top 145,
+  right 150, bottom 153 — all ≥ 80 px.
+- `npm run build` → `9 page(s) built`, `build Complete!`, no warnings.
+- Review copies: `.team/review/og-card/new.png` (1200x630) and `new-small.png` (600x315, the same
+  card scaled).
+
 ## Result
 
-(worker fills)
+Replaced `public/og.png` with a 1200x630 social card built from the new brand. The old file was a
+screenshot of a previous homepage; the new card is the brand lockup (icon + `DubTitlerr`) with the
+banner's own tagline `DUB-MATCHED SUBTITLES FOR ANIME` beneath it, on the site's `dark-surface`
+`#131319`. Everything sits inside a 145–153 px margin (≥ 80 px required), and the tagline stays legible
+when the card is shown at 600 px wide. No other files changed; `npm run build` is clean. Not pushed.
