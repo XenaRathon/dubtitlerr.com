@@ -1,6 +1,6 @@
 # design(site): a new 1200x630 social card from the new brand
 
-Status: open
+Status: closed 2026-12-22
 Created: 2026-12-22
 Type: code
 Review: single
@@ -22,6 +22,18 @@ Check the card at 1200x630 and scaled to 600x315 by opening both. Copy the two i
 - [x] `npm run build` passes and the diff touches only Owns files.
 
 ## Evidence
+
+<!-- close-gate:begin sha256=31c94ec307fafd51051c80d4bb8d0c8ca1e0453f95a1fd7af3515314b612e748 -->
+
+Head: 52d7b8fd37a81e760e3beaccb92e45f07781ce76
+Criteria sha256: ae49533e737d92718be8ff41dc6f85293bb51d3a13e2a1b0c522bf52d101e2bc
+
+- reviewer: code-reviewer2; review_sha b2ff392fda77dbbca6f62f1847c2f6ef25343d85; verdict PASS; file /home/xena/work/code/.team/reviews/20261222-social-card/reviewer-b2ff392.json; findings: 0 blocker, 0 should-fix, 0 nit, 0 info
+
+Tree equality: the head equals each reviewed commit outside the task file.
+
+CI: none (dubtitlerr.com has no CI; npm run build checked by designer and reviewer)
+<!-- close-gate:end -->
 
 ## Result
 
