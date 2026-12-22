@@ -86,50 +86,39 @@ docker compose up -d`;
                 <div class="flex items-center gap-gutter-sm">
                   <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">EP 07 · 12:41 · ENGLISH DUB AUDIO</span>
                 </div>
-                <span class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">Drag slider to compare</span>
+                <div class="flex items-center gap-gutter-sm">
+                  <button type="button" id="demo-mute" aria-label="Mute demo audio" class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-dark-surface-container text-dark-on-surface-variant hover:text-dark-on-surface">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">volume_up</span>
+                  </button>
+                  <span class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">Drag slider to compare</span>
+                </div>
               </div>
 
               <!-- Stylized Player Frame with Before/After Split -->
-              <div class="relative rounded-lg overflow-hidden bg-dark-surface-container-lowest border border-dark-outline-variant">
-                <img src="/compare-scene.jpg" alt="Original anime-style cyberpunk walkway scene for subtitle comparison" class="w-full h-72 object-cover">
+              <div class="relative rounded-lg overflow-hidden bg-dark-surface-container-lowest border border-dark-outline-variant h-72">
+                <video id="demo-video" class="absolute inset-0 w-full h-72 object-cover" playsinline preload="metadata" poster="/demo/poster.webp" src="/demo/demo-scene.mp4" aria-label="Demo dub scene; the slider switches the subtitle track without restarting the audio">
+                  <track id="demo-track" kind="subtitles" srclang="en" label="English dub subtitles" src="/demo/before_literal.vtt">
+                </video>
 
                 <!-- Scrim for subtitle legibility -->
                 <div class="absolute inset-0 bg-dark-surface-container-lowest/45 pointer-events-none"></div>
 
-                <!-- BEFORE Layer (Left side: JP-script subs) -->
-                <div id="before-layer" class="absolute inset-0 flex flex-col justify-between p-gutter-md pointer-events-none" style="clip-path: inset(0 50% 0 0);">
-                  <div class="flex items-center justify-between">
-                    <span class="px-gutter-sm py-gutter-xs rounded bg-dark-surface-container-lowest/90 font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Before · Standard JP-script sub</span>
-                  </div>
-                  <div class="flex flex-col items-center gap-gutter-xs pb-gutter-xs">
-                    <span class="px-gutter-md py-gutter-xs rounded bg-dark-surface-container-lowest/90 font-body text-body-md text-dark-on-surface-variant text-center" data-design-text-token="body-md">
-                      &#34;I&#39;ll never forgive you, Kisama!&#34;
-                    </span>
-                    <span class="font-mono text-mono-sm text-dark-error bg-dark-surface-container-lowest/90 px-gutter-sm rounded" data-design-text-token="mono-sm">Doesn&#39;t match dub · Sign missing</span>
-                  </div>
+<!-- Caption overlay driven by the active VTT -->
+                <div id="demo-caption-overlay" class="absolute inset-0 flex flex-col justify-between p-gutter-md pointer-events-none">
+                  <span id="demo-state-label" class="w-fit px-gutter-sm py-gutter-xs rounded bg-dark-surface-container-lowest/90 font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Before · Standard JP-script sub</span>
+                  <span id="demo-caption-text" class="mx-auto whitespace-pre-line px-gutter-md py-gutter-xs rounded bg-dark-surface-container-lowest/95 font-body text-body-md text-dark-secondary text-center" data-design-text-token="body-md"></span>
                 </div>
-
-                <!-- AFTER Layer (Right side: DubTitlerr track) -->
-                <div id="after-layer" class="absolute inset-0 flex flex-col justify-between p-gutter-md pointer-events-none" style="clip-path: inset(0 0 0 50%);">
-                  <div class="flex items-center justify-between">
-                    <span class="ml-auto px-gutter-sm py-gutter-xs rounded bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">After · DubTitlerr track</span>
-                  </div>
-                  <div class="flex flex-col items-center gap-gutter-xs pb-gutter-xs">
-                    <span class="px-gutter-sm py-gutter-xs rounded bg-dark-primary-container font-mono text-mono-sm text-dark-on-primary-container" data-design-text-token="mono-sm">[SIGN] NORTH GATE — SECTOR 4</span>
-                    <span class="px-gutter-md py-gutter-xs rounded bg-dark-surface-container-lowest/95 font-body text-body-md text-dark-secondary text-center" data-design-text-token="body-md">
-                      &#34;You&#39;re not walking out of here, Kaelin!&#34;
-                    </span>
-                  </div>
-                </div>
-
-                <!-- Vertical Divider Line -->
-                <div id="slider-divider" class="absolute top-0 bottom-0 w-0.5 bg-dark-primary pointer-events-none" style="left: 50%;"></div>
+                <button type="button" id="demo-play" aria-label="Play demo video with sound" class="absolute inset-0 flex items-center justify-center bg-dark-surface-container-lowest/40 cursor-pointer">
+                  <span class="flex items-center justify-center w-16 h-16 rounded-full bg-dark-primary-container text-dark-on-primary-container shadow-lg">
+                    <span class="material-symbols-outlined text-[34px]" aria-hidden="true">play_arrow</span>
+                  </span>
+                </button>
               </div>
 
               <!-- Range Control -->
               <div class="flex items-center gap-gutter-md">
                 <span class="font-label text-label-sm text-dark-on-surface-variant whitespace-nowrap" data-design-text-token="label-sm">JP-script sub</span>
-                <input id="demo-slider" type="range" min="0" max="100" value="50" aria-label="Compare standard subtitles and DubTitlerr track" oninput="updateCompareSlider(this.value)" class="w-full accent-dark-primary-container cursor-pointer">
+                <input id="demo-slider" type="range" min="0" max="100" value="50" aria-label="Compare standard subtitles and DubTitlerr track" class="w-full accent-dark-primary-container cursor-pointer">
                 <span class="font-label text-label-sm text-dark-secondary whitespace-nowrap" data-design-text-token="label-sm">DubTitlerr</span>
               </div>
             </div>
@@ -232,21 +221,6 @@ docker compose up -d`;
               <!-- Audio Clip + Action Buttons -->
               <div class="rounded-lg bg-dark-surface-container p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
                 <div class="flex items-center gap-gutter-sm">
-                  <button type="button" onclick="toggleAudioPreview()" aria-label="Play repaired dub audio sample" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-dark-primary-container text-dark-on-primary-container shrink-0">
-                    <span id="audio-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">play_arrow</span>
-                  </button>
-                  <div class="flex flex-col gap-gutter-xs">
-                    <div class="flex items-center gap-gutter-sm">
-                      <span class="font-mono text-mono-sm text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">00:12:41.20 → 00:12:44.05</span>
-                      <div class="w-28 h-1.5 rounded-full bg-dark-surface-container-high overflow-hidden">
-                        <div id="audio-progress" class="h-full w-0 bg-dark-secondary transition-all duration-150"></div>
-                      </div>
-                    </div>
-                    <span id="audio-status" class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Hear sample dub clip: &#34;Kaelin, the gate opens on the third moon.&#34;</span>
-                  </div>
-                </div>
-
-                <div class="flex items-center gap-gutter-sm">
                   <button type="button" onclick="approveReview()" id="approve-btn" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-lg whitespace-nowrap">
                     <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
                     <span id="approve-text" data-design-text-token="label-lg">Approve repair</span>
@@ -333,68 +307,119 @@ docker compose up -d</pre>
   </div>
 
   <script is:inline>
-    function updateCompareSlider(val) {
-      var pct = Number(val);
-      var beforeLayer = document.getElementById('before-layer');
-      var afterLayer = document.getElementById('after-layer');
-      var divider = document.getElementById('slider-divider');
-      beforeLayer.style.clipPath = 'inset(0 ' + (100 - pct) + '% 0 0)';
-      afterLayer.style.clipPath = 'inset(0 0 0 ' + pct + '%)';
-      divider.style.left = pct + '%';
-    }
+    var DEMO_VTT = {
+      before: { src: '/demo/before_literal.vtt', label: 'Before · Standard JP-script sub' },
+      after: { src: '/demo/after_dubtitle.vtt', label: 'After · DubTitlerr track' }
+    };
 
-    function updateMobileSlider(val) {
-      var pct = Number(val);
-      var beforeLayer = document.getElementById('m-before-layer');
-      var afterLayer = document.getElementById('m-after-layer');
-      var divider = document.getElementById('m-slider-divider');
-      beforeLayer.style.clipPath = 'inset(0 ' + (100 - pct) + '% 0 0)';
-      afterLayer.style.clipPath = 'inset(0 0 0 ' + pct + '%)';
-      divider.style.left = pct + '%';
-    }
-
-    var playingAudio = false;
-    var audioTimer = null;
-    function resetAudioUI() {
-      playingAudio = false;
-      clearInterval(audioTimer);
-      document.getElementById('audio-icon').textContent = 'play_arrow';
-      document.getElementById('audio-status').textContent = 'Hear sample dub clip: "Kaelin, the gate opens on the third moon."';
-      document.getElementById('audio-progress').style.width = '0%';
-    }
-    function toggleAudioPreview() {
-      if (playingAudio) {
-        if ('speechSynthesis' in window) { window.speechSynthesis.cancel(); }
-        resetAudioUI();
-        return;
+    function parseVTT(text) {
+      var cues = [];
+      var lines = text.split(/\r?\n/);
+      var i = 0;
+      while (i < lines.length && lines[i].indexOf('WEBVTT') === -1) i++;
+      i++;
+      while (i < lines.length) {
+        if (lines[i].indexOf('-->') !== -1) {
+          var parts = lines[i].split('-->');
+          var sBits = parts[0].trim().split(':');
+          var eBits = parts[1].trim().split(/\s+/)[0].split(':');
+          var start = Number(sBits[0]) * 3600 + Number(sBits[1]) * 60 + Number(sBits[2]);
+          var end = Number(eBits[0]) * 3600 + Number(eBits[1]) * 60 + Number(eBits[2]);
+          var textLines = [];
+          i++;
+          while (i < lines.length && lines[i].trim() !== '') { textLines.push(lines[i]); i++; }
+          cues.push({ start: start, end: end, text: textLines.join('\n') });
+        } else { i++; }
       }
-      playingAudio = true;
-      document.getElementById('audio-icon').textContent = 'pause';
-      document.getElementById('audio-status').textContent = 'Playing: "Kaelin, the gate opens on the third moon."';
-      var pct = 0;
-      clearInterval(audioTimer);
-      audioTimer = setInterval(function () {
-        pct = Math.min(100, pct + 5);
-        document.getElementById('audio-progress').style.width = pct + '%';
-        if (pct >= 100 && !('speechSynthesis' in window && window.speechSynthesis.speaking)) {
-          resetAudioUI();
+      return cues;
+    }
+
+    function initDemo(prefix) {
+      var video = document.getElementById(prefix + 'demo-video');
+      if (!video) return;
+      var overlay = document.getElementById(prefix + 'demo-caption-overlay');
+      var stateLabel = document.getElementById(prefix + 'demo-state-label');
+      var caption = document.getElementById(prefix + 'demo-caption-text');
+      var playBtn = document.getElementById(prefix + 'demo-play');
+      var muteBtn = document.getElementById(prefix + 'demo-mute');
+      var track = document.getElementById(prefix + 'demo-track');
+      var slider = document.getElementById(prefix + 'demo-slider');
+      var sets = { before: null, after: null };
+      var active = 'before';
+      var currentText = null;
+
+      function cueAt(cues, t) {
+        for (var i = 0; i < cues.length; i++) {
+          if (t >= cues[i].start && t <= cues[i].end) return cues[i].text;
         }
-      }, 140);
-
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        var utter = new SpeechSynthesisUtterance('Kaelin, the gate opens on the third moon.');
-        utter.rate = 0.96;
-        utter.onend = function () { resetAudioUI(); };
-        utter.onerror = function () { resetAudioUI(); };
-        window.speechSynthesis.speak(utter);
+        return '';
       }
+      function renderCaption() {
+        var txt = cueAt(sets[active] || [], video.currentTime);
+        if (txt === currentText) return;
+        currentText = txt;
+        caption.textContent = txt;
+        overlay.style.visibility = txt ? 'visible' : 'hidden';
+      }
+      function applyState() {
+        var key = Number(slider.value) >= 50 ? 'after' : 'before';
+        active = key;
+        stateLabel.textContent = DEMO_VTT[key].label;
+        var compact = prefix === 'm-';
+        stateLabel.className = key === 'after'
+          ? (compact
+              ? 'ml-auto mr-9 px-gutter-xs py-gutter-xs rounded bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-sm w-fit'
+              : 'ml-auto px-gutter-sm py-gutter-xs rounded bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-sm w-fit')
+          : (compact
+              ? 'w-fit px-gutter-xs py-gutter-xs rounded bg-dark-surface-container-lowest/90 font-label text-label-sm text-dark-on-surface-variant'
+              : 'w-fit px-gutter-sm py-gutter-xs rounded bg-dark-surface-container-lowest/90 font-label text-label-sm text-dark-on-surface-variant');
+        if (track.getAttribute('src') !== DEMO_VTT[key].src) track.setAttribute('src', DEMO_VTT[key].src);
+        currentText = null;
+        renderCaption();
+      }
+      function setPlayingUI() {
+        var playing = !video.paused && !video.ended;
+        playBtn.style.display = playing ? 'none' : 'flex';
+        playBtn.querySelector('.material-symbols-outlined').textContent = video.ended ? 'replay' : 'play_arrow';
+      }
+      function loadSet(key) {
+        if (sets[key]) return Promise.resolve(sets[key]);
+        return fetch(DEMO_VTT[key].src)
+          .then(function (r) { return r.ok ? r.text() : ''; })
+          .then(function (t) { sets[key] = parseVTT(t); return sets[key]; });
+      }
+      playBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (video.ended) video.currentTime = 0;
+        var pr = video.play();
+        if (pr && pr.catch) pr.catch(function () {});
+      });
+      video.addEventListener('click', function () {
+        if (video.paused || video.ended) {
+          var pr = video.play();
+          if (pr && pr.catch) pr.catch(function () {});
+        } else { video.pause(); }
+      });
+      video.addEventListener('play', setPlayingUI);
+      video.addEventListener('pause', setPlayingUI);
+      video.addEventListener('ended', setPlayingUI);
+      video.addEventListener('timeupdate', renderCaption);
+      muteBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        video.muted = !video.muted;
+        muteBtn.querySelector('.material-symbols-outlined').textContent = video.muted ? 'volume_off' : 'volume_up';
+      });
+      slider.addEventListener('input', applyState);
+      track.mode = 'hidden';
+      applyState();
+      loadSet('before').then(function () { return loadSet('after'); }).then(renderCaption);
     }
+
+    initDemo('');
 
     function approveReview() {
       document.getElementById('approve-text').textContent = 'Approved';
     }
-
 
     var CATALOGUE_API = 'https://api.github.com/repos/XenaRathon/DubTitlerr-subtitles/contents/manifest';
     (function loadCatalogueCounts() {
@@ -476,26 +501,29 @@ docker compose up -d</pre>
 
         <!-- Mobile Before/After Player Slider -->
         <div class="bg-dark-surface-container-low rounded-lg p-gutter-sm border border-dark-outline-variant flex flex-col gap-gutter-sm">
-          <div class="relative rounded-md overflow-hidden bg-dark-surface-container-lowest">
-            <img src="/compare-scene.jpg" alt="Original anime-style cyberpunk walkway scene for subtitle comparison" class="w-full h-48 object-cover">
+          <div class="relative rounded-md overflow-hidden bg-dark-surface-container-lowest h-48">
+            <video id="m-demo-video" class="absolute inset-0 w-full h-48 object-cover" playsinline preload="metadata" poster="/demo/poster.webp" src="/demo/demo-scene.mp4" aria-label="Demo dub scene; the slider switches the subtitle track without restarting the audio">
+              <track id="m-demo-track" kind="subtitles" srclang="en" label="English dub subtitles" src="/demo/before_literal.vtt">
+            </video>
+            <button type="button" id="m-demo-mute" aria-label="Mute demo audio" class="absolute top-gutter-xs right-gutter-xs z-10 inline-flex items-center justify-center w-7 h-7 rounded-full bg-dark-surface-container-lowest/90 text-dark-on-surface-variant">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">volume_up</span>
+            </button>
             <div class="absolute inset-0 bg-dark-surface-container-lowest/45 pointer-events-none"></div>
 
-            <div id="m-before-layer" class="absolute inset-0 flex flex-col justify-between p-gutter-sm pointer-events-none" style="clip-path: inset(0 50% 0 0);">
-              <span class="w-fit px-gutter-xs py-gutter-xs rounded bg-dark-surface-container-lowest/90 font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">JP-script</span>
-              <span class="mx-auto px-gutter-sm py-gutter-xs rounded bg-dark-surface-container-lowest/90 font-body text-body-sm text-dark-on-surface-variant text-center" data-design-text-token="body-sm">&#34;I&#39;ll never forgive you, Kisama!&#34;</span>
+<div id="m-demo-caption-overlay" class="absolute inset-0 flex flex-col justify-between p-gutter-sm pointer-events-none">
+              <span id="m-demo-state-label" class="w-fit px-gutter-xs py-gutter-xs rounded bg-dark-surface-container-lowest/90 font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Before · Standard JP-script sub</span>
+              <span id="m-demo-caption-text" class="mx-auto whitespace-pre-line px-gutter-sm py-gutter-xs rounded bg-dark-surface-container-lowest/95 font-body text-body-sm text-dark-secondary text-center" data-design-text-token="body-sm"></span>
             </div>
-
-            <div id="m-after-layer" class="absolute inset-0 flex flex-col justify-between p-gutter-sm pointer-events-none" style="clip-path: inset(0 0 0 50%);">
-              <span class="ml-auto px-gutter-xs py-gutter-xs rounded bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">DubTitlerr</span>
-              <span class="mx-auto px-gutter-sm py-gutter-xs rounded bg-dark-surface-container-lowest/95 font-body text-body-sm text-dark-secondary text-center" data-design-text-token="body-sm">&#34;You&#39;re not walking out of here, Kaelin!&#34;</span>
-            </div>
-
-            <div id="m-slider-divider" class="absolute top-0 bottom-0 w-0.5 bg-dark-primary pointer-events-none" style="left: 50%;"></div>
+            <button type="button" id="m-demo-play" aria-label="Play demo video with sound" class="absolute inset-0 flex items-center justify-center bg-dark-surface-container-lowest/40 cursor-pointer">
+              <span class="flex items-center justify-center w-14 h-14 rounded-full bg-dark-primary-container text-dark-on-primary-container shadow-lg">
+                <span class="material-symbols-outlined text-[28px]" aria-hidden="true">play_arrow</span>
+              </span>
+            </button>
           </div>
 
           <div class="flex items-center gap-gutter-sm">
             <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Before</span>
-            <input id="m-demo-slider" type="range" min="0" max="100" value="50" aria-label="Compare subtitles" oninput="updateMobileSlider(this.value)" class="w-full accent-dark-primary-container">
+            <input id="m-demo-slider" type="range" min="0" max="100" value="50" aria-label="Compare subtitles" class="w-full accent-dark-primary-container">
             <span class="font-label text-label-sm text-dark-secondary" data-design-text-token="label-sm">After</span>
           </div>
         </div>
@@ -567,6 +595,7 @@ docker compose up -d</pre>
       var nav = document.getElementById('mobile-nav');
       if (nav.hasAttribute('hidden')) { nav.removeAttribute('hidden'); } else { nav.setAttribute('hidden', ''); }
     }
+    initDemo('m-');
   </script>
 
 
