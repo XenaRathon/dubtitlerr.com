@@ -23,6 +23,16 @@ Check the card at 1200x630 and scaled to 600x315 by opening both. Copy the two i
 
 ## Evidence
 
+## Result
+
+Replaced `public/og.png` with a 1200x630 social card built from the new brand. The old file was a
+screenshot of a previous homepage; the new card is the brand lockup (icon + `DubTitlerr`) with the
+banner's own tagline `DUB-MATCHED SUBTITLES FOR ANIME` beneath it, on the site's `dark-surface`
+`#131319`. Everything sits inside a 145–153 px margin (≥ 80 px required), and the tagline stays legible
+when the card is shown at 600 px wide. No other files changed; `npm run build` is clean. Not pushed.
+
+### Worker checks
+
 - Card composed in headless Chromium at exactly 1200x630 from the brand lockup plus the banner's own
   wording. `public/logo-lockup.png` was cropped to its content box (2160x645) and placed 900 px wide,
   centred; the tagline `DUB-MATCHED SUBTITLES FOR ANIME` sits below in Space Grotesk 500, 29 px,
@@ -36,10 +46,7 @@ Check the card at 1200x630 and scaled to 600x315 by opening both. Copy the two i
 - Review copies: `.team/review/og-card/new.png` (1200x630) and `new-small.png` (600x315, the same
   card scaled).
 
-## Result
+## Review
 
-Replaced `public/og.png` with a 1200x630 social card built from the new brand. The old file was a
-screenshot of a previous homepage; the new card is the brand lockup (icon + `DubTitlerr`) with the
-banner's own tagline `DUB-MATCHED SUBTITLES FOR ANIME` beneath it, on the site's `dark-surface`
-`#131319`. Everything sits inside a 145–153 px margin (≥ 80 px required), and the tagline stays legible
-when the card is shown at 600 px wide. No other files changed; `npm run build` is clean. Not pushed.
+b2ff392 reviewer @ code-reviewer2: PASS, verdict file reviews/20261222-social-card/reviewer-b2ff392.json
+criteria 2/2 met
