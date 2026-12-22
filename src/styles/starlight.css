@@ -1,10 +1,10 @@
-/* The docs share the homepage's palette: a mint accent, and in the dark theme a near-black violet ground. System fonts only.
+/* The docs share the homepage's palette: a teal accent, and in the dark theme a near-black violet ground. System fonts only.
    Starlight's convention: :root holds the dark theme, :root[data-theme='light'] the light one. The gray scale inverts
    between them, so the ground colours are set for the dark theme only. */
 :root {
-  --sl-color-accent-low: #12302a;
-  --sl-color-accent: #34b88a;
-  --sl-color-accent-high: #b9f5dc;
+  --sl-color-accent-low: #0a3a34;
+  --sl-color-accent: #4fdbc8;
+  --sl-color-accent-high: #9ff5e8;
 }
 :root[data-theme="dark"] {
   --sl-color-black: #0b0a10;
@@ -12,7 +12,7 @@
   --sl-color-gray-5: #241f36;
 }
 :root[data-theme="light"] {
-  --sl-color-accent-low: #cdf5e4;
-  --sl-color-accent: #0f7a57;
-  --sl-color-accent-high: #0b3d2d;
+  --sl-color-accent-low: #6df5e1;
+  --sl-color-accent: #006b5f;
+  --sl-color-accent-high: #006f64;
 }
