@@ -1,9 +1,21 @@
 ---
 title: What's new
-description: DubTitlerr 0.4.5 adds a Scryer webhook receiver beside Sonarr and Radarr and makes unknown speech confidence explicit. 0.4.4 added decision-model choices and measured guidance for choosing models. 0.4.3 added two opt-in features, an experimental audio.cpp backend and remote ffmpeg over SSH. 0.4.2 added a glossary audit and stricter wiki fetches. 0.4.1 added an optional publish gate and possessive name fixes. 0.4.0 saved subtitles beside the video by default.
+description: DubTitlerr 0.4.6 sends fewer lines to repair and adds two speech-model bake-off entrants. 0.4.5 added a Scryer webhook receiver beside Sonarr and Radarr and made unknown speech confidence explicit. 0.4.4 added decision-model choices and measured guidance for choosing models. 0.4.3 added two opt-in features, an experimental audio.cpp backend and remote ffmpeg over SSH. 0.4.2 added a glossary audit and stricter wiki fetches. 0.4.1 added an optional publish gate and possessive name fixes. 0.4.0 saved subtitles beside the video by default.
 ---
 
-0.4.5, 0.4.4, 0.4.3, 0.4.2 and 0.4.1 are small releases on top of 0.4.0. None needs upgrade steps. The 0.4.0 section below still applies if you are coming from 0.3.0. This page summarizes the changelog ([0.4.5](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.5/CHANGELOG.md#045---2026-12-19), [0.4.4](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.4/CHANGELOG.md#044---2026-12-18), [0.4.3](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#043---2026-12-17), [0.4.2](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#042---2026-12-16), [0.4.1](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#041---2026-12-15), [0.4.0](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#040---2026-12-15)); the changelog and the [wiki](https://github.com/XenaRathon/DubTitlerr/wiki) have the detail.
+0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2 and 0.4.1 are small releases on top of 0.4.0. None needs upgrade steps. The 0.4.0 section below still applies if you are coming from 0.3.0. This page summarizes the changelog ([0.4.6](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.6/CHANGELOG.md#046---2026-12-22), [0.4.5](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.5/CHANGELOG.md#045---2026-12-19), [0.4.4](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.4/CHANGELOG.md#044---2026-12-18), [0.4.3](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#043---2026-12-17), [0.4.2](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#042---2026-12-16), [0.4.1](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#041---2026-12-15), [0.4.0](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#040---2026-12-15)); the changelog and the [wiki](https://github.com/XenaRathon/DubTitlerr/wiki) have the detail.
+
+## 0.4.6
+
+0.4.6 is a patch release on 0.4.5 and needs no upgrade steps. The default speech model and sidecar output are unchanged, and existing output and stamps stay valid.
+
+### Fewer lines sent to repair
+
+English contractions such as `It's` and `That's`, and possessives of English words or exact glossary names such as `Gyro's`, no longer count as unknown names, so the repair stage is sent fewer lines. That was measured as line selection only, with no repair model run.
+
+### Developer bake-off entrants
+
+The developer-only speech-model bake-off tool gains two entrants: Fish Transcribe 2 Pro (`fish:<model>`) and CrisperWhisper 2.0 (`nyralabs/CrisperWhisper2.0_*`). A normal install never runs the tool.
 
 ## 0.4.5
 
