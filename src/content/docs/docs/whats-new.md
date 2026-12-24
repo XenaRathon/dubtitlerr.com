@@ -1,9 +1,33 @@
 ---
 title: What's new
-description: DubTitlerr 0.4.7 restyles the review web UI to match this site and stops a silent chunk from failing an audio.cpp episode. 0.4.6 sends fewer lines to repair and adds two speech-model bake-off entrants. 0.4.5 added a Scryer webhook receiver beside Sonarr and Radarr and made unknown speech confidence explicit. 0.4.4 added decision-model choices and measured guidance for choosing models. 0.4.3 added two opt-in features, an experimental audio.cpp backend and remote ffmpeg over SSH. 0.4.2 added a glossary audit and stricter wiki fetches. 0.4.1 added an optional publish gate and possessive name fixes. 0.4.0 saved subtitles beside the video by default.
+description: DubTitlerr 0.4.8 says why a review save was refused and stops out-of-range word times from failing an episode. 0.4.7 restyles the review web UI to match this site and stops a silent chunk from failing an audio.cpp episode. 0.4.6 sends fewer lines to repair and adds two speech-model bake-off entrants. 0.4.5 added a Scryer webhook receiver beside Sonarr and Radarr and made unknown speech confidence explicit. 0.4.4 added decision-model choices and measured guidance for choosing models. 0.4.3 added two opt-in features, an experimental audio.cpp backend and remote ffmpeg over SSH. 0.4.2 added a glossary audit and stricter wiki fetches. 0.4.1 added an optional publish gate and possessive name fixes. 0.4.0 saved subtitles beside the video by default.
 ---
 
-0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2 and 0.4.1 are small releases on top of 0.4.0. None needs upgrade steps. The 0.4.0 section below still applies if you are coming from 0.3.0. This page summarizes the changelog ([0.4.7](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.7/CHANGELOG.md#047---2026-12-23), [0.4.6](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.6/CHANGELOG.md#046---2026-12-22), [0.4.5](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.5/CHANGELOG.md#045---2026-12-19), [0.4.4](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.4/CHANGELOG.md#044---2026-12-18), [0.4.3](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#043---2026-12-17), [0.4.2](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#042---2026-12-16), [0.4.1](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#041---2026-12-15), [0.4.0](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#040---2026-12-15)); the changelog and the [wiki](https://github.com/XenaRathon/DubTitlerr/wiki) have the detail.
+0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2 and 0.4.1 are small releases on top of 0.4.0. None needs upgrade steps for a normal install. The 0.4.0 section below still applies if you are coming from 0.3.0. This page summarizes the changelog ([0.4.8](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.8/CHANGELOG.md#048---2026-12-24), [0.4.7](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.7/CHANGELOG.md#047---2026-12-23), [0.4.6](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.6/CHANGELOG.md#046---2026-12-22), [0.4.5](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.5/CHANGELOG.md#045---2026-12-19), [0.4.4](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.4/CHANGELOG.md#044---2026-12-18), [0.4.3](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#043---2026-12-17), [0.4.2](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#042---2026-12-16), [0.4.1](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#041---2026-12-15), [0.4.0](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#040---2026-12-15)); the changelog and the [wiki](https://github.com/XenaRathon/DubTitlerr/wiki) have the detail.
+
+## 0.4.8
+
+0.4.8 is a patch release on 0.4.7. A normal install needs no upgrade steps: the default speech model and sidecar output are unchanged, and existing output and stamps stay valid.
+
+### The review page says why a save was refused
+
+When a save is refused, the reason now shows in the save bar beside Save. The page clears any filter that hides the blocking line, selects it and scrolls to it, and keeps every choice you staged. The save bar stays in view while you scroll the evidence, on phones too.
+
+### Word times past the end of the audio no longer crash an episode
+
+Out-of-range word times are now clamped into the length of the media, without dropping, changing or reordering words, so the episode finishes instead of failing.
+
+### Review page polish
+
+The inbox episode pill counts every undecided line in the episode, dashboard rows stack as cards on phones, long "stale since" badges on the Runs page wrap instead of widening the page, and the Inter font now ships with the app.
+
+### Subtitle files are shared compressed
+
+If you download from or run the shared subtitles repository, the `.ass` files are now stored compressed as `.ass.xz`, and the `.srt` files stay plain text. Unpack one with `xz -dk "Episode.ass.xz"`. Anyone who runs the publisher converts an existing checkout once, before the next publish; the steps are in the project wiki.
+
+### Groundwork and developer tools
+
+`ASR_BACKEND` can now select a hosted speech provider, but none ships yet, and a name the app does not know is refused instead of quietly using the default. The developer-only bake-off tool gains Google Cloud Speech-to-Text entrants. A normal install never runs the tool.
 
 ## 0.4.7
 

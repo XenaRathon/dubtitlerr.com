@@ -26,7 +26,7 @@ import '../styles/site.css';
             <img src="/logo-lockup.png" alt="DubTitlerr" class="h-9 w-auto shrink-0">
           </a>
           <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container text-dark-secondary">
-            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.4.7</span>
+            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.4.8</span>
           </span>
           <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-warning text-on-warning">
             <span class="font-label text-label-sm" data-design-text-token="label-sm">Beta</span>
@@ -64,7 +64,10 @@ import '../styles/site.css';
         </div>
 
         <p class="font-body text-body-md text-dark-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-md">
-          Download ready-made English dub subtitles for your episodes. Check that the episode length matches your video so the timing lines up, then pick <span class="font-mono text-mono-sm">.ass</span> (with styled signs &amp; songs) or <span class="font-mono text-mono-sm">.srt</span> (plain text) and load it in your video player.
+          Download ready-made English dub subtitles for your episodes. Check that the episode length matches your video so the timing lines up, then pick <span class="font-mono text-mono-sm">.ass.xz</span> (compressed, with styled signs &amp; songs) or <span class="font-mono text-mono-sm">.srt</span> (plain text) and load it in your video player.
+        </p>
+        <p class="font-body text-body-sm text-dark-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-sm">
+          <span class="font-mono text-mono-sm">.ass.xz</span> downloads are compressed: unpack before use (Windows: 7-Zip; macOS/Linux: <span class="font-mono text-mono-sm">unxz</span> or the archive tool).
         </p>
 
         <!-- Honest Draft Notice -->
@@ -88,7 +91,7 @@ import '../styles/site.css';
 
         <div role="tablist" aria-label="Format filter" class="inline-flex flex-wrap p-gutter-xs rounded-md bg-dark-surface-container gap-gutter-xs">
           <button type="button" onclick="setFormatFilter(&#39;all&#39;)" id="fmt-all" class="px-gutter-md py-gutter-xs rounded bg-dark-surface-container-high text-dark-primary font-label text-label-sm whitespace-nowrap">All formats</button>
-          <button type="button" onclick="setFormatFilter(&#39;ass&#39;)" id="fmt-ass" class="px-gutter-md py-gutter-xs rounded text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm whitespace-nowrap">.ass (signs + styles)</button>
+          <button type="button" onclick="setFormatFilter(&#39;ass&#39;)" id="fmt-ass" class="px-gutter-md py-gutter-xs rounded text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm whitespace-nowrap">.ass.xz (compressed, signs + styles)</button>
           <button type="button" onclick="setFormatFilter(&#39;srt&#39;)" id="fmt-srt" class="px-gutter-md py-gutter-xs rounded text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm whitespace-nowrap">.srt (plain text)</button>
         </div>
       </section>
@@ -363,11 +366,20 @@ import '../styles/site.css';
       return item.season || '';
     }
 
+    function repoRawUrl(path) {
+      if (!path) return null;
+      return REPO_RAW_BASE + String(path).split('/').map(encodeURIComponent).join('/');
+    }
+
     function subtitleUrl(item, ext) {
+      var file = item && item.files && item.files[ext];
+      if (file && typeof file.path === 'string' && file.path.trim()) {
+        return repoRawUrl(file.path.trim());
+      }
       if (!item.show || !item.episode_title) return null;
       var dir = seasonDir(item, episodeCode(item));
-      return REPO_RAW_BASE + 'subtitles/' + encodeURIComponent(item.show) + '/' +
-        encodeURIComponent(dir) + '/' + encodeURIComponent(item.episode_title) + '.' + ext;
+      var suffix = ext === 'ass' ? '.ass.xz' : '.srt';
+      return repoRawUrl('subtitles/' + item.show + '/' + dir + '/' + item.episode_title + suffix);
     }
 
     function mapEpisode(item) {
@@ -471,7 +483,7 @@ import '../styles/site.css';
         var tr = document.createElement('tr');
         var assHref = ep.assUrl || 'https://github.com/XenaRathon/DubTitlerr-subtitles';
         var srtHref = ep.srtUrl || 'https://github.com/XenaRathon/DubTitlerr-subtitles';
-        var assBtn = currentFormat === 'srt' ? '' : '<a href="' + assHref + '" target="_blank" rel="noopener" class="px-gutter-sm py-gutter-xs rounded bg-dark-primary-container text-dark-on-primary-container font-mono text-mono-sm whitespace-nowrap">.ass</a>';
+        var assBtn = currentFormat === 'srt' ? '' : '<a href="' + assHref + '" target="_blank" rel="noopener" title="Compressed .ass subtitle; unpack before use" aria-label="Download compressed .ass subtitle (.ass.xz)" class="px-gutter-sm py-gutter-xs rounded bg-dark-primary-container text-dark-on-primary-container font-mono text-mono-sm whitespace-nowrap">.ass.xz</a>';
         var srtBtn = currentFormat === 'ass' ? '' : '<a href="' + srtHref + '" target="_blank" rel="noopener" class="px-gutter-sm py-gutter-xs rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant font-mono text-mono-sm whitespace-nowrap">.srt</a>';
         var absBadge = !ep.abs || ep.abs === '—' ? '' : '<span class="px-gutter-xs py-gutter-xs rounded bg-dark-surface-container font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">' + ep.abs + '</span>';
 
@@ -659,7 +671,7 @@ import '../styles/site.css';
             <img src="/logo-lockup.png" alt="DubTitlerr" class="h-7 w-auto shrink-0">
           </a>
           <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container text-dark-secondary">
-            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.4.7</span>
+            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.4.8</span>
           </span>
         </div>
 
@@ -682,7 +694,10 @@ import '../styles/site.css';
         <span class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">DUBTITLERR-SUBTITLES · 18 SHOWS</span>
         <h1 class="font-headline text-headline-lg-mobile text-dark-on-surface" data-design-text-token="headline-lg-mobile">Pre-made dubtitles</h1>
         <p class="font-body text-body-sm text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
-          Download ready-made English dub subtitles. Check that the episode length matches your video so timing lines up, then load the <span class="font-mono text-mono-sm">.ass</span> or <span class="font-mono text-mono-sm">.srt</span> file in your player.
+          Download ready-made English dub subtitles. Check that the episode length matches your video so timing lines up, then load the <span class="font-mono text-mono-sm">.ass.xz</span> (compressed, with styled signs &amp; songs) or <span class="font-mono text-mono-sm">.srt</span> file in your player.
+        </p>
+        <p class="font-body text-body-sm text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+          <span class="font-mono text-mono-sm">.ass.xz</span> downloads are compressed: unpack before use (Windows: 7-Zip; macOS/Linux: <span class="font-mono text-mono-sm">unxz</span> or the archive tool).
         </p>
       </section>
 
@@ -700,14 +715,14 @@ import '../styles/site.css';
               <h2 class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">One Pace</h2>
               <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">onepace.net · 412 episodes · unreviewed</span>
             </div>
-            <span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container font-mono text-mono-sm text-dark-secondary whitespace-nowrap" data-design-text-token="mono-sm">.ass / .srt</span>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container font-mono text-mono-sm text-dark-secondary whitespace-nowrap" data-design-text-token="mono-sm">.ass.xz / .srt</span>
           </div>
           <div class="rounded-md bg-dark-surface-container p-gutter-sm flex items-center justify-between gap-gutter-sm">
             <div class="flex flex-col">
               <span class="font-mono text-mono-sm text-dark-on-surface" data-design-text-token="mono-sm">S01E01 · Romance Dawn 01</span>
               <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">1,684s (28m 04s)</span>
             </div>
-            <a href="https://github.com/XenaRathon/DubTitlerr-subtitles" class="px-gutter-sm py-gutter-xs rounded bg-dark-primary-container text-dark-on-primary-container font-mono text-mono-sm whitespace-nowrap">.ass</a>
+            <a href="https://github.com/XenaRathon/DubTitlerr-subtitles" title="Compressed .ass subtitle; unpack before use" class="px-gutter-sm py-gutter-xs rounded bg-dark-primary-container text-dark-on-primary-container font-mono text-mono-sm whitespace-nowrap">.ass.xz</a>
           </div>
         </article>
 
@@ -717,7 +732,7 @@ import '../styles/site.css';
               <h2 class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Trigun (1998)</h2>
               <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">tvdb-77680 · anilist-6 · 26 eps</span>
             </div>
-            <span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container font-mono text-mono-sm text-dark-secondary whitespace-nowrap" data-design-text-token="mono-sm">.ass / .srt</span>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container font-mono text-mono-sm text-dark-secondary whitespace-nowrap" data-design-text-token="mono-sm">.ass.xz / .srt</span>
           </div>
           <div class="rounded-md bg-dark-surface-container p-gutter-sm flex items-center justify-between gap-gutter-sm">
             <div class="flex flex-col gap-gutter-xs">
@@ -728,7 +743,7 @@ import '../styles/site.css';
               </div>
               <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">1,420s (23m 40s)</span>
             </div>
-            <a href="https://github.com/XenaRathon/DubTitlerr-subtitles" class="px-gutter-sm py-gutter-xs rounded bg-dark-primary-container text-dark-on-primary-container font-mono text-mono-sm whitespace-nowrap">.ass</a>
+            <a href="https://github.com/XenaRathon/DubTitlerr-subtitles" title="Compressed .ass subtitle; unpack before use" class="px-gutter-sm py-gutter-xs rounded bg-dark-primary-container text-dark-on-primary-container font-mono text-mono-sm whitespace-nowrap">.ass.xz</a>
           </div>
         </article>
 
@@ -738,7 +753,7 @@ import '../styles/site.css';
               <h2 class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Sword Art Online</h2>
               <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">tvdb-259640 · anilist-11757 · 96 eps</span>
             </div>
-            <span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container font-mono text-mono-sm text-dark-secondary whitespace-nowrap" data-design-text-token="mono-sm">.ass / .srt</span>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container font-mono text-mono-sm text-dark-secondary whitespace-nowrap" data-design-text-token="mono-sm">.ass.xz / .srt</span>
           </div>
           <div class="rounded-md bg-dark-surface-container p-gutter-sm flex items-center justify-between gap-gutter-sm">
             <div class="flex flex-col gap-gutter-xs">
@@ -749,7 +764,7 @@ import '../styles/site.css';
               </div>
               <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">1,425s (23m 45s)</span>
             </div>
-            <a href="https://github.com/XenaRathon/DubTitlerr-subtitles" class="px-gutter-sm py-gutter-xs rounded bg-dark-primary-container text-dark-on-primary-container font-mono text-mono-sm whitespace-nowrap">.ass</a>
+            <a href="https://github.com/XenaRathon/DubTitlerr-subtitles" title="Compressed .ass subtitle; unpack before use" class="px-gutter-sm py-gutter-xs rounded bg-dark-primary-container text-dark-on-primary-container font-mono text-mono-sm whitespace-nowrap">.ass.xz</a>
           </div>
         </article>
       </section>
