@@ -376,10 +376,14 @@ import '../styles/site.css';
       if (file && typeof file.path === 'string' && file.path.trim()) {
         return repoRawUrl(file.path.trim());
       }
-      if (!item.show || !item.episode_title) return null;
+      if (ext === 'ass') return null;
+      if (!item || !item.show || !item.episode_title) return null;
       var dir = seasonDir(item, episodeCode(item));
-      var suffix = ext === 'ass' ? '.ass.xz' : '.srt';
-      return repoRawUrl('subtitles/' + item.show + '/' + dir + '/' + item.episode_title + suffix);
+      return repoRawUrl('subtitles/' + item.show + '/' + dir + '/' + item.episode_title + '.srt');
+    }
+
+    function formatStatus(status) {
+      return String(status || 'unreviewed').replace(/_/g, ' ');
     }
 
     function mapEpisode(item) {
@@ -403,7 +407,7 @@ import '../styles/site.css';
       if (!eps.length) return false;
       data.episodes = eps.map(mapEpisode);
       data.loaded = true;
-      var status = data.episodes[0].status || 'unreviewed';
+      var status = formatStatus(data.episodes[0].status || 'unreviewed');
       data.meta = data.meta + ' · ' + eps.length + ' episodes · status: ' + status;
       var btn = document.querySelector('.show-item[data-show="' + slug + '"] .font-mono');
       if (btn) btn.textContent = data.meta;
@@ -481,10 +485,10 @@ import '../styles/site.css';
 
       filtered.forEach(function (ep) {
         var tr = document.createElement('tr');
-        var assHref = ep.assUrl || 'https://github.com/XenaRathon/DubTitlerr-subtitles';
-        var srtHref = ep.srtUrl || 'https://github.com/XenaRathon/DubTitlerr-subtitles';
-        var assBtn = currentFormat === 'srt' ? '' : '<a href="' + assHref + '" target="_blank" rel="noopener" title="Compressed .ass subtitle; unpack before use" aria-label="Download compressed .ass subtitle (.ass.xz)" class="px-gutter-sm py-gutter-xs rounded bg-dark-primary-container text-dark-on-primary-container font-mono text-mono-sm whitespace-nowrap">.ass.xz</a>';
-        var srtBtn = currentFormat === 'ass' ? '' : '<a href="' + srtHref + '" target="_blank" rel="noopener" class="px-gutter-sm py-gutter-xs rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant font-mono text-mono-sm whitespace-nowrap">.srt</a>';
+        var assHref = ep.assUrl;
+        var srtHref = ep.srtUrl;
+        var assBtn = currentFormat === 'srt' || !assHref ? '' : '<a href="' + assHref + '" target="_blank" rel="noopener" title="Compressed .ass subtitle; unpack before use" aria-label="Download compressed .ass subtitle (.ass.xz)" class="px-gutter-sm py-gutter-xs rounded bg-dark-primary-container text-dark-on-primary-container font-mono text-mono-sm whitespace-nowrap">.ass.xz</a>';
+        var srtBtn = currentFormat === 'ass' || !srtHref ? '' : '<a href="' + srtHref + '" target="_blank" rel="noopener" class="px-gutter-sm py-gutter-xs rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant font-mono text-mono-sm whitespace-nowrap">.srt</a>';
         var absBadge = !ep.abs || ep.abs === '—' ? '' : '<span class="px-gutter-xs py-gutter-xs rounded bg-dark-surface-container font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">' + ep.abs + '</span>';
 
         tr.innerHTML =
@@ -497,7 +501,7 @@ import '../styles/site.css';
           '</td>' +
           '<td class="py-gutter-sm pr-gutter-md font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">' + ep.dur + '</td>' +
           '<td class="py-gutter-sm pr-gutter-md">' +
-            '<span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container font-label text-label-sm text-dark-on-surface-variant whitespace-nowrap">' + (ep.status || 'unreviewed') + '</span>' +
+            '<span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container font-label text-label-sm text-dark-on-surface-variant whitespace-nowrap">' + formatStatus(ep.status) + '</span>' +
           '</td>' +
           '<td class="py-gutter-sm text-right">' +
             '<div class="inline-flex items-center gap-gutter-xs">' + assBtn + srtBtn + '</div>' +
@@ -811,7 +815,7 @@ import '../styles/site.css';
                   var eps = Array.isArray(json.episodes) ? json.episodes : (Array.isArray(json) ? json : []);
                   var baseName = f.name.replace(/\.json$/i, '');
                   var isOnePace = baseName.toLowerCase() === 'one pace';
-                  var status = json.status || 'unreviewed';
+                  var status = typeof formatStatus === 'function' ? formatStatus(json.status || 'unreviewed') : String(json.status || 'unreviewed').replace(/_/g, ' ');
                   var lower = baseName.toLowerCase();
                   cards.forEach(function (card) {
                     var h = card.querySelector('h2');
