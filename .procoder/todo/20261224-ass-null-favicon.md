@@ -22,3 +22,21 @@ Read `~/work/code/.team/roles/coder.md` and the repo AGENTS.md if present. (1) W
 ## Evidence
 
 ## Result
+
+The subtitle catalogue now offers only the `.srt` link when a manifest entry has no `files.ass`, and renders `partially_reviewed` as "partially reviewed". The simplified `favicon.ico` is in `public/` and in the static build output.
+
+1. **What changed.**
+   - `src/pages/subtitles.astro`: `subtitleUrl(item, ext)` no longer synthesises an `.ass.xz` URL when `files.ass` is `null`, missing, or has no usable path; a valid `files.ass.path` is still used unchanged, and `.srt` keeps its explicit path/fallback. `renderEpisodes()` no longer falls back to the repository folder for a missing download button and omits any `.ass.xz` button when `ep.assUrl` is absent. Added `formatStatus()` to turn underscores into spaces, used for the desktop show meta, episode status badges and mobile live-sync status text (`partially_reviewed` -> `partially reviewed`).
+   - `public/favicon.ico`: extracted `dubtitlerr-favicon-simple.ico` from `dubtitlerr-logo-pack.zip` (the simplified favicon variant; SHA-256 `f15d0017...d12f8a9ac`, identical to the pack's `favicon.ico` and distinct from `favicon-full-mark.ico`).
+   - `tests/subtitles.test.mjs`: executes the page's inline script in a VM and covers null/missing `files.ass`, explicit `.ass` unchanged, rendered rows/badges and the ICO header.
+   - Commit: `987a074` (`fix(site): drop null .ass links and add simplified favicon`); branch `fix/ass-null-favicon`, not pushed.
+
+2. **Evidence.**
+   - Test-first run before the fix: `node --test tests/subtitles.test.mjs` -> 1 passed, 3 failed (`subtitleUrl` returned a synthesized `.ass.xz` URL for null `files.ass`, the rendered row still carried `.ass.xz`, and `public/favicon.ico` was missing).
+   - After the fix: `node --test tests/subtitles.test.mjs worker/test/worker.test.js` -> `40 passed, 0 failed` (4 page/favicon tests + 36 existing worker tests).
+   - `npm ci` then `npm run build` -> exit 0, `9 page(s) built in 1.30s`, `Complete!`, no warnings; `dist/favicon.ico` exists (2056 bytes) and `cmp public/favicon.ico dist/favicon.ico` matches; the built `dist/subtitles/index.html` contains `formatStatus`, `if (ext === 'ass') return null` and the `.ass.xz` button guard.
+   - Gate on changed files: `printf 'src/pages/subtitles.astro\ntests/subtitles.test.mjs\npublic/favicon.ico\n.procoder/todo/20261224-ass-null-favicon.md\n' | PATH=... procoder check --paths-from -` -> exit 0, `2 clean, 0 unformatted, 0 unchecked, 2 out of scope, 3 hygiene finding(s) (0 blocking)`.
+
+3. **Escalations.**
+   - `README.md:21` still lists the `public/` files without `favicon.ico`; README is outside this task's `Owns:` so it was left untouched.
+   - `astro.config.mjs:17` still sets Starlight's `<link rel="icon">` to `/favicon.svg`; also outside `Owns:`. `public/favicon.ico` is served at `/favicon.ico` and copied to `dist/favicon.ico` for browsers that request it directly.
