@@ -40,3 +40,8 @@ The subtitle catalogue now offers only the `.srt` link when a manifest entry has
 3. **Escalations.**
    - `README.md:21` still lists the `public/` files without `favicon.ico`; README is outside this task's `Owns:` so it was left untouched.
    - `astro.config.mjs:17` still sets Starlight's `<link rel="icon">` to `/favicon.svg`; also outside `Owns:`. `public/favicon.ico` is served at `/favicon.ico` and copied to `dist/favicon.ico` for browsers that request it directly.
+
+## Review
+
+df018d1 reviewer @ code-coder2 (acting reviewer): PASS, verdict file reviews/20261224-site-ass-null/reviewer-df018d1.json
+criteria 2/2 met
