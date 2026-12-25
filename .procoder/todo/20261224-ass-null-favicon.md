@@ -43,5 +43,5 @@ The subtitle catalogue now offers only the `.srt` link when a manifest entry has
 
 ## Review
 
-df018d1 reviewer @ code-coder2 (acting reviewer): PASS, verdict file reviews/20261224-site-ass-null/reviewer-df018d1.json
+df018d1 reviewer @ code-coder2 (acting reviewer): PASS, verdict file reviews/20261224-ass-null-favicon/reviewer-df018d1.json
 criteria 2/2 met
