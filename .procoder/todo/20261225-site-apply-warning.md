@@ -23,4 +23,10 @@ Add a visible warning (Starlight aside) at the top of the 0.5.0 What's new secti
 
 ## Result
 
+Reader: anyone running DubTitlerr 0.5.0 who might press Apply on the review page or run the pickup command.
+
+Added the warning, word for word, as a caution aside in `src/content/docs/docs/whats-new.md`: at the top of the 0.5.0 section and again just before "If you run the subtitle publisher", which is after the Smaller fixes bullets that mention Apply and the `--pickup-waiting` command. A grep of `src` for Apply and `pickup-waiting` finds those two mentions only, both on this page, so no other page needed it. Nothing else changed.
+
+Checked: `npm ci && npm run build` gives 9 pages and no warnings; the built page contains two asides; no em dashes. Not pushed.
+
 ## Review

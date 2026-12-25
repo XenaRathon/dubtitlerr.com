@@ -7,6 +7,10 @@ description: DubTitlerr 0.5.0 adds Gemini as an opt-in hosted speech service wit
 
 ## 0.5.0
 
+:::caution[Do not press Apply until 0.5.1]
+Until 0.5.1, do not press Apply on the review page or run `review_apply.py --pickup-waiting`. The rebuild runs the repair model again, and if it words a suggestion differently it can override choices you made in review ([#305](https://github.com/XenaRathon/DubTitlerr/issues/305)). Your saved decisions are not lost. A fix is being made for 0.5.1.
+:::
+
 0.5.0 adds Gemini as an optional hosted speech service. Speech recognition stays on local faster-whisper unless you turn Gemini on, and the default sidecar output is unchanged. Existing subtitles and stamps stay valid, and the release has no upgrade steps. It does change behaviour for everyone, even with Gemini off: videos with upper-case extensions are now processed, Apply queues the rebuild, the review page gains Remove line, and the subtitle publisher's manifest changes. Each is described below.
 
 ### Gemini speech recognition, opt-in
@@ -36,6 +40,10 @@ A new verdict, with an optional reason (lyrics, unintelligible, not speech) and 
 - A last audio piece of up to 300 seconds is folded into the one before it when the two together fit Gemini's 15-minute request limit, so an ending song is usually not sent alone.
 - Apply on the review page now re-opens the episode and queues its rebuild, as the page says. Episodes left waiting by an earlier Apply are queued with `docker compose exec dubtitlerr python3 review_apply.py --pickup-waiting <root> --apply`, which you need when `LIBRARY_SWEEP` is off. With it on, the next sweep delivers them. `<root>` is your library path inside the container (the compose default is `/media/Anime Library`, so quote it). The command prints a summary, and `"waiting": 0` can mean no episodes are waiting or that the path is wrong.
 - Videos with upper-case extensions such as `.MKV` or `.Mp4` are now processed. If your library has some, they start being transcribed, delivered and published like any other episode.
+
+:::caution[Do not press Apply until 0.5.1]
+Until 0.5.1, do not press Apply on the review page or run `review_apply.py --pickup-waiting`. The rebuild runs the repair model again, and if it words a suggestion differently it can override choices you made in review ([#305](https://github.com/XenaRathon/DubTitlerr/issues/305)). Your saved decisions are not lost. A fix is being made for 0.5.1.
+:::
 
 ### If you run the subtitle publisher
 
