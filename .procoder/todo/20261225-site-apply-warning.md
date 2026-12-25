@@ -30,3 +30,11 @@ Added the warning, word for word, as a caution aside in `src/content/docs/docs/w
 Checked: `npm ci && npm run build` gives 9 pages and no warnings; the built page contains two asides; no em dashes. Not pushed.
 
 ## Review
+
+08ae9dc reviewer @ code-reviewer: PASS, verdict file reviews/20261225-site-apply-warning/reviewer-08ae9dc.json
+criteria 2/2 met
+1. [I1] `src/content/docs/docs/whats-new.md:14` — info: The intro paragraph still lists 'Apply queues the rebuild' as a 0.5.0 change; it sits directly under the first warning, so readers see the warning first. Left as is because the task says change nothing else.
+
+08ae9dc reviewer @ code-reviewer: PASS, verdict file reviews/20261225-site-apply-warning/reviewer-08ae9dc.json
+criteria 2/2 met
+1. [I1] `src/content/docs/docs/whats-new.md:14` — info: The intro paragraph still lists 'Apply queues the rebuild' as a 0.5.0 change; it sits directly under the first warning, so readers see the warning first. Left as is because the task says change nothing else.
