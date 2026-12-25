@@ -1,9 +1,54 @@
 ---
 title: What's new
-description: DubTitlerr 0.4.8 says why a review save was refused and stops out-of-range word times from failing an episode. 0.4.7 restyles the review web UI to match this site and stops a silent chunk from failing an audio.cpp episode. 0.4.6 sends fewer lines to repair and adds two speech-model bake-off entrants. 0.4.5 added a Scryer webhook receiver beside Sonarr and Radarr and made unknown speech confidence explicit. 0.4.4 added decision-model choices and measured guidance for choosing models. 0.4.3 added two opt-in features, an experimental audio.cpp backend and remote ffmpeg over SSH. 0.4.2 added a glossary audit and stricter wiki fetches. 0.4.1 added an optional publish gate and possessive name fixes. 0.4.0 saved subtitles beside the video by default.
+description: DubTitlerr 0.5.0 adds Gemini as an opt-in hosted speech service with a monthly spending limit, a Remove line verdict on the review page, and a publisher that reaches sidecar episodes. 0.4.8 says why a review save was refused and stops out-of-range word times from failing an episode. 0.4.7 restyles the review web UI to match this site and stops a silent chunk from failing an audio.cpp episode. 0.4.6 sends fewer lines to repair and adds two speech-model bake-off entrants. 0.4.5 added a Scryer webhook receiver beside Sonarr and Radarr and made unknown speech confidence explicit. 0.4.4 added decision-model choices and measured guidance for choosing models. 0.4.3 added two opt-in features, an experimental audio.cpp backend and remote ffmpeg over SSH. 0.4.2 added a glossary audit and stricter wiki fetches. 0.4.1 added an optional publish gate and possessive name fixes. 0.4.0 saved subtitles beside the video by default.
 ---
 
-0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2 and 0.4.1 are small releases on top of 0.4.0. None needs upgrade steps for a normal install. The 0.4.0 section below still applies if you are coming from 0.3.0. This page summarizes the changelog ([0.4.8](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.8/CHANGELOG.md#048---2026-12-24), [0.4.7](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.7/CHANGELOG.md#047---2026-12-23), [0.4.6](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.6/CHANGELOG.md#046---2026-12-22), [0.4.5](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.5/CHANGELOG.md#045---2026-12-19), [0.4.4](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.4/CHANGELOG.md#044---2026-12-18), [0.4.3](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#043---2026-12-17), [0.4.2](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#042---2026-12-16), [0.4.1](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#041---2026-12-15), [0.4.0](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#040---2026-12-15)); the changelog and the [wiki](https://github.com/XenaRathon/DubTitlerr/wiki) have the detail.
+0.5.0, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2 and 0.4.1 are small releases on top of 0.4.0. None needs upgrade steps for a normal install, and 0.5.0 changes nothing unless you turn Gemini on. The 0.4.0 section below still applies if you are coming from 0.3.0. This page summarizes the changelog ([0.5.0](https://github.com/XenaRathon/DubTitlerr/blob/v0.5.0/CHANGELOG.md#050---2026-12-25), [0.4.8](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.8/CHANGELOG.md#048---2026-12-24), [0.4.7](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.7/CHANGELOG.md#047---2026-12-23), [0.4.6](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.6/CHANGELOG.md#046---2026-12-22), [0.4.5](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.5/CHANGELOG.md#045---2026-12-19), [0.4.4](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.4/CHANGELOG.md#044---2026-12-18), [0.4.3](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#043---2026-12-17), [0.4.2](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#042---2026-12-16), [0.4.1](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#041---2026-12-15), [0.4.0](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#040---2026-12-15)); the changelog and the [wiki](https://github.com/XenaRathon/DubTitlerr/wiki) have the detail.
+
+## 0.5.0
+
+0.5.0 adds Gemini as an optional hosted speech service. Speech recognition stays on local faster-whisper unless you turn Gemini on, and the default sidecar output is unchanged. Existing subtitles and stamps stay valid.
+
+### Gemini speech recognition, opt-in
+
+In Settings > Transcription, set **ASR backend** to `gemini`, give it a key in `GEMINI_API_KEY` (or name another variable with `ASR_API_KEY_ENV`), and a short speech clip in `ASR_PROVIDER_TEST_CLIP`. **Your episode audio is sent to Google**, at about $0.07 per 22-minute episode at the paid-tier list price. The service has to return word timestamps for the clip before any episode is sent. Gemini is never the default. The steps are in the wiki's [Use Gemini as the speech model](https://github.com/XenaRathon/DubTitlerr/wiki/How-To-Guides#use-gemini-as-the-speech-model).
+
+### A monthly spending limit
+
+`ASR_MONTHLY_LIMIT_USD` defaults to $5.00, and `0` turns it off. A request that would take the month over the limit is refused, and so is a service whose price is unknown while the limit is on. The log says why.
+
+### You choose what happens when the hosted service fails
+
+A failed hosted call writes no subtitle, and the log says why. `ASR_FALLBACK_TO_LOCAL=1` transcribes with local faster-whisper instead, and that is logged and recorded with the episode. It is off by default.
+
+### Switching backend does not redo finished episodes
+
+A finished episode keeps its `.dubtitles.done` stamp, and the stamp does not record which backend made it. To redo one, delete its `.dubtitles.done` and both `.eng.dubtitles.ass` and `.eng.dubtitles.srt` if present. While `SKIP_IF_SRT` is at its default of `1`, either leftover file makes the sweep skip the episode.
+
+### Review: Remove line
+
+A new verdict, with an optional reason (lyrics, unintelligible, not speech) and a note, drops one line from one episode's rebuilt subtitles. It matches the exact line and never the same text elsewhere. **It has no undo in the review page yet**, so remove only lines you are sure about.
+
+### Smaller fixes
+
+- Gemini refuses a reply that hides spoken words in brackets. Only a short list of sounds, such as music, laughter, screams or gunshots, may be skipped.
+- A runaway Gemini reply can no longer run up the bill.
+- A last audio piece of up to 300 seconds is folded into the one before it when the two together fit Gemini's 15-minute request limit, so an ending song is usually not sent alone.
+- Apply on the review page now queues the rebuild. For episodes an earlier Apply left waiting, the changelog has the command.
+- Videos with upper-case extensions such as `.MKV` are now processed.
+
+### If you run the subtitle publisher
+
+It now publishes sidecar episodes. A sidecar `.srt` is published as the `.srt` alone, with `files.ass` null in the manifest. It skips subtitles downloaded from elsewhere and never commits a temp file left by a killed export. Published episodes are listed as `partially_reviewed` when any line has been judged and `unreviewed` otherwise, never as fully reviewed, so anything that reads manifest statuses must accept `partially_reviewed`. If you are coming from 0.4.7 or earlier, also read the 0.4.8 section below.
+
+### Known issues
+
+- Gemini may log "the tail may be missing" for an episode's last chunk. It often fires on ending songs and other non-dialogue audio, so treat it as a prompt to look, not a fault. The episode still completes.
+- An old subtitle can be delivered as current after a video is replaced or its completion stamp is removed ([#279](https://github.com/XenaRathon/DubTitlerr/issues/279)). A fix is planned for a patch release.
+
+### Groundwork
+
+`state_store.py`, a SQLite store for episode state, is in the code, but nothing uses it yet.
 
 ## 0.4.8
 
