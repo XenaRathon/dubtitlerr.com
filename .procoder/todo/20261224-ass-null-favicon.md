@@ -1,6 +1,6 @@
 # site: no .ass link when files.ass is null; add favicon.ico
 
-Status: open
+Status: closed 2026-12-25
 Created: 2026-12-24
 Type: code
 Review: single
@@ -16,10 +16,22 @@ Read `~/work/code/.team/roles/coder.md` and the repo AGENTS.md if present. (1) W
 
 ## Acceptance criteria
 
-- [ ] An entry with no .ass offers only .srt; entries with .ass are unchanged.
-- [ ] favicon.ico is in the build output.
+- [x] An entry with no .ass offers only .srt; entries with .ass are unchanged.
+- [x] favicon.ico is in the build output.
 
 ## Evidence
+
+<!-- close-gate:begin sha256=195d07ea0a2845a1437f770e9abc556b5b8ae5a6245a581595b8b41ea28a90f3 -->
+
+Head: 2a94650d7decbfcabb203599c06ed0a83f8a17d6
+Criteria sha256: cd7c9e4bc6cfb74ce1a21015ef2e0048707f659b678693d257ce09d8275f04b2
+
+- reviewer: code-coder2 (acting reviewer); review_sha df018d1f9634c323d5ec1d93a2bc1f5485f57674; verdict PASS; file /home/xena/work/code/.team/reviews/20261224-ass-null-favicon/reviewer-df018d1.json; findings: 0 blocker, 0 should-fix, 0 nit, 0 info
+
+Tree equality: the head equals each reviewed commit outside the task file.
+
+CI: none (site repo has no CI)
+<!-- close-gate:end -->
 
 ## Result
 
