@@ -1,10 +1,10 @@
 ---
 import '../styles/site.css';
 
-// Keep in sync with DubTitlerr README Quickstart (v0.4.8); the drift checker compares this.
+// Keep in sync with DubTitlerr README Quickstart (v0.5.0); the drift checker compares this.
 const install = `curl -LO https://raw.githubusercontent.com/XenaRathon/DubTitlerr/main/compose.yaml
 curl -L -o .env https://raw.githubusercontent.com/XenaRathon/DubTitlerr/main/.env.example
-# edit .env: MEDIA_ROOT, ANIME_ROOT, and pin DUBTITLERR_TAG=v0.4.8
+# edit .env: MEDIA_ROOT, ANIME_ROOT, and pin DUBTITLERR_TAG=v0.5.0
 docker compose up -d`;
 ---
 <!DOCTYPE html>
@@ -31,7 +31,7 @@ docker compose up -d`;
             <img src="/logo-lockup.png" alt="DubTitlerr" class="h-9 w-auto shrink-0">
           </a>
           <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container text-dark-secondary">
-            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.4.8</span>
+            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.5.0</span>
           </span>
           <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-warning text-on-warning">
             <span class="font-label text-label-sm" data-design-text-token="label-sm">Beta</span>
@@ -246,7 +246,7 @@ docker compose up -d`;
               <div class="rounded-lg bg-dark-surface-container-lowest p-gutter-md border border-dark-outline-variant">
                 <pre class="font-mono text-mono-sm text-dark-on-surface overflow-x-auto leading-relaxed">curl -LO https://raw.githubusercontent.com/XenaRathon/DubTitlerr/main/compose.yaml
 curl -L -o .env https://raw.githubusercontent.com/XenaRathon/DubTitlerr/main/.env.example
-# edit .env: MEDIA_ROOT, ANIME_ROOT, and pin DUBTITLERR_TAG=v0.4.8
+# edit .env: MEDIA_ROOT, ANIME_ROOT, and pin DUBTITLERR_TAG=v0.5.0
 docker compose up -d</pre>
               </div>
             </div>
@@ -287,7 +287,7 @@ docker compose up -d</pre>
       <div class="max-w-[1200px] mx-auto px-gutter-xl pb-section">
         <div class="rounded-xl border border-dark-outline-variant bg-dark-surface-container-low p-gutter-lg flex flex-wrap items-center gap-gutter-md">
           <span class="material-symbols-outlined text-[20px] text-dark-primary" aria-hidden="true">science</span>
-          <p class="font-body text-body-sm text-dark-on-surface-variant">Experimental and off by default: <span class="font-mono text-mono-sm">ASR_BACKEND=audiocpp</span>, <span class="font-mono text-mono-sm">FFMPEG_SSH=1</span>. Opt in during setup; everything else works without them. Subtitles are saved as a sidecar beside the video; your video files are not modified.</p>
+          <p class="font-body text-body-sm text-dark-on-surface-variant">Off by default: <span class="font-mono text-mono-sm">ASR_BACKEND=gemini</span> (sends your episode audio to Google), <span class="font-mono text-mono-sm">ASR_BACKEND=audiocpp</span> (experimental), <span class="font-mono text-mono-sm">FFMPEG_SSH=1</span> (experimental). Opt in during setup; everything else works without them. Subtitles are saved as a sidecar beside the video; your video files are not modified.</p>
         </div>
       </div>
 
@@ -300,6 +300,7 @@ docker compose up -d</pre>
           <a href="/docs/" class="font-label text-label-sm text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="label-sm">Docs</a>
           <a href="/subtitles/" class="font-label text-label-sm text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="label-sm">Pre-made Subtitles</a>
           <a href="/feedback/" class="font-label text-label-sm text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="label-sm">Report an issue</a>
+          <a href="https://app.therift.chat/invite/ecd4d003142f4601" target="_blank" rel="noopener" class="font-label text-label-sm text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="label-sm">Community (Rift)</a>
           <a href="https://github.com/xenarathon/dubtitlerr" class="font-label text-label-sm text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="label-sm">GitHub</a>
         </div>
       </div>
@@ -467,7 +468,7 @@ docker compose up -d</pre>
             <img src="/logo-lockup.png" alt="DubTitlerr" class="h-7 w-auto shrink-0">
           </a>
           <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container text-dark-secondary">
-            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.4.8</span>
+            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.5.0</span>
           </span>
         </div>
 
@@ -483,6 +484,7 @@ docker compose up -d</pre>
         <a href="/subtitles/" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">Pre-made Subtitles</a>
 
         <a href="/feedback/" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">Feedback</a>
+        <a href="https://app.therift.chat/invite/ecd4d003142f4601" target="_blank" rel="noopener" class="py-gutter-xs font-label text-label-lg text-dark-secondary" data-design-text-token="label-lg">Community (Rift)</a>
       </nav>
     </header>
 
@@ -568,7 +570,7 @@ docker compose up -d</pre>
           <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">SELF-HOST · DOCKER</span>
           <pre class="font-mono text-mono-sm text-dark-on-surface overflow-x-auto leading-relaxed">curl -LO https://raw.githubusercontent.com/XenaRathon/DubTitlerr/main/compose.yaml
 curl -L -o .env https://raw.githubusercontent.com/XenaRathon/DubTitlerr/main/.env.example
-# edit .env: MEDIA_ROOT, ANIME_ROOT, and pin DUBTITLERR_TAG=v0.4.8
+# edit .env: MEDIA_ROOT, ANIME_ROOT, and pin DUBTITLERR_TAG=v0.5.0
 docker compose up -d</pre>
         </div>
 

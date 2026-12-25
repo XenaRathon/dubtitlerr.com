@@ -26,7 +26,7 @@ import '../styles/site.css';
             <img src="/logo-lockup.png" alt="DubTitlerr" class="h-9 w-auto shrink-0">
           </a>
           <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container text-dark-secondary">
-            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.4.8</span>
+            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.5.0</span>
           </span>
           <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-warning text-on-warning">
             <span class="font-label text-label-sm" data-design-text-token="label-sm">Beta</span>
@@ -130,7 +130,7 @@ import '../styles/site.css';
             <div id="env-fields" hidden class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-dark-outline-variant">
               <label class="flex flex-col gap-gutter-xs">
                 <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">App version, OS, or browser (optional)</span>
-                <input id="f-env" type="text" placeholder="e.g. v0.4.8 on Unraid / Firefox on Windows" class="w-full px-gutter-md py-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface placeholder-dark-on-surface-variant font-body text-body-sm focus:border-dark-primary focus:ring-1 focus:ring-dark-primary">
+                <input id="f-env" type="text" placeholder="e.g. v0.5.0 on Unraid / Firefox on Windows" class="w-full px-gutter-md py-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface placeholder-dark-on-surface-variant font-body text-body-sm focus:border-dark-primary focus:ring-1 focus:ring-dark-primary">
               </label>
             </div>
 
@@ -185,6 +185,24 @@ import '../styles/site.css';
 
         </div>
       </section>
+      <!-- Community & Live Support (Rift Shard) -->
+      <section class="max-w-3xl w-full mx-auto">
+        <div class="rounded-xl bg-dark-surface-container-low border border-dark-outline-variant p-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <span class="material-symbols-outlined text-[22px] text-dark-secondary shrink-0" aria-hidden="true">forum</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Support &amp; community on Rift</h2>
+              <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">
+                Need setup help, want to request a show, or just hang out with other dub viewers? Join the DubTitlerr Rift shard.
+              </p>
+            </div>
+          </div>
+          <a href="https://app.therift.chat/invite/ecd4d003142f4601" target="_blank" rel="noopener" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-dark-surface-container text-dark-secondary border border-dark-outline-variant hover:bg-dark-surface-container-high font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Join Rift shard</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+          </a>
+        </div>
+      </section>
     </main>
 
     <!-- Shared Footer -->
@@ -197,6 +215,7 @@ import '../styles/site.css';
           <a href="/" class="font-label text-label-sm text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="label-sm">Home</a>
           <a href="/docs/" class="font-label text-label-sm text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="label-sm">Docs</a>
           <a href="/subtitles/" class="font-label text-label-sm text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="label-sm">Pre-made Subtitles</a>
+          <a href="https://app.therift.chat/invite/ecd4d003142f4601" target="_blank" rel="noopener" class="font-label text-label-sm text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="label-sm">Community (Rift)</a>
         </div>
       </div>
     </footer>
@@ -355,7 +374,7 @@ import '../styles/site.css';
             <img src="/logo-lockup.png" alt="DubTitlerr" class="h-7 w-auto shrink-0">
           </a>
           <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container text-dark-secondary">
-            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.4.8</span>
+            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.5.0</span>
           </span>
         </div>
 
@@ -370,6 +389,7 @@ import '../styles/site.css';
         <a href="/subtitles/" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">Pre-made Subtitles</a>
 
         <a href="/feedback/" class="py-gutter-xs font-label text-label-lg text-dark-primary" data-design-text-token="label-lg">Feedback</a>
+        <a href="https://app.therift.chat/invite/ecd4d003142f4601" target="_blank" rel="noopener" class="py-gutter-xs font-label text-label-lg text-dark-secondary" data-design-text-token="label-lg">Community (Rift)</a>
       </nav>
     </header>
 
@@ -442,6 +462,13 @@ import '../styles/site.css';
         </div>
         <button type="button" onclick="resetMobileReport()" class="px-gutter-md py-gutter-xs rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant font-label text-label-sm">Send another report</button>
       </div>
+      <section class="bg-dark-surface-container-low rounded-lg p-gutter-md border border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Support &amp; community</span>
+          <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Chat or get setup help on Rift.</span>
+        </div>
+        <a href="https://app.therift.chat/invite/ecd4d003142f4601" target="_blank" rel="noopener" class="px-gutter-md py-gutter-xs rounded bg-dark-surface-container text-dark-secondary border border-dark-outline-variant font-label text-label-sm whitespace-nowrap">Join Rift →</a>
+      </section>
     </main>
 
     <footer class="border-t border-dark-outline-variant px-gutter-md py-gutter-lg">
