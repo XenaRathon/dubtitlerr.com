@@ -1,6 +1,6 @@
 # docs(site): warn not to press Apply until 0.5.1
 
-Status: open
+Status: closed 2026-12-25
 Created: 2026-12-25
 Type: code
 Review: single
@@ -16,10 +16,22 @@ Add a visible warning (Starlight aside) at the top of the 0.5.0 What's new secti
 
 ## Acceptance criteria
 
-- [ ] Every page that tells users to press Apply or run the pickup command shows the warning, and it claims nothing beyond the text above.
-- [ ] The build passes with no fixable warnings.
+- [x] Every page that tells users to press Apply or run the pickup command shows the warning, and it claims nothing beyond the text above.
+- [x] The build passes with no fixable warnings.
 
 ## Evidence
+
+<!-- close-gate:begin sha256=d8e90c1628aad6b46d26e7f9e9f4e58ad011d60185210b5bd6eb12419fcd525e -->
+
+Head: d46201fc910a2138eda5228747cb1409e441d26d
+Criteria sha256: d5b750ff40e95606162fcd92bad73d2373aac54ce0328d64f220bd5fd298d715
+
+- reviewer: code-reviewer; review_sha 08ae9dc776acaf09690e5cced356cc51c5b1a086; verdict PASS; file /home/xena/work/code/.team/reviews/20261225-site-apply-warning/reviewer-08ae9dc.json; findings: 0 blocker, 0 should-fix, 0 nit, 1 info
+
+Tree equality: the head equals each reviewed commit outside the task file.
+
+CI: none (site repo has no CI)
+<!-- close-gate:end -->
 
 ## Result
 
@@ -33,8 +45,10 @@ Checked: `npm ci && npm run build` gives 9 pages and no warnings; the built page
 
 08ae9dc reviewer @ code-reviewer: PASS, verdict file reviews/20261225-site-apply-warning/reviewer-08ae9dc.json
 criteria 2/2 met
+
 1. [I1] `src/content/docs/docs/whats-new.md:14` — info: The intro paragraph still lists 'Apply queues the rebuild' as a 0.5.0 change; it sits directly under the first warning, so readers see the warning first. Left as is because the task says change nothing else.
 
 08ae9dc reviewer @ code-reviewer: PASS, verdict file reviews/20261225-site-apply-warning/reviewer-08ae9dc.json
 criteria 2/2 met
+
 1. [I1] `src/content/docs/docs/whats-new.md:14` — info: The intro paragraph still lists 'Apply queues the rebuild' as a 0.5.0 change; it sits directly under the first warning, so readers see the warning first. Left as is because the task says change nothing else.
