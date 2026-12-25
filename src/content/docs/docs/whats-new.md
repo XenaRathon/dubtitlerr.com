@@ -34,7 +34,7 @@ A new verdict, with an optional reason (lyrics, unintelligible, not speech) and 
 - Gemini refuses a reply that hides spoken words in brackets. Only a short list of sounds, such as music, laughter, screams or gunshots, may be skipped.
 - Each Gemini request caps the length of the reply, so one looped reply can overshoot the monthly limit by only cents.
 - A last audio piece of up to 300 seconds is folded into the one before it when the two together fit Gemini's 15-minute request limit, so an ending song is usually not sent alone.
-- Apply on the review page now re-opens the episode and queues its rebuild, as the page says. Episodes left waiting by an earlier Apply are queued with `docker compose exec dubtitlerr python3 review_apply.py --pickup-waiting <root> --apply`, which you need when `LIBRARY_SWEEP` is off. With it on, the next sweep delivers them.
+- Apply on the review page now re-opens the episode and queues its rebuild, as the page says. Episodes left waiting by an earlier Apply are queued with `docker compose exec dubtitlerr python3 review_apply.py --pickup-waiting <root> --apply`, which you need when `LIBRARY_SWEEP` is off. With it on, the next sweep delivers them. `<root>` is your library path inside the container (the compose default is `/media/Anime Library`, so quote it). The command prints a summary, and `"waiting": 0` can mean no episodes are waiting or that the path is wrong.
 - Videos with upper-case extensions such as `.MKV` or `.Mp4` are now processed. If your library has some, they start being transcribed, delivered and published like any other episode.
 
 ### If you run the subtitle publisher
