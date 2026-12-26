@@ -1,14 +1,48 @@
 ---
 title: What's new
-description: DubTitlerr 0.5.0 adds Gemini as an opt-in hosted speech service with a monthly spending limit, a Remove line verdict on the review page, and a publisher that reaches sidecar episodes. 0.4.8 says why a review save was refused and stops out-of-range word times from failing an episode. 0.4.7 restyles the review web UI to match this site and stops a silent chunk from failing an audio.cpp episode. 0.4.6 sends fewer lines to repair and adds two speech-model bake-off entrants. 0.4.5 added a Scryer webhook receiver beside Sonarr and Radarr and made unknown speech confidence explicit. 0.4.4 added decision-model choices and measured guidance for choosing models. 0.4.3 added two opt-in features, an experimental audio.cpp backend and remote ffmpeg over SSH. 0.4.2 added a glossary audit and stricter wiki fetches. 0.4.1 added an optional publish gate and possessive name fixes. 0.4.0 saved subtitles beside the video by default.
+description: DubTitlerr 0.5.1 keeps your review decisions when an episode is rebuilt and stops the subtitle publisher skipping shows. 0.5.0 adds Gemini as an opt-in hosted speech service with a monthly spending limit, a Remove line verdict on the review page, and a publisher that reaches sidecar episodes. 0.4.8 says why a review save was refused and stops out-of-range word times from failing an episode. 0.4.7 restyles the review web UI to match this site and stops a silent chunk from failing an audio.cpp episode. 0.4.6 sends fewer lines to repair and adds two speech-model bake-off entrants. 0.4.5 added a Scryer webhook receiver beside Sonarr and Radarr and made unknown speech confidence explicit. 0.4.4 added decision-model choices and measured guidance for choosing models. 0.4.3 added two opt-in features, an experimental audio.cpp backend and remote ffmpeg over SSH. 0.4.2 added a glossary audit and stricter wiki fetches. 0.4.1 added an optional publish gate and possessive name fixes. 0.4.0 saved subtitles beside the video by default.
 ---
 
-0.5.0 adds an optional hosted speech service, and 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2 and 0.4.1 are small releases on top of 0.4.0. None needs upgrade steps for a normal install. In 0.5.0 nothing is sent to a hosted service unless you turn Gemini on, but other things do change for everyone, listed in the 0.5.0 section below. The 0.4.0 section below still applies if you are coming from 0.3.0. This page summarizes the changelog ([0.5.0](https://github.com/XenaRathon/DubTitlerr/blob/v0.5.0/CHANGELOG.md#050---2026-12-25), [0.4.8](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.8/CHANGELOG.md#048---2026-12-24), [0.4.7](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.7/CHANGELOG.md#047---2026-12-23), [0.4.6](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.6/CHANGELOG.md#046---2026-12-22), [0.4.5](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.5/CHANGELOG.md#045---2026-12-19), [0.4.4](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.4/CHANGELOG.md#044---2026-12-18), [0.4.3](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#043---2026-12-17), [0.4.2](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#042---2026-12-16), [0.4.1](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#041---2026-12-15), [0.4.0](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#040---2026-12-15)); the changelog and the [wiki](https://github.com/XenaRathon/DubTitlerr/wiki) have the detail.
+0.5.1 is a patch release on 0.5.0. 0.5.0 adds an optional hosted speech service, and 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2 and 0.4.1 are small releases on top of 0.4.0. None needs upgrade steps for a normal install. Episodes already rebuilt on 0.5.0 stay as they are on upgrade; the 0.5.1 section explains how to put your choices back. In 0.5.0 nothing is sent to a hosted service unless you turn Gemini on, but other things do change for everyone, listed in the 0.5.0 section below. The 0.4.0 section below still applies if you are coming from 0.3.0. This page summarizes the changelog ([0.5.1](https://github.com/XenaRathon/DubTitlerr/blob/v0.5.1/CHANGELOG.md#051---2026-12-26), [0.5.0](https://github.com/XenaRathon/DubTitlerr/blob/v0.5.0/CHANGELOG.md#050---2026-12-25), [0.4.8](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.8/CHANGELOG.md#048---2026-12-24), [0.4.7](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.7/CHANGELOG.md#047---2026-12-23), [0.4.6](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.6/CHANGELOG.md#046---2026-12-22), [0.4.5](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.5/CHANGELOG.md#045---2026-12-19), [0.4.4](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.4/CHANGELOG.md#044---2026-12-18), [0.4.3](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#043---2026-12-17), [0.4.2](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#042---2026-12-16), [0.4.1](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#041---2026-12-15), [0.4.0](https://github.com/XenaRathon/DubTitlerr/blob/v0.4.3/CHANGELOG.md#040---2026-12-15)); the changelog and the [wiki](https://github.com/XenaRathon/DubTitlerr/wiki) have the detail.
+
+## 0.5.1
+
+0.5.1 is a patch release on 0.5.0. `TRANSCRIBE_VERSION` (4) and `TEXT_VERSION` (12) are unchanged, so existing subtitles and stamps stay valid. A normal install needs no upgrade steps. Coming from 0.4.8, also read the [0.5.0 notes](#050).
+
+### Review decisions survive a rebuild
+
+When the repair model proposes different wording for a line you already ruled on, rebuilding in that episode now ships your saved outcome: your typed correction, the forced or accepted wording, or the original text after a rejection. An exact match of the ruled `(original, proposed)` pair still applies across the show.
+
+In that case, a ruling applies only in the episode whose review queue resolved that line. A Shared lines ruling applies in the episodes and occurrences it lists. The model's new wording goes into the review queue as `verdict_stale_proposal`, in the all-reasons view rather than the default view, so you can see and rule on it.
+
+The newest dated ruling wins when a line has several. If rulings cannot be ordered or the approved wording is missing, the original text stays and the line stays queued. New review decisions record their episode and the line start of each card they cover.
+
+For tools that read or write the decision store (`$DECISIONS_DIR/<Show>.json`), verdict entries may now carry `episode` and `line_start`, and one `(original, proposed)` pair can appear more than once. Match on episode and line start too instead of replacing entries by `(original, proposed)` alone.
+
+### If you rebuilt an episode on 0.5.0
+
+Upgrading does not repair an episode already rebuilt on 0.5.0: its `.dubtitles.done` stamp keeps it from being repaired again. To put your choices back in one:
+
+1. On the 0.5.1 review page, press **Apply decisions to this episode** and wait for the merge pass. Apply drops the stamp and queues a rebuild, and `repair.py` ships your saved rulings for the lines this episode's review queue still has marked resolved.
+2. If a line's queue row was reopened or superseded, save your verdict on that line again before pressing Apply.
+3. If the page reports that no rebuild was queued, queue the episode from the **Runs** page. That works unless the show folder was not found, which the Runs page also refuses.
+
+A ruling stored without an episode applies through a resolved queue row for its recorded `(original, proposal)` pair.
+
+### Other fixes
+
+- **A correction too long for its card keeps the original.** If a correction or other saved wording does not fit its card's timing and has no legal two-card split, the original text stays on screen. Cards the repair loop processes are flagged `decision_unfittable` in the default review view. Cards skipped by repair (no fansub anchor, or an empty or unreachable model reply) are flagged `verdict_unfittable` in the all-reasons view.
+- **The subtitle publisher no longer skips shows ([#303](https://github.com/XenaRathon/DubTitlerr/issues/303)).** The publisher runs its per-show export with stdin closed, and its ffprobe and ffmpeg calls read stdin from `subprocess.DEVNULL`. Commands in shell `while read` loops that run media stages (`tools/publish_subtitles.sh`, `gen_loop.sh`) also no longer inherit the loop's stdin, so ffmpeg cannot read and skip names from the show list.
+
+### Known issues in 0.5.1
+
+- Gemini may log "the tail may be missing" on ending songs or other non-dialogue audio. The episode still completes.
+- An old subtitle can still be delivered as current after a video is replaced or its stamp is removed ([#279](https://github.com/XenaRathon/DubTitlerr/issues/279)). A fix is planned.
 
 ## 0.5.0
 
-:::caution[Do not press Apply until 0.5.1]
-Until 0.5.1, do not press Apply on the review page or run `review_apply.py --pickup-waiting`. The rebuild runs the repair model again, and if it words a suggestion differently it can override choices you made in review ([#305](https://github.com/XenaRathon/DubTitlerr/issues/305)). Your saved decisions are not lost. A fix is being made for 0.5.1.
+:::note[Fixed in 0.5.1]
+Fixed in 0.5.1: rebuilding an episode now keeps your saved review choices when the model words a suggestion differently ([#305](https://github.com/XenaRathon/DubTitlerr/issues/305)). Upgrading does not repair an episode already rebuilt on 0.5.0. For that episode, press **Apply decisions to this episode** on the 0.5.1 review page and follow the [0.5.1 notes](#051).
 :::
 
 0.5.0 adds Gemini as an optional hosted speech service. Speech recognition stays on local faster-whisper unless you turn Gemini on, and the default sidecar output is unchanged. Existing subtitles and stamps stay valid, and the release has no upgrade steps. It does change behaviour for everyone, even with Gemini off: videos with upper-case extensions are now processed, Apply queues the rebuild, the review page gains Remove line, and the subtitle publisher's manifest changes. Each is described below.
@@ -41,8 +75,8 @@ A new verdict, with an optional reason (lyrics, unintelligible, not speech) and 
 - Apply on the review page now re-opens the episode and queues its rebuild, as the page says. Episodes left waiting by an earlier Apply are queued with `docker compose exec dubtitlerr python3 review_apply.py --pickup-waiting <root> --apply`, which you need when `LIBRARY_SWEEP` is off. With it on, the next sweep delivers them. `<root>` is your library path inside the container (the compose default is `/media/Anime Library`, so quote it). The command prints a summary, and `"waiting": 0` can mean no episodes are waiting or that the path is wrong.
 - Videos with upper-case extensions such as `.MKV` or `.Mp4` are now processed. If your library has some, they start being transcribed, delivered and published like any other episode.
 
-:::caution[Do not press Apply until 0.5.1]
-Until 0.5.1, do not press Apply on the review page or run `review_apply.py --pickup-waiting`. The rebuild runs the repair model again, and if it words a suggestion differently it can override choices you made in review ([#305](https://github.com/XenaRathon/DubTitlerr/issues/305)). Your saved decisions are not lost. A fix is being made for 0.5.1.
+:::note[Fixed in 0.5.1]
+Fixed in 0.5.1: rebuilding an episode now keeps your saved review choices when the model words a suggestion differently ([#305](https://github.com/XenaRathon/DubTitlerr/issues/305)). Upgrading does not repair an episode already rebuilt on 0.5.0. For that episode, press **Apply decisions to this episode** on the 0.5.1 review page and follow the [0.5.1 notes](#051).
 :::
 
 ### If you run the subtitle publisher
