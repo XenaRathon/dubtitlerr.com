@@ -1,5 +1,6 @@
 ---
 import '../styles/site.css';
+import markUrl from '../assets/mark.svg?url';
 
 // Keep in sync with DubTitlerr README Quickstart (v0.5.0); the drift checker compares this.
 const install = `curl -LO https://raw.githubusercontent.com/XenaRathon/DubTitlerr/main/compose.yaml
@@ -25,10 +26,11 @@ docker compose up -d`;
 
     <!-- Top Site Navigation -->
     <header class="sticky top-0 z-30 bg-dark-surface border-b border-dark-outline-variant">
-      <div class="max-w-[1200px] mx-auto px-gutter-xl h-16 flex items-center justify-between gap-gutter-lg">
+      <div class="max-w-[1200px] mx-auto px-gutter-xl h-20 flex items-center justify-between gap-gutter-lg">
         <div class="flex items-center gap-gutter-sm">
           <a href="#" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary rounded">
-            <img src="/logo-lockup.png" alt="DubTitlerr" class="h-9 w-auto shrink-0">
+            <img src={markUrl} alt="" class="h-10 w-10 shrink-0 object-contain">
+            <span class="font-headline font-bold tracking-tight text-dark-on-surface text-[22px] leading-none">DubTitlerr</span>
           </a>
           <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container text-dark-secondary">
             <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.5.0</span>
@@ -462,10 +464,11 @@ docker compose up -d</pre>
 
     <!-- Mobile Header -->
     <header class="sticky top-0 z-30 bg-dark-surface border-b border-dark-outline-variant">
-      <div class="px-gutter-md h-14 flex items-center justify-between gap-gutter-sm">
+      <div class="px-gutter-md h-16 flex items-center justify-between gap-gutter-sm">
         <div class="flex items-center gap-gutter-sm">
           <a href="#" class="flex items-center gap-gutter-xs">
-            <img src="/logo-lockup.png" alt="DubTitlerr" class="h-7 w-auto shrink-0">
+            <img src={markUrl} alt="" class="h-9 w-9 shrink-0 object-contain">
+            <span class="font-headline font-bold tracking-tight text-dark-on-surface text-[19px] leading-none">DubTitlerr</span>
           </a>
           <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container text-dark-secondary">
             <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.5.0</span>
