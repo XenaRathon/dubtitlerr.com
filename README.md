@@ -1,6 +1,6 @@
 # dubtitlerr.com
 
-The project site for [DubTitlerr](https://github.com/XenaRathon/DubTitlerr): a before/after homepage and a short docs section. Built with [Astro](https://astro.build) and [Starlight](https://starlight.astro.build); the output is static HTML.
+The project site for [DubTitlerr](https://github.com/XenaRathon/DubTitlerr): a homepage with a demo video and a short docs section. Built with [Astro](https://astro.build) and [Starlight](https://starlight.astro.build); the output is static HTML.
 
 ## Build and preview
 
@@ -15,10 +15,10 @@ npm run preview   # serve dist/ locally to check the build
 
 ## Layout
 
-- `src/pages/index.astro`: the homepage. A standalone page (not Starlight) in plain HTML and CSS, with desktop and mobile trees switched by `lg:` classes. Its demo player compares the standard JP-script subtitle with the DubTitlerr track using a range slider over a video clip; inline scripts drive the demo, the review-card button, the live subtitle counts and the mobile menu.
+- `src/pages/index.astro`: the homepage. A standalone page (not Starlight) in plain HTML and CSS, with desktop and mobile trees switched by `lg:` classes. Its demo player is a native HTML5 video of DubTitlerr output (the desktop tree offers 720p first, the mobile tree 480p); inline scripts drive the review-card button, the live subtitle counts and the mobile menu.
 - `src/content/docs/docs/`: the docs pages, served under `/docs/`. The sidebar is set in `astro.config.mjs`.
 - `src/styles/starlight.css`: the docs' colours, matched to the homepage.
-- `public/`: copied as is: `CNAME`, `favicon.svg`, `logo-lockup.png`, `og.png` (the link preview image, a 1200×630 shot of the homepage) and `demo/` (the demo clip, its poster and the two WebVTT subtitle tracks).
+- `public/`: copied as is: `CNAME`, `favicon.svg`, `logo-lockup.png`, `og.png` (the 1200×630 link preview image) and `videos/` (the demo video at 720p and 480p).
 
 The site loads no analytics, cookies, web fonts or third-party scripts at runtime. The homepage fetches live subtitle counts from GitHub's API.
 
