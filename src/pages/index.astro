@@ -2,10 +2,10 @@
 import '../styles/site.css';
 import markUrl from '../assets/mark.svg?url';
 
-// Keep in sync with DubTitlerr README Quickstart (v0.5.3); the drift checker compares this.
+// Keep in sync with DubTitlerr README Quickstart (v0.5.4); the drift checker compares this.
 const install = `curl -LO https://raw.githubusercontent.com/XenaRathon/DubTitlerr/main/compose.yaml
 curl -L -o .env https://raw.githubusercontent.com/XenaRathon/DubTitlerr/main/.env.example
-# edit .env: MEDIA_ROOT, ANIME_ROOT, and pin DUBTITLERR_TAG=v0.5.3
+# edit .env: MEDIA_ROOT, ANIME_ROOT, and pin DUBTITLERR_TAG=v0.5.4
 docker compose up -d`;
 ---
 <!DOCTYPE html>
@@ -33,7 +33,7 @@ docker compose up -d`;
             <span class="font-headline font-bold tracking-tight text-dark-on-surface text-[22px] leading-none">DubTitlerr</span>
           </a>
           <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container text-dark-secondary">
-            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.5.3</span>
+            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.5.4</span>
           </span>
           <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-warning text-on-warning">
             <span class="font-label text-label-sm" data-design-text-token="label-sm">Beta</span>
@@ -170,6 +170,7 @@ docker compose up -d`;
             <ul class="flex flex-col gap-gutter-xs font-body text-body-sm text-dark-on-surface-variant">
               <li>• <strong class="text-dark-on-surface">Audio previews:</strong> Play the spoken line right in your browser.</li>
               <li>• <strong class="text-dark-on-surface">Glossary learning:</strong> Fix a character name once for the whole show.</li>
+              <li>• <strong class="text-dark-on-surface">Whole-episode check:</strong> Review every spoken line and declare the episode fully reviewed.</li>
               <li>• <strong class="text-dark-on-surface">Non-destructive:</strong> Saves a <span class="font-mono text-mono-sm">.ass</span> file beside your video by default.</li>
             </ul>
         <p class="font-mono text-mono-sm text-dark-on-surface-variant">Review Inbox opens on your own machine at <span class="text-dark-secondary">localhost:8842/review</span>.</p>
@@ -230,7 +231,7 @@ docker compose up -d`;
               <div class="rounded-lg bg-dark-surface-container-lowest p-gutter-md border border-dark-outline-variant">
                 <pre class="font-mono text-mono-sm text-dark-on-surface overflow-x-auto leading-relaxed">curl -LO https://raw.githubusercontent.com/XenaRathon/DubTitlerr/main/compose.yaml
 curl -L -o .env https://raw.githubusercontent.com/XenaRathon/DubTitlerr/main/.env.example
-# edit .env: MEDIA_ROOT, ANIME_ROOT, and pin DUBTITLERR_TAG=v0.5.3
+# edit .env: MEDIA_ROOT, ANIME_ROOT, and pin DUBTITLERR_TAG=v0.5.4
 docker compose up -d</pre>
               </div>
             </div>
@@ -344,7 +345,7 @@ docker compose up -d</pre>
             <span class="font-headline font-bold tracking-tight text-dark-on-surface text-[19px] leading-none">DubTitlerr</span>
           </a>
           <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container text-dark-secondary">
-            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.5.3</span>
+            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.5.4</span>
           </span>
         </div>
 
@@ -409,7 +410,7 @@ docker compose up -d</pre>
           <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">HUMAN-IN-THE-LOOP</span>
           <h2 class="font-headline text-headline-lg-mobile text-dark-on-surface" data-design-text-token="headline-lg-mobile">Review uncertain lines</h2>
           <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">
-            DubTitlerr flags low-confidence name repairs in a web inbox so you can listen to the dub clip and approve or edit before publishing.
+            DubTitlerr flags low-confidence name repairs in a web inbox so you can listen to the dub clip and approve or edit before publishing. You can also review every spoken line of an episode and declare it fully reviewed.
           </p>
         </div>
 
@@ -432,7 +433,7 @@ docker compose up -d</pre>
           <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">SELF-HOST · DOCKER</span>
           <pre class="font-mono text-mono-sm text-dark-on-surface overflow-x-auto leading-relaxed">curl -LO https://raw.githubusercontent.com/XenaRathon/DubTitlerr/main/compose.yaml
 curl -L -o .env https://raw.githubusercontent.com/XenaRathon/DubTitlerr/main/.env.example
-# edit .env: MEDIA_ROOT, ANIME_ROOT, and pin DUBTITLERR_TAG=v0.5.3
+# edit .env: MEDIA_ROOT, ANIME_ROOT, and pin DUBTITLERR_TAG=v0.5.4
 docker compose up -d</pre>
         </div>
 
