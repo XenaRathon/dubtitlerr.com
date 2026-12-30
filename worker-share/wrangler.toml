@@ -9,8 +9,8 @@ workers_dev = false
 preview_urls = false
 
 [vars]
-# Intake runs only when this is exactly "false".
-PAUSED = "false"
+# Intake runs only when this is exactly "false". See README.md before changing it.
+PAUSED = "true"
 
 [[d1_databases]]
 binding = "DB"

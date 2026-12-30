@@ -58,8 +58,8 @@ const hex = (buffer) =>
 
 const encode = (text) => new TextEncoder().encode(text);
 
-const sha256 = async (text) =>
-  hex(await crypto.subtle.digest("SHA-256", encode(text)));
+const sha256 = async (bytes) =>
+  hex(await crypto.subtle.digest("SHA-256", bytes));
 
 const randomId = () => hex(crypto.getRandomValues(new Uint8Array(24)));
 
@@ -101,29 +101,35 @@ async function hashNetwork(request, salt) {
   );
 }
 
-// The exact text sent, or why not. Stops reading at the cap.
+// The exact text sent and its bytes, or why not. Stops reading at the cap.
 async function readText(request, maxBytes) {
-  if (Number(request.headers.get("content-length")) > maxBytes) {
-    return { status: 413, error: "Payload too large" };
-  }
-  const bytes = new Uint8Array(maxBytes);
+  const tooLarge = { status: 413, error: "Payload too large" };
+  if (Number(request.headers.get("content-length")) > maxBytes) return tooLarge;
+  const chunks = [];
   let total = 0;
   if (request.body) {
     const reader = request.body.getReader();
     for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
-      if (total + value.byteLength > maxBytes) {
-        await reader.cancel().catch(() => {});
-        return { status: 413, error: "Payload too large" };
-      }
-      bytes.set(value, total);
       total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => {});
+        return tooLarge;
+      }
+      chunks.push(value);
     }
+  }
+  // Allocated once, at the size that arrived and not at the cap.
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
   }
   try {
     const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
-    return { text: decoder.decode(bytes.subarray(0, total)), size: total };
+    return { text: decoder.decode(bytes), bytes };
   } catch {
     return { status: 400, error: "Body is not UTF-8" };
   }
@@ -169,7 +175,7 @@ async function refusePost(request, env, scope, headers) {
 async function postSubmission(request, env, url) {
   const refused = await refusePost(request, env, "submit");
   if (refused) return refused;
-  const { text, size, status, error } = await readText(
+  const { text, bytes, status, error } = await readText(
     request,
     MAX_SUBMISSION_BYTES,
   );
@@ -185,7 +191,8 @@ async function postSubmission(request, env, url) {
   }
 
   const ipHash = await hashNetwork(request, env.SUBMIT_IP_SALT);
-  const bodyHash = await sha256(text);
+  const bodyHash = await sha256(bytes);
+  const size = bytes.byteLength;
   const at = now();
   // One statement, so parallel requests cannot all pass the same count.
   const inserted = await env.DB.prepare(
@@ -295,7 +302,7 @@ async function postTakedown(request, env) {
   }
 
   const ipHash = await hashNetwork(request, env.SUBMIT_IP_SALT);
-  const requestHash = await sha256(JSON.stringify(fields));
+  const requestHash = await sha256(encode(JSON.stringify(fields)));
   const at = now();
   const inserted = await env.DB.prepare(
     `INSERT INTO takedowns
@@ -348,11 +355,12 @@ async function postTakedown(request, env) {
 
 // Compares digests, so the time taken says nothing about the key.
 async function hasJobKey(request, key) {
-  const sent = (request.headers.get("authorization") || "").replace(
-    /^Bearer /,
-    "",
-  );
-  const [a, b] = await Promise.all([sha256(sent), sha256(key)]);
+  const header = request.headers.get("authorization") || "";
+  if (!header.startsWith("Bearer ")) return false;
+  const [a, b] = await Promise.all([
+    sha256(encode(header.slice("Bearer ".length))),
+    sha256(encode(key)),
+  ]);
   let difference = 0;
   for (let i = 0; i < a.length; i += 1)
     difference |= a.charCodeAt(i) ^ b.charCodeAt(i);
@@ -434,13 +442,16 @@ async function postResult(request, env, id) {
     .run();
   if (meta.changes) return reply(200, { ok: true });
   const row = await env.DB.prepare(
-    "SELECT state, reasons, pr_url FROM submissions WHERE id = ?",
+    "SELECT state, reasons, pr_url, kind FROM submissions WHERE id = ?",
   )
     .bind(id)
     .first();
   if (!row) return fail(404, "Not found");
   const repeat =
-    row.state === state && row.reasons === reasons && row.pr_url === prUrl;
+    row.state === state &&
+    row.reasons === reasons &&
+    row.pr_url === prUrl &&
+    (kind === null || row.kind === kind);
   return repeat ? reply(200, { ok: true }) : fail(409, `Already ${row.state}`);
 }
 
@@ -580,6 +591,14 @@ export default {
       "DELETE FROM submissions WHERE state = 'refused' AND updated_at < ?",
     )
       .bind(at - REFUSED_ROW_KEEP)
+      .run();
+    // The address hash is only for the limits and resends, which are over.
+    await env.DB.prepare(
+      `UPDATE submissions SET ip_hash = NULL
+       WHERE state IN ('published', 'refused') AND updated_at < ?
+         AND ip_hash IS NOT NULL`,
+    )
+      .bind(at - DAY)
       .run();
     // The request hash covers the contact, so it goes too.
     await env.DB.prepare(

@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS submissions (
   id TEXT PRIMARY KEY,
   received_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL,
-  ip_hash TEXT NOT NULL,
+  ip_hash TEXT,                  -- NULL a day after the submission is finished
   body_sha256 TEXT NOT NULL,
   body TEXT,                     -- exactly as sent; NULL once cleared
   body_bytes INTEGER NOT NULL DEFAULT 0, -- size of body; 0 once cleared
@@ -22,6 +22,9 @@ CREATE INDEX IF NOT EXISTS submissions_by_time ON submissions (received_at);
 CREATE INDEX IF NOT EXISTS submissions_stored
   ON submissions (body_bytes) WHERE body_bytes > 0;
 CREATE INDEX IF NOT EXISTS submissions_by_state ON submissions (state, received_at);
+
+CREATE INDEX IF NOT EXISTS submissions_finished
+  ON submissions (state, updated_at);
 
 CREATE TABLE IF NOT EXISTS takedowns (
   id TEXT PRIMARY KEY,
