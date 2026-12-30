@@ -114,3 +114,30 @@ test("cleanup: refused rows are forgotten after 90 days", async () => {
   assert.equal(row(env, "old"), undefined);
   for (const id of ["kept", "published", "open"]) assert.ok(row(env, id), id);
 });
+
+// The queries a request ran, leaving out the INSERT that decides it.
+function watch(env) {
+  const { prepare } = env.DB;
+  const seen = [];
+  env.DB.prepare = (sql) => (seen.push(sql), prepare(sql));
+  return () => seen.filter((sql) => !/^\s*INSERT/.test(sql));
+}
+
+test("a network over its limit does not cost a count of the whole intake", async () => {
+  const env = makeEnv();
+  for (let n = 0; n < 60; n += 1) await submit(env, envelope(n));
+  const queries = watch(env);
+  assert.equal((await submit(env, envelope(60))).status, 429);
+  assert.ok(queries().length > 0);
+  for (const sql of queries()) assert.match(sql, /ip_hash = \?/);
+});
+
+test("a network over its takedown limit costs no count of all takedowns", async () => {
+  const env = makeEnv();
+  const send = (n) => takedown(env, { ...takedownFields, episode: `E${n}` });
+  for (let n = 0; n < 5; n += 1) await send(n);
+  const queries = watch(env);
+  assert.equal((await send(5)).status, 429);
+  assert.ok(queries().length > 0);
+  for (const sql of queries()) assert.match(sql, /ip_hash = \?/);
+});

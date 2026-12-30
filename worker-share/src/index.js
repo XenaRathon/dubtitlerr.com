@@ -48,6 +48,19 @@ const fail = (status, error, headers) => reply(status, { error }, headers);
 const full = (headers) =>
   fail(507, "Intake is full", { ...headers, "Retry-After": String(HOUR) });
 
+// Whether this network is over its own limits. Asked before anything that reads
+// every row, since a refused request can be repeated all day.
+async function overNetworkLimit(env, table, ipHash, at, perHour, perDay) {
+  const { over } = await env.DB.prepare(
+    `SELECT (SELECT COUNT(*) FROM ${table} WHERE ip_hash = ? AND received_at > ?) >= ?
+         OR (SELECT COUNT(*) FROM ${table} WHERE ip_hash = ? AND received_at > ?) >= ?
+         AS over`,
+  )
+    .bind(ipHash, at - HOUR, perHour, ipHash, at - DAY, perDay)
+    .first();
+  return Boolean(over);
+}
+
 const methodNotAllowed = (allow) =>
   fail(405, "Method not allowed", { Allow: allow });
 
@@ -236,6 +249,20 @@ async function postSubmission(request, env, url) {
       .bind(ipHash, bodyHash)
       .first());
   if (!row) {
+    const tooMany = () =>
+      fail(429, "Too many requests", { "Retry-After": String(HOUR) });
+    if (
+      await overNetworkLimit(
+        env,
+        "submissions",
+        ipHash,
+        at,
+        PER_IP_HOUR,
+        PER_IP_DAY,
+      )
+    ) {
+      return tooMany();
+    }
     // Refused either way; this only picks which refusal to report.
     const { is_full: isFull } = await env.DB.prepare(
       `SELECT (SELECT COUNT(*) FROM submissions
@@ -245,9 +272,7 @@ async function postSubmission(request, env, url) {
     )
       .bind(MAX_OPEN_SUBMISSIONS, MAX_STORED_BYTES - size)
       .first();
-    return isFull
-      ? full()
-      : fail(429, "Too many requests", { "Retry-After": String(HOUR) });
+    return isFull ? full() : tooMany();
   }
   return reply(202, {
     id: row.id,
@@ -338,14 +363,28 @@ async function postTakedown(request, env) {
       .bind(ipHash, requestHash)
       .first();
     if (!same) {
+      const tooMany = () =>
+        fail(429, "Too many requests", {
+          ...headers,
+          "Retry-After": String(HOUR),
+        });
+      if (
+        await overNetworkLimit(
+          env,
+          "takedowns",
+          ipHash,
+          at,
+          TAKEDOWNS_PER_IP_HOUR,
+          TAKEDOWNS_PER_IP_DAY,
+        )
+      ) {
+        return tooMany();
+      }
       const { n } = await env.DB.prepare(
         "SELECT COUNT(*) AS n FROM takedowns WHERE state <> 'closed'",
       ).first();
       if (n >= MAX_OPEN_TAKEDOWNS) return full(headers);
-      return fail(429, "Too many requests", {
-        ...headers,
-        "Retry-After": String(HOUR),
-      });
+      return tooMany();
     }
   }
   return reply(202, { ok: true }, headers);
