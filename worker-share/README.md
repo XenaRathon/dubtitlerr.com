@@ -18,6 +18,7 @@ The job's routes all need `Authorization: Bearer <SUBMIT_JOB_KEY>`:
 | ------------------------------------ | --------------------------------------------------------------------------------- |
 | `GET /v1/queue/next`                 | oldest queued item: `{id, received_at, ip_hash, kind}`, or 204                    |
 | `GET /v1/queue/{id}/body`            | the exact text that was sent                                                      |
+| `GET /v1/queue/stored`               | every submission whose text is still held, 50 a page: `{submissions, more, next}` |
 | `POST /v1/queue/{id}/result`         | `{state, reasons?, pr_url?, kind?}`; `kind` is `lines`, `review` or `glossary`    |
 | `DELETE /v1/queue/{id}/body`         | removes the text (takedown); an open item becomes `refused`, reason `removed`     |
 | `GET /v1/queue/takedowns?state=open` | oldest 50 (`open`, `notified` or `closed`), `more`, and `next` when there is more |
@@ -26,6 +27,25 @@ The job's routes all need `Authorization: Bearer <SUBMIT_JOB_KEY>`:
 To read every takedown, repeat the request with `&after=<next>` until `more` is `false`; a malformed cursor is 400. The job must send `Bearer ` before the key.
 
 `/v1/queue/next` returns the same item until a result is posted for it. A result can be posted again after a timeout: the same one answers 200, a different one (state, reasons, link or `kind`) 409. A `waiting_second_install` item can still become `published` or `refused`.
+
+## Deleting an episode's submissions (takedown)
+
+The Worker does not read submission text, so the job finds the matching ones itself.
+
+`GET /v1/queue/stored` answers `{submissions: [{id, received_at}], more, next}`: every submission whose text is still held, in any state, oldest first. It holds no text. While `more` is `true`, repeat with `?after=<next>`; `next` is absent on the last page, and a malformed cursor is 400. Deleting during the walk skips nothing, and every text held when the walk began is listed.
+
+The job's steps:
+
+1. Publish the removal and its `blocklist.json` entry first, then purge, holding the job's lock throughout.
+2. For each listed id, read `GET /v1/queue/{id}/body`. A 404 means the text is already gone.
+3. Decode it as JSON (UTF-8, a leading BOM allowed) and compare `payload.episode_key` (`show/season/episode`) with the takedown's key, both after Unicode NFC and case folding. Do not require a valid envelope: a body with a wrong `schema`, `kind` or extra fields is still stored text.
+4. On a match, `DELETE /v1/queue/{id}/body`. It can be repeated after a timeout. An open submission becomes `refused`, reason `removed`.
+5. Report the id of any body that is not JSON, has duplicate keys, or has no string `payload.episode_key`: it has not been ruled out. Glossary submissions (`kind` `glossary`, with `payload.show_file`) belong to no episode and are left alone.
+6. Any other failed read or delete, including 503, means the purge is incomplete: run it again. Never read it as "nothing found".
+
+A submission that arrives during the walk can be missed. The blocklist stops it being published, its text is removed by the daily cleanup more than a day after it is refused, and running the purge again removes it sooner.
+
+A walk costs one request for each page and one for each stored text.
 
 ## What the Worker accepts
 
@@ -52,7 +72,7 @@ Windows are rolling. A free D1 database holds 500 MB, so submissions are capped 
 
 ## Pause and cleanup
 
-`PAUSED` starts as `"true"`. Anything but `"false"` stops both POST routes, takedowns included, and stops the queue handing out items. Status reads, results and takedown handling still work.
+`PAUSED` starts as `"true"`. Anything but `"false"` stops both POST routes, takedowns included, and stops the queue handing out items, listing stored submissions and returning their text. Status reads, results, deleting text and the takedown request routes still work, but purging an episode needs `PAUSED = "false"`.
 
 A daily cron:
 

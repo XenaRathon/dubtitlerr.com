@@ -170,6 +170,7 @@ test("pause: anything but the exact string false stops intake and the queue", as
     assert.equal((await submit(env, envelope(1))).status, 503, String(PAUSED));
     assert.equal((await job(env, "GET", "/v1/queue/next")).status, 503);
     assert.equal((await job(env, "GET", `/v1/queue/${id}/body`)).status, 503);
+    assert.equal((await job(env, "GET", "/v1/queue/stored")).status, 503);
   }
   // Reading a status and recording a finished result stay open.
   assert.equal((await call(env, "GET", `/v1/submissions/${id}`)).status, 200);

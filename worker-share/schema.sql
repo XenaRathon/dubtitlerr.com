@@ -21,6 +21,9 @@ CREATE INDEX IF NOT EXISTS submissions_by_ip ON submissions (ip_hash, received_a
 CREATE INDEX IF NOT EXISTS submissions_by_time ON submissions (received_at);
 CREATE INDEX IF NOT EXISTS submissions_stored
   ON submissions (body_bytes) WHERE body_bytes > 0;
+-- Covers the job's walk over stored text, so a page never opens a body.
+CREATE INDEX IF NOT EXISTS submissions_stored_by_time
+  ON submissions (received_at, id, body_bytes) WHERE body_bytes > 0;
 CREATE INDEX IF NOT EXISTS submissions_by_state ON submissions (state, received_at);
 
 CREATE INDEX IF NOT EXISTS submissions_finished

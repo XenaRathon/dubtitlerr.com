@@ -27,7 +27,7 @@ const CONTACT_KEEP = 90 * DAY;
 const PAGE = 50;
 
 const KINDS = ["lines", "review", "glossary"];
-// Where a page of takedowns ended: received_at, then id.
+// Where a page of a list ended: received_at, then id.
 const CURSOR = /^(\d{1,12})\.([\w-]{1,64})$/;
 const ID = /^[0-9a-f]{48}$/;
 const PR_URL = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+$/;
@@ -413,6 +413,30 @@ async function nextSubmission(env) {
   return row ? reply(200, row) : reply(204);
 }
 
+// Ids only: the bodies are read one at a time. A takedown walks this to the end,
+// deleting as it goes, so the cursor is a place and not a count.
+async function listStored(env, url) {
+  const after = url.searchParams.get("after");
+  const [, time, id] =
+    after === null ? [null, -1, ""] : CURSOR.exec(after) || [];
+  if (id === undefined) return fail(400, "Invalid cursor");
+  const { results } = await env.DB.prepare(
+    `SELECT id, received_at FROM submissions
+     WHERE body_bytes > 0 AND (received_at, id) > (?, ?)
+     ORDER BY received_at, id LIMIT ?`,
+  )
+    .bind(Number(time), id, PAGE + 1)
+    .all();
+  const submissions = results.slice(0, PAGE);
+  if (results.length <= PAGE) return reply(200, { submissions, more: false });
+  const last = submissions.at(-1);
+  return reply(200, {
+    submissions,
+    more: true,
+    next: `${last.received_at}.${last.id}`,
+  });
+}
+
 async function getBody(env, id) {
   const row = await env.DB.prepare("SELECT body FROM submissions WHERE id = ?")
     .bind(id)
@@ -556,6 +580,10 @@ async function queue(request, env, url) {
   if (path === "next") {
     if (method !== "GET") return methodNotAllowed("GET");
     return paused ? fail(503, "Paused") : nextSubmission(env);
+  }
+  if (path === "stored") {
+    if (method !== "GET") return methodNotAllowed("GET");
+    return paused ? fail(503, "Paused") : listStored(env, url);
   }
   const [first, second, ...rest] = path.split("/");
   if (rest.length) return fail(404, "Not found");
