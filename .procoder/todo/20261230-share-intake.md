@@ -21,35 +21,40 @@ Checkout /home/xena/work/dubtitlerr/dubtitlerr.com-intake, branch feat/share-int
 
 ## Result
 
-The intake Worker is built in `worker-share/` and committed; not pushed or deployed. **One criterion is not met:** `procoder check` still reports one blocking finding, outside `Owns:` (escalation 1).
+The critic's C1 to C6 are fixed and committed; nothing is pushed or deployed. **Criterion 2 is still not met:** the whole-branch gate has one blocking finding outside `Owns:` (escalation 1).
 
-### What changed
+### What changed (all in `worker-share/`)
 
-- `worker-share/src/index.js`: submissions, status, takedown, job queue, limits, pause, daily cleanup.
-- `worker-share/schema.sql`: the D1 tables and indexes.
-- `worker-share/test/`: 32 tests over the real schema in Node's SQLite.
-- `worker-share/wrangler.toml`: no route, no `workers.dev` address, placeholder database id, secret names only in the README.
-- `worker-share/README.md`: routes, limits, and what the user sets up to deploy.
-- `worker-share/package.json`, `package-lock.json`, `.gitignore`. `worker/` is untouched.
+- `src/index.js`: the fixes below.
+- `schema.sql`: `body_bytes`, nullable `ip_hash`, indexes for the caps, cleanup and paging.
+- `wrangler.toml`: `PAUSED = "true"`.
+- `README.md`: limits, caps, cursor, retention, unpause step.
+- `test/`: new `network`, `storage`, `paging` and `hardening` tests; the retention test now expects a day, and the daily-limit test finishes its rows first so the open-row cap does not bind.
 
-### Checks
+### Findings
 
-- Red: with a stub Worker and empty schema, all 32 tests failed. Green after: `npm test` in `worker-share/`, 32 pass, 0 fail. The tests were written together and the Worker in one pass, not one behaviour at a time.
-- Criterion 1: size cap and limits in `test/submissions.test.js`, job key and status lifecycle in `test/queue.test.js`, takedown privacy in `test/takedown.test.js`.
-- Criterion 2: **not met.** `procoder check` with the changes uncommitted: 8 clean, 0 unformatted, 5 hygiene findings, 1 blocking (`package-lock.json`, `domutils 3.2.2`). That file is the site's and is unchanged from `origin/main`.
-- `worker/` tests: 36 pass, 0 fail.
-- Local D1 (`wrangler d1 execute --local`, `wrangler dev`, made-up secrets): 1 MiB accepted and its body read back byte for byte, one byte more 413, resend returned the same id, repeated result 200 and conflicting one 409, 6th takedown 429, cleanup cron ran, burst limit 429 after 10.
+- **C1:** limits, resends and the burst key use the IPv4 address or the IPv6 /64. Takedowns: 5 an hour and 20 a day per network, 100 a day over all (429). `test/network.test.js`.
+- **C2:** submission text capped at 200 MiB, open submissions at 1,000, open takedowns at 1,000 (507 `Intake is full`). Takedowns still work when submissions are full. Refused text is kept 1 day instead of 30. A network over its own limit is refused before any count of all rows. `test/storage.test.js`.
+- **C3:** `GET /v1/queue/takedowns` returns `next`; `after=<next>` gives the following page; a malformed cursor is 400. `test/paging.test.js`.
+- **C4:** the buffer is sized to what arrived and the bytes read are hashed directly. The effect on Worker CPU time is unmeasured.
+- **C5:** the key is accepted only after `Bearer `.
+- **C6:** address hashes of finished submissions are cleared after a day; intake starts paused; a repeated result with another `kind` is 409; cleanup uses a `(state, updated_at)` index. `test/hardening.test.js`.
+
+### Evidence
+
+- Each finding's tests failed before its change and pass after. The C4 "not encoded a second time" test was corrected after the implementation (`Request` was encoding the test's string itself), then run against the previous `index.js`, where it failed.
+- `npm test`: `worker-share/` 59 pass, 0 fail; `worker/` 36 pass, 0 fail.
+- Local D1 with made-up secrets: schema applied; 1 MiB accepted and read back identical; one byte more 413; 6th takedown 429. An earlier run, before the last commit, also covered the cursor request, a bare key (401) and the cron.
+- `procoder check --paths-from` over every file changed from `origin/main`: 13 clean, 0 unformatted, **1 blocking** (`package-lock.json`, `domutils 3.2.2`).
 
 ### Escalations
 
-1. **Blocking gate finding outside `Owns:`:** the site's `package-lock.json` pins `domutils 3.2.2`, which has known vulnerabilities (max 7.5). Needs its own task or a waiver.
-2. **Unverified:** Worker CPU time for a 1 MiB submission on Cloudflare (free plan: 10 ms). Measure before go-live.
-3. **Choices to confirm:**
-   - Pause blocks takedown requests too, following "stops everything". Keeping takedowns open is the alternative.
-   - `/v1/takedown` accepts requests with no `Origin` ("anyone can send"); another website's origin is refused.
-   - The body is not parsed, so the envelope is not validated here and `kind` is empty until the job sets it.
-   - Burst limit is 10 a minute. The 30-day and 90-day retention periods are proposed values.
-   - A takedown's free-text `reason` is kept after cleanup and may itself hold contact details. Clearing it at 90 days too is the alternative.
-4. **Possible hardening, not built:** per-address limits count each IPv6 address separately, so one network can rotate addresses up to the 1,000-a-day total.
-5. **Storage can fill up:** a free-plan D1 database is capped at 500 MB (Cloudflare D1 limits docs), and the limits allow about 1 GB of submissions a day. A full database also refuses takedowns. The job should delete each body after publishing; a cap on total stored bytes is a possible follow-up, not built.
-6. **For the job's task:** `GET /v1/queue/takedowns?state=notified` shows only the oldest 50 until some are closed.
+1. **Blocking gate finding outside `Owns:`:** the site's root `package-lock.json` pins `domutils 3.2.2`. This branch does not change that file. Needs its own task or a waiver.
+2. **Values to confirm:** 200 MiB of text, 1,000 open submissions, 1,000 open takedowns, 20 and 100 takedowns a day, refused text kept 1 day.
+3. **Added beyond the findings:** records of refused submissions are deleted after 90 days (their status link then answers 404), so rows do not grow without end.
+4. **Rows read (estimate, unmeasured):** the free plan allows 5 million a day. With the intake near its caps, a request from a network under its own limit that is refused may read about 3,000 rows, so under 2,000 such requests could use up the day, takedowns included. Refused requests do not count toward the hour and day limits; only the burst limit slows them. A one-row totals table would fix this; not built.
+5. **Known limits:** open submissions never expire, so abandoned `waiting_second_install` ones keep their place until the job clears them. One network can fill a large share of the 200 MiB. A flood from many networks can use up the 100 daily takedowns and block a genuine one.
+6. **Growth not capped:** closed takedowns are never deleted (up to 16 KiB each, at most 100 a day), and published records stay.
+7. **Unverified:** Worker CPU time for a 1 MiB submission (free plan: 10 ms). The README says to measure it before giving out the hostname.
+8. **Earlier choices still open:** pause blocks takedowns too; `/v1/takedown` accepts requests with no `Origin`; the body is not parsed; the takedown `reason` is kept after cleanup.
+9. **For the job's task:** delete each body after publishing (it counts against the cap until then).
