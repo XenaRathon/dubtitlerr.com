@@ -41,4 +41,4 @@ The job can now list every submission whose text is still held, read each one an
 
 1. **Gate blocker, older than this task:** commit `007f9ca` carries a `Co-Authored-By` AI trailer, which `procoder check` blocks. Clearing it rewrites branch history, so I left it.
 2. **A purge needs intake unpaused.** Reading text answers 503 while `PAUSED` is not `"false"`, and the new list does the same. Carrying out a takedown while paused therefore means reopening public intake (`PAUSED` starts as `"true"`). The README used to say takedown handling still works while paused; it now states the limit. Alternative: let the list and the body read answer while paused, which changes the tested pause behaviour. That is the user's choice.
-3. **For the job task:** `tools/submission_job.py` `remove` does not yet walk this list. Glossary submissions have no episode key and are left alone by design.
+3. **For the job task:** `tools/submission_job.py` `remove` does not yet walk this list. It should purge before it closes the takedown request, and leave the request open if the purge is incomplete. Glossary submissions have no episode key and are left alone by design.
