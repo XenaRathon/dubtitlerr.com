@@ -16,7 +16,13 @@ const ALL_PER_DAY = 1000;
 const TAKEDOWNS_PER_IP_HOUR = 5;
 const TAKEDOWNS_PER_IP_DAY = 20;
 const TAKEDOWNS_PER_DAY = 100;
-const REFUSED_KEEP = 30 * DAY;
+// A free D1 database holds 500 MB. These leave room for takedowns, indexes and
+// the rows whose text is gone.
+const MAX_STORED_BYTES = 200 * 1024 * 1024;
+const MAX_OPEN_SUBMISSIONS = 1000;
+const MAX_OPEN_TAKEDOWNS = 1000;
+const REFUSED_KEEP = DAY;
+const REFUSED_ROW_KEEP = 90 * DAY;
 const CONTACT_KEEP = 90 * DAY;
 const PAGE = 50;
 
@@ -36,6 +42,9 @@ function reply(status, data, headers = {}) {
 }
 
 const fail = (status, error, headers) => reply(status, { error }, headers);
+
+const full = (headers) =>
+  fail(507, "Intake is full", { ...headers, "Retry-After": String(HOUR) });
 
 const methodNotAllowed = (allow) =>
   fail(405, "Method not allowed", { Allow: allow });
@@ -112,7 +121,7 @@ async function readText(request, maxBytes) {
   }
   try {
     const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
-    return { text: decoder.decode(bytes.subarray(0, total)) };
+    return { text: decoder.decode(bytes.subarray(0, total)), size: total };
   } catch {
     return { status: 400, error: "Body is not UTF-8" };
   }
@@ -158,7 +167,10 @@ async function refusePost(request, env, scope, headers) {
 async function postSubmission(request, env, url) {
   const refused = await refusePost(request, env, "submit");
   if (refused) return refused;
-  const { text, status, error } = await readText(request, MAX_SUBMISSION_BYTES);
+  const { text, size, status, error } = await readText(
+    request,
+    MAX_SUBMISSION_BYTES,
+  );
   if (error) return fail(status, error);
   // Only the outermost characters are looked at; parsing is the job's work.
   const trimmed = text.replace(/^\ufeff/, "").trim();
@@ -175,11 +187,16 @@ async function postSubmission(request, env, url) {
   const at = now();
   // One statement, so parallel requests cannot all pass the same count.
   const inserted = await env.DB.prepare(
-    `INSERT INTO submissions (id, received_at, updated_at, ip_hash, body_sha256, body)
-     SELECT ?, ?, ?, ?, ?, ?
+    `INSERT INTO submissions
+       (id, received_at, updated_at, ip_hash, body_sha256, body, body_bytes)
+     SELECT ?, ?, ?, ?, ?, ?, ?
      WHERE (SELECT COUNT(*) FROM submissions WHERE ip_hash = ? AND received_at > ?) < ?
        AND (SELECT COUNT(*) FROM submissions WHERE ip_hash = ? AND received_at > ?) < ?
        AND (SELECT COUNT(*) FROM submissions WHERE received_at > ?) < ?
+       AND (SELECT COUNT(*) FROM submissions
+            WHERE state IN ('queued', 'waiting_second_install')) < ?
+       AND (SELECT COALESCE(SUM(body_bytes), 0) FROM submissions
+            WHERE body_bytes > 0) <= ?
      ON CONFLICT DO NOTHING
      RETURNING id`,
   )
@@ -190,6 +207,7 @@ async function postSubmission(request, env, url) {
       ipHash,
       bodyHash,
       text,
+      size,
       ipHash,
       at - HOUR,
       PER_IP_HOUR,
@@ -198,6 +216,8 @@ async function postSubmission(request, env, url) {
       PER_IP_DAY,
       at - DAY,
       ALL_PER_DAY,
+      MAX_OPEN_SUBMISSIONS,
+      MAX_STORED_BYTES - size,
     )
     .first();
   const row =
@@ -208,8 +228,20 @@ async function postSubmission(request, env, url) {
     )
       .bind(ipHash, bodyHash)
       .first());
-  if (!row)
-    return fail(429, "Too many requests", { "Retry-After": String(HOUR) });
+  if (!row) {
+    // Refused either way; this only picks which refusal to report.
+    const { is_full: isFull } = await env.DB.prepare(
+      `SELECT (SELECT COUNT(*) FROM submissions
+               WHERE state IN ('queued', 'waiting_second_install')) >= ?
+           OR (SELECT COALESCE(SUM(body_bytes), 0) FROM submissions
+               WHERE body_bytes > 0) > ? AS is_full`,
+    )
+      .bind(MAX_OPEN_SUBMISSIONS, MAX_STORED_BYTES - size)
+      .first();
+    return isFull
+      ? full()
+      : fail(429, "Too many requests", { "Retry-After": String(HOUR) });
+  }
   return reply(202, {
     id: row.id,
     status_url: `${url.origin}/v1/submissions/${row.id}`,
@@ -270,6 +302,7 @@ async function postTakedown(request, env) {
      WHERE (SELECT COUNT(*) FROM takedowns WHERE ip_hash = ? AND received_at > ?) < ?
        AND (SELECT COUNT(*) FROM takedowns WHERE ip_hash = ? AND received_at > ?) < ?
        AND (SELECT COUNT(*) FROM takedowns WHERE received_at > ?) < ?
+       AND (SELECT COUNT(*) FROM takedowns WHERE state <> 'closed') < ?
      ON CONFLICT DO NOTHING
      RETURNING id`,
   )
@@ -288,6 +321,7 @@ async function postTakedown(request, env) {
       TAKEDOWNS_PER_IP_DAY,
       at - DAY,
       TAKEDOWNS_PER_DAY,
+      MAX_OPEN_TAKEDOWNS,
     )
     .first();
   if (!inserted) {
@@ -297,6 +331,10 @@ async function postTakedown(request, env) {
       .bind(ipHash, requestHash)
       .first();
     if (!same) {
+      const { n } = await env.DB.prepare(
+        "SELECT COUNT(*) AS n FROM takedowns WHERE state <> 'closed'",
+      ).first();
+      if (n >= MAX_OPEN_TAKEDOWNS) return full(headers);
       return fail(429, "Too many requests", {
         ...headers,
         "Retry-After": String(HOUR),
@@ -345,6 +383,7 @@ async function clearBody(env, id) {
   const { meta } = await env.DB.prepare(
     `UPDATE submissions SET
        body = NULL,
+       body_bytes = 0,
        reasons = CASE WHEN state IN ('queued', 'waiting_second_install')
                  THEN '["removed"]' ELSE reasons END,
        state = CASE WHEN state IN ('queued', 'waiting_second_install')
@@ -522,10 +561,15 @@ export default {
   async scheduled(_event, env) {
     const at = now();
     await env.DB.prepare(
-      `UPDATE submissions SET body = NULL
+      `UPDATE submissions SET body = NULL, body_bytes = 0
        WHERE state = 'refused' AND updated_at < ? AND body IS NOT NULL`,
     )
       .bind(at - REFUSED_KEEP)
+      .run();
+    await env.DB.prepare(
+      "DELETE FROM submissions WHERE state = 'refused' AND updated_at < ?",
+    )
+      .bind(at - REFUSED_ROW_KEEP)
       .run();
     // The request hash covers the contact, so it goes too.
     await env.DB.prepare(

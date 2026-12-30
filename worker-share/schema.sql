@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS submissions (
   ip_hash TEXT NOT NULL,
   body_sha256 TEXT NOT NULL,
   body TEXT,                     -- exactly as sent; NULL once cleared
+  body_bytes INTEGER NOT NULL DEFAULT 0, -- size of body; 0 once cleared
   kind TEXT,                     -- set by the job; the Worker does not parse the body
   state TEXT NOT NULL DEFAULT 'queued'
     CHECK (state IN ('queued', 'waiting_second_install', 'published', 'refused')),
@@ -18,6 +19,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS submissions_open
   WHERE state IN ('queued', 'waiting_second_install');
 CREATE INDEX IF NOT EXISTS submissions_by_ip ON submissions (ip_hash, received_at);
 CREATE INDEX IF NOT EXISTS submissions_by_time ON submissions (received_at);
+CREATE INDEX IF NOT EXISTS submissions_stored
+  ON submissions (body_bytes) WHERE body_bytes > 0;
 CREATE INDEX IF NOT EXISTS submissions_by_state ON submissions (state, received_at);
 
 CREATE TABLE IF NOT EXISTS takedowns (

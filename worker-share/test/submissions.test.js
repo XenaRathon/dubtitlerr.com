@@ -123,6 +123,8 @@ test("limit: 200 a day per address", async () => {
 test("limit: 1000 a day over all addresses", async () => {
   const env = makeEnv();
   for (let n = 0; n < 20; n += 1) await fill(env, 50, `203.0.113.${n}`, n * 50);
+  // Done with, so this is the day's limit and not the cap on open rows.
+  env.DB.sqlite.exec("UPDATE submissions SET state = 'published'");
   assert.equal(
     (await submit(env, envelope(5000), { ip: "192.0.2.50" })).status,
     429,

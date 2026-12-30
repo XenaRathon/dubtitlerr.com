@@ -154,7 +154,7 @@ test("the job lists pending takedowns in pages, marks and closes them", async ()
   assert.equal((await mark("t01", "open")).status, 400);
 });
 
-test("cleanup: refused text goes after 30 days, contacts 90 days after closing", async () => {
+test("cleanup: refused text goes after a day, contacts 90 days after closing", async () => {
   const env = makeEnv();
   const send = async (n) => (await (await submit(env, envelope(n))).json()).id;
   const old = await send(1);
@@ -175,10 +175,10 @@ test("cleanup: refused text goes after 30 days, contacts 90 days after closing",
   const day = 86400;
   env.DB.sqlite
     .prepare("UPDATE submissions SET updated_at = updated_at - ? WHERE id = ?")
-    .run(31 * day, old);
+    .run(2 * day, old);
   env.DB.sqlite
     .prepare("UPDATE submissions SET updated_at = updated_at - ? WHERE id = ?")
-    .run(31 * day, waiting);
+    .run(2 * day, waiting);
   env.DB.sqlite.exec(
     `UPDATE takedowns SET updated_at = updated_at - ${91 * day}`,
   );
