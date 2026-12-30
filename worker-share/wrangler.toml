@@ -1,0 +1,31 @@
+name = "dubtitlerr-share"
+main = "src/index.js"
+compatibility_date = "2026-12-18"
+upload_source_maps = true
+
+# No route and no workers.dev address: a deploy is unreachable until a hostname
+# is added (see README.md).
+workers_dev = false
+preview_urls = false
+
+[vars]
+# Intake runs only when this is exactly "false".
+PAUSED = "false"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dubtitlerr-share"
+# Replace with the id that `wrangler d1 create` prints.
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[[ratelimits]]
+name = "BURST_LIMITER"
+namespace_id = "1002"
+
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
+# Daily cleanup of old refused text and closed takedown contacts.
+[triggers]
+crons = ["17 4 * * *"]

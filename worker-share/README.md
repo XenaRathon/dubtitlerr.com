@@ -1,0 +1,81 @@
+# DubTitlerr subtitle intake Worker
+
+A Cloudflare Worker that takes in shared subtitles and takedown requests and keeps them in D1. It checks nothing and writes to no repository: a job on another computer reads the queue with a key, runs the checks and reports back. It is separate from the problem-report relay in `../worker/`.
+
+Nothing here is deployed, and no push deploys it.
+
+## Routes
+
+| Route                      | Who                        | Answer                                                                                                        |
+| -------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `POST /v1/submissions`     | the app's server           | 202 `{id, status_url}`                                                                                        |
+| `GET /v1/submissions/{id}` | anyone with the id         | `{id, status}`: `queued`, `waiting_second_install`, `published` (with `pr_url`) or `refused` (with `reasons`) |
+| `POST /v1/takedown`        | the website form or anyone | 202 `{ok: true}`                                                                                              |
+
+The job's routes all need `Authorization: Bearer <SUBMIT_JOB_KEY>`:
+
+| Route                                | Does                                                                             |
+| ------------------------------------ | -------------------------------------------------------------------------------- |
+| `GET /v1/queue/next`                 | oldest queued item: `{id, received_at, ip_hash, kind}`, or 204                   |
+| `GET /v1/queue/{id}/body`            | the exact text that was sent                                                     |
+| `POST /v1/queue/{id}/result`         | `{state, reasons?, pr_url?, kind?}`; `kind` is `lines`, `review` or `glossary`   |
+| `DELETE /v1/queue/{id}/body`         | removes the text (takedown); an open item becomes `refused`, reason `removed`    |
+| `GET /v1/queue/takedowns?state=open` | oldest 50 (`open`, `notified` or `closed`) and `more`; mark them, then ask again |
+| `POST /v1/queue/takedowns/{id}`      | `{state}`: `notified` or `closed`                                                |
+
+`next` returns the same item until a result is posted for it. A result can be posted again after a timeout: the same one answers 200, a different one 409. A `waiting_second_install` item can still become `published` or `refused`.
+
+## What the Worker accepts
+
+- A submission is `Content-Type: application/json`, at most 1 MiB (1,048,576 bytes) of UTF-8 that starts with `{` and ends with `}`. It is stored as sent and **not parsed**, so the job must treat it as untrusted and check the envelope (`schema`, `kind`, `app_version`, `rights_text_version`, `payload`) itself.
+- Sending the same bytes again from the same address while the first is still open returns the first id.
+- A takedown is JSON, at most 16 KiB, with non-empty `show`, `episode`, `reason` and `contact`. A browser `Origin` other than `https://dubtitlerr.com` or `https://www.dubtitlerr.com` is refused; a request with none is accepted.
+
+## Limits
+
+| Limit                                          | Value                    |
+| ---------------------------------------------- | ------------------------ |
+| Submissions per address                        | 60 an hour, 200 a day    |
+| Submissions from all addresses                 | 1,000 a day              |
+| Takedowns per address                          | 5 an hour                |
+| Burst, per address and route (`BURST_LIMITER`) | 10 a minute, approximate |
+
+Windows are rolling. Over a limit is 429. Addresses are stored only as a keyed hash. A missing secret or binding gives 503.
+
+## Pause and cleanup
+
+Setting `PAUSED` to anything but `"false"` stops both POST routes, takedowns included, and stops the queue handing out items. Status reads, results and takedown handling still work.
+
+A daily cron removes the text of refused submissions after 30 days, and the contact and address hash of takedowns 90 days after they are closed.
+
+## Setup before deploying
+
+1. A Cloudflare account and Wrangler login: `npm install`, then `npx wrangler login`.
+2. Create the database: `npx wrangler d1 create dubtitlerr-share`, and put the printed id in `database_id` in `wrangler.toml`.
+3. Create the tables: `npx wrangler d1 execute dubtitlerr-share --remote --file=schema.sql`.
+4. Choose a hostname in a zone on the account and add it to `wrangler.toml`:
+
+   ```toml
+   [[routes]]
+   pattern = "<your hostname>"
+   custom_domain = true
+   ```
+
+5. Deploy: `npx wrangler deploy`.
+6. Set two secrets, each a long random value (`npx wrangler secret put <NAME>`):
+   - `SUBMIT_JOB_KEY`: also given to the job, and to nothing else.
+   - `SUBMIT_IP_SALT`: used by the Worker only.
+7. Before opening it to users, send a 1 MiB submission and read the CPU time in the Cloudflare dashboard. The free plan allows 10 ms per request, and this has not been measured there.
+
+The job itself (checks, pull requests, takedown alerts) is not part of this folder.
+
+## Local run and tests
+
+`npm test` needs no network and no install: it runs the Worker against `schema.sql` in Node's built-in SQLite.
+
+To run it with a local D1, put made-up values for the two secrets in `.dev.vars` (ignored by git), then:
+
+```sh
+npx wrangler d1 execute dubtitlerr-share --local --file=schema.sql
+npx wrangler dev
+```
