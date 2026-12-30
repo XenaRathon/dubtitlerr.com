@@ -1,4 +1,4 @@
-/* global Response, ReadableStream, TextEncoder */
+/* global ReadableStream, TextEncoder */
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -6,8 +6,7 @@ import worker from "../src/index.js";
 import { call, envelope, job, makeEnv, submit, JOB_KEY } from "./helpers.js";
 
 const DAY = 86400;
-const only = (env) =>
-  env.DB.sqlite.prepare("SELECT * FROM submissions").get();
+const only = (env) => env.DB.sqlite.prepare("SELECT * FROM submissions").get();
 
 test("the body is hashed as read, not encoded a second time", async (t) => {
   const env = makeEnv();

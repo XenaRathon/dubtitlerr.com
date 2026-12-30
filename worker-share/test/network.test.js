@@ -1,6 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { envelope, makeEnv, submit, takedown, takedownFields } from "./helpers.js";
+import {
+  envelope,
+  makeEnv,
+  submit,
+  takedown,
+  takedownFields,
+} from "./helpers.js";
 
 const count = (env, table) =>
   env.DB.sqlite.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get().n;
@@ -23,10 +29,7 @@ test("one IPv6 /64 shares the submission limit and resends", async () => {
   const resend = await submit(env, envelope(0), { ip: long });
   assert.equal(resend.status, 202);
   assert.equal(count(env, "submissions"), 60);
-  assert.equal(
-    (await submit(env, envelope(60), { ip: v6(2, 1) })).status,
-    202,
-  );
+  assert.equal((await submit(env, envelope(60), { ip: v6(2, 1) })).status, 202);
 });
 
 test("an IPv4 address written as IPv6 is that address, not a shared /64", async () => {

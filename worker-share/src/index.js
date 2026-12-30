@@ -96,9 +96,7 @@ async function hashNetwork(request, salt) {
     false,
     ["sign"],
   );
-  return hex(
-    await crypto.subtle.sign("HMAC", key, encode(networkOf(request))),
-  );
+  return hex(await crypto.subtle.sign("HMAC", key, encode(networkOf(request))));
 }
 
 // The exact text sent and its bytes, or why not. Stops reading at the cap.
@@ -458,7 +456,8 @@ async function postResult(request, env, id) {
 async function listTakedowns(env, url) {
   const state = url.searchParams.get("state") || "open";
   const after = url.searchParams.get("after");
-  const [, time, id] = after === null ? [null, -1, ""] : CURSOR.exec(after) || [];
+  const [, time, id] =
+    after === null ? [null, -1, ""] : CURSOR.exec(after) || [];
   if (id === undefined) return fail(400, "Invalid cursor");
   const { results } = await env.DB.prepare(
     `SELECT id, received_at, show, episode, reason, contact, state FROM takedowns
