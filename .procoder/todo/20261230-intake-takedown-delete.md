@@ -34,7 +34,7 @@ The job can now list every submission whose text is still held, read each one an
 
 - Red first: `node --test test/*.test.js` before the change: 59 pass, 5 fail, each with 404 for the missing route. The key test passed already, since every `/v1/queue/` path checks the key first.
 - Criterion 1, `npm test` in `worker-share`: 64 pass, 0 fail. `stored.test.js` walks three pages of rows in all four states, deleting during the walk; other rows are unchanged; missing, empty and wrong key give 401. The matching in that test stands in for the job.
-- Criterion 2, `procoder check`: 4 clean, 0 unformatted, 1 blocking (escalation 1). `~/work/.team/bin/lint-scripts`: no changed script to lint.
+- Criterion 2, `procoder check` with the change uncommitted: 4 clean, 0 unformatted, 1 blocking (escalation 1). Rerun after the commits, on a clean tree: `no changed files`, exit 0, so that run checked nothing. `~/work/.team/bin/lint-scripts`: no changed script to lint.
 - Unverified: nothing was run against a real D1. The query plan was checked in Node's SQLite, and free-plan read counts were not measured.
 
 ### Escalations
