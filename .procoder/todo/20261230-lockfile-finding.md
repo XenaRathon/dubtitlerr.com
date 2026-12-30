@@ -1,6 +1,6 @@
 # chore(deps): clear the blocking gate finding on the site's package-lock.json
 
-Status: open
+Status: closed 2026-12-30
 Created: 2026-12-30
 Type: code
 Assigned: coder (dubtitlerr-coder5), reviewer: (dubtitlerr-reviewer)
@@ -14,10 +14,22 @@ Checkout /home/xena/work/dubtitlerr/dubtitlerr.com-lock, branch chore/lockfile-f
 
 ## Acceptance criteria
 
-- [ ] `procoder check` has no blocking finding.
-- [ ] The site build succeeds.
+- [x] `procoder check` has no blocking finding.
+- [x] The site build succeeds.
 
 ## Evidence
+
+<!-- close-gate:begin sha256=9f7b0b7f7e789df04ddbfb968a80ada141485dee63b398c0a80a3981f1f9278b -->
+
+Head: 2638d36fb268b5795bfa0d00aca61788aa0fb3f0
+Criteria sha256: 722c88f2ca33a14ddae4c37542c3489bbe1f671213f0e517fe72d347f906215d
+
+- reviewer: dubtitlerr-reviewer; review_sha 2638d36fb268b5795bfa0d00aca61788aa0fb3f0; verdict PASS; file /home/xena/work/dubtitlerr/.team/reviews/20261230-lockfile-finding/reviewer-2638d36.json; findings: 0 blocker, 0 should-fix, 0 nit, 0 info
+
+Tree equality: the head equals each reviewed commit outside the task file.
+
+CI: none (website repo runs no CI checks; reviewer reran build and relay tests)
+<!-- close-gate:end -->
 
 ## Result
 
