@@ -21,11 +21,12 @@ Checkout /home/xena/work/dubtitlerr/dubtitlerr.com-intake, branch feat/share-int
 
 ## Result
 
-The critic's C1 to C6 are fixed and committed; nothing is pushed or deployed. **Criterion 2 is still not met:** the whole-branch gate has one blocking finding outside `Owns:` (escalation 1).
+The critic's C1 to C6 are fixed and committed; nothing is pushed or deployed. **Criterion 2 is still not met:** the gate on the lockfiles has two blocking findings, both outside `Owns:` (escalation 1). The `ws` finding in `worker-share/` is fixed.
 
 ### What changed (all in `worker-share/`)
 
 - `src/index.js`: the fixes below.
+- `package.json`, `package-lock.json`: override miniflare's `ws` to `^8.23.2` (locks 8.23.4), the same override as `worker/` on `chore/lockfile-finding`.
 - `schema.sql`: `body_bytes`, nullable `ip_hash`, indexes for the caps, cleanup and paging.
 - `wrangler.toml`: `PAUSED = "true"`.
 - `README.md`: limits, caps, cursor, retention, unpause step.
@@ -45,11 +46,12 @@ The critic's C1 to C6 are fixed and committed; nothing is pushed or deployed. **
 - Each finding's tests failed before its change and pass after. The C4 "not encoded a second time" test was corrected after the implementation (`Request` was encoding the test's string itself), then run against the previous `index.js`, where it failed.
 - `npm test`: `worker-share/` 59 pass, 0 fail; `worker/` 36 pass, 0 fail.
 - Local D1 with made-up secrets: schema applied; 1 MiB accepted and read back identical; one byte more 413; 6th takedown 429. An earlier run, before the last commit, also covered the cursor request, a bare key (401) and the cron.
-- `procoder check --paths-from` over every file changed from `origin/main`: 13 clean, 0 unformatted, **1 blocking** (`package-lock.json`, `domutils 3.2.2`).
+- `procoder check --paths-from` over every file changed from `origin/main`, run before the `ws` override: 13 clean, 0 unformatted; it reported `package-lock.json` (`domutils 3.2.2`) as blocking.
+- `ws` override: `procoder check --paths-from` on `worker-share/package-lock.json` listed `ws 8.23.1` there as BLOCKING before and not after. `npm ls ws` shows 8.23.4; `npm ci` then `npm test` in `worker-share/`: 59 pass, 0 fail. The after run still exits 1: `package-lock.json` (`domutils 3.2.2`) and `worker/package-lock.json` (`ws 8.23.1`) are BLOCKING.
 
 ### Escalations
 
-1. **Blocking gate finding outside `Owns:`:** the site's root `package-lock.json` pins `domutils 3.2.2`. This branch does not change that file. Needs its own task or a waiver.
+1. **Blocking gate findings outside `Owns:`:** the root `package-lock.json` pins `domutils 3.2.2`, and `worker/package-lock.json` pins `ws 8.23.1` on this branch. This branch changes neither. `chore/lockfile-finding` carries the `worker/` override; merging it and then updating this branch should clear that one.
 2. **Values to confirm:** 200 MiB of text, 1,000 open submissions, 1,000 open takedowns, 20 and 100 takedowns a day, refused text kept 1 day.
 3. **Added beyond the findings:** records of refused submissions are deleted after 90 days (their status link then answers 404), so rows do not grow without end.
 4. **Rows read (estimate, unmeasured):** the free plan allows 5 million a day. With the intake near its caps, a request from a network under its own limit that is refused may read about 3,000 rows, so under 2,000 such requests could use up the day, takedowns included. Refused requests do not count toward the hour and day limits; only the burst limit slows them. A one-row totals table would fix this; not built.
