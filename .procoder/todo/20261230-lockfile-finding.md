@@ -4,7 +4,7 @@ Status: open
 Created: 2026-12-30
 Type: code
 Assigned: coder (dubtitlerr-coder5), reviewer: (dubtitlerr-reviewer)
-Owns: package.json, package-lock.json, .procoder/todo/
+Owns: package.json, package-lock.json, worker/package.json, worker/package-lock.json, .procoder/todo/
 Review: single
 Route: none
 
