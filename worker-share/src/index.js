@@ -27,6 +27,8 @@ const CONTACT_KEEP = 90 * DAY;
 const PAGE = 50;
 
 const KINDS = ["lines", "review", "glossary"];
+// Where a page of takedowns ended: received_at, then id.
+const CURSOR = /^(\d{1,12})\.([\w-]{1,64})$/;
 const ID = /^[0-9a-f]{48}$/;
 const PR_URL = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+$/;
 
@@ -444,15 +446,23 @@ async function postResult(request, env, id) {
 
 async function listTakedowns(env, url) {
   const state = url.searchParams.get("state") || "open";
+  const after = url.searchParams.get("after");
+  const [, time, id] = after === null ? [null, -1, ""] : CURSOR.exec(after) || [];
+  if (id === undefined) return fail(400, "Invalid cursor");
   const { results } = await env.DB.prepare(
     `SELECT id, received_at, show, episode, reason, contact, state FROM takedowns
-     WHERE state = ? ORDER BY received_at, rowid LIMIT ?`,
+     WHERE state = ? AND (received_at, id) > (?, ?)
+     ORDER BY received_at, id LIMIT ?`,
   )
-    .bind(state, PAGE + 1)
+    .bind(state, Number(time), id, PAGE + 1)
     .all();
+  const takedowns = results.slice(0, PAGE);
+  if (results.length <= PAGE) return reply(200, { takedowns, more: false });
+  const last = takedowns.at(-1);
   return reply(200, {
-    takedowns: results.slice(0, PAGE),
-    more: results.length > PAGE,
+    takedowns,
+    more: true,
+    next: `${last.received_at}.${last.id}`,
   });
 }
 
