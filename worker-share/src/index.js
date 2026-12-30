@@ -14,6 +14,8 @@ const PER_IP_HOUR = 60;
 const PER_IP_DAY = 200;
 const ALL_PER_DAY = 1000;
 const TAKEDOWNS_PER_IP_HOUR = 5;
+const TAKEDOWNS_PER_IP_DAY = 20;
+const TAKEDOWNS_PER_DAY = 100;
 const REFUSED_KEEP = 30 * DAY;
 const CONTACT_KEEP = 90 * DAY;
 const PAGE = 50;
@@ -50,7 +52,32 @@ const sha256 = async (text) =>
 
 const randomId = () => hex(crypto.getRandomValues(new Uint8Array(24)));
 
-async function hashIp(request, salt) {
+// What the per-address limits count: an IPv4 address, or an IPv6 /64, since one
+// network can use any address in its /64.
+function networkOf(request) {
+  const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  if (!ip.includes(":")) return ip;
+  const hexOnly = ip.replace(
+    /(\d+)\.(\d+)\.(\d+)\.(\d+)$/,
+    (_, a, b, c, d) =>
+      `${((a << 8) | +b).toString(16)}:${((c << 8) | +d).toString(16)}`,
+  );
+  const [head, tail] = hexOnly
+    .split("::")
+    .map((part) =>
+      part ? part.split(":").map((group) => parseInt(group, 16)) : [],
+    );
+  const groups = tail
+    ? [...head, ...Array(8 - head.length - tail.length).fill(0), ...tail]
+    : head;
+  const [a, b, c, d, e, f, g, h] = groups;
+  if ((a | b | c | d | e) === 0 && f === 0xffff) {
+    return [g >> 8, g & 255, h >> 8, h & 255].join(".");
+  }
+  return `${[a, b, c, d].map((group) => group.toString(16)).join(":")}::/64`;
+}
+
+async function hashNetwork(request, salt) {
   const key = await crypto.subtle.importKey(
     "raw",
     encode(salt),
@@ -58,8 +85,9 @@ async function hashIp(request, salt) {
     false,
     ["sign"],
   );
-  const ip = request.headers.get("cf-connecting-ip") || "unknown";
-  return hex(await crypto.subtle.sign("HMAC", key, encode(ip)));
+  return hex(
+    await crypto.subtle.sign("HMAC", key, encode(networkOf(request))),
+  );
 }
 
 // The exact text sent, or why not. Stops reading at the cap.
@@ -119,8 +147,9 @@ async function refusePost(request, env, scope, headers) {
     );
     return fail(503, "Service unavailable", headers);
   }
-  const ip = request.headers.get("cf-connecting-ip") || "unknown";
-  const burst = await env.BURST_LIMITER.limit({ key: `${scope}:${ip}` });
+  const burst = await env.BURST_LIMITER.limit({
+    key: `${scope}:${networkOf(request)}`,
+  });
   if (burst?.success !== true) {
     return fail(429, "Too many requests", { ...headers, "Retry-After": "60" });
   }
@@ -141,7 +170,7 @@ async function postSubmission(request, env, url) {
     return fail(400, "Body is not a JSON object");
   }
 
-  const ipHash = await hashIp(request, env.SUBMIT_IP_SALT);
+  const ipHash = await hashNetwork(request, env.SUBMIT_IP_SALT);
   const bodyHash = await sha256(text);
   const at = now();
   // One statement, so parallel requests cannot all pass the same count.
@@ -231,7 +260,7 @@ async function postTakedown(request, env) {
     return fail(400, "show, episode, reason and contact are required", headers);
   }
 
-  const ipHash = await hashIp(request, env.SUBMIT_IP_SALT);
+  const ipHash = await hashNetwork(request, env.SUBMIT_IP_SALT);
   const requestHash = await sha256(JSON.stringify(fields));
   const at = now();
   const inserted = await env.DB.prepare(
@@ -239,6 +268,8 @@ async function postTakedown(request, env) {
        (id, received_at, updated_at, ip_hash, request_sha256, show, episode, reason, contact)
      SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?
      WHERE (SELECT COUNT(*) FROM takedowns WHERE ip_hash = ? AND received_at > ?) < ?
+       AND (SELECT COUNT(*) FROM takedowns WHERE ip_hash = ? AND received_at > ?) < ?
+       AND (SELECT COUNT(*) FROM takedowns WHERE received_at > ?) < ?
      ON CONFLICT DO NOTHING
      RETURNING id`,
   )
@@ -252,6 +283,11 @@ async function postTakedown(request, env) {
       ipHash,
       at - HOUR,
       TAKEDOWNS_PER_IP_HOUR,
+      ipHash,
+      at - DAY,
+      TAKEDOWNS_PER_IP_DAY,
+      at - DAY,
+      TAKEDOWNS_PER_DAY,
     )
     .first();
   if (!inserted) {

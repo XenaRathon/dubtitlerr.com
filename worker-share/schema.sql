@@ -35,4 +35,5 @@ CREATE TABLE IF NOT EXISTS takedowns (
 CREATE UNIQUE INDEX IF NOT EXISTS takedowns_open
   ON takedowns (ip_hash, request_sha256) WHERE state <> 'closed';
 CREATE INDEX IF NOT EXISTS takedowns_by_ip ON takedowns (ip_hash, received_at);
+CREATE INDEX IF NOT EXISTS takedowns_by_time ON takedowns (received_at);
 CREATE INDEX IF NOT EXISTS takedowns_by_state ON takedowns (state, received_at);
