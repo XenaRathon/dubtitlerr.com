@@ -486,12 +486,15 @@ export default {
   async scheduled(_event, env) {
     const at = now();
     await env.DB.prepare(
-      "UPDATE submissions SET body = NULL WHERE state = 'refused' AND updated_at < ?",
+      `UPDATE submissions SET body = NULL
+       WHERE state = 'refused' AND updated_at < ? AND body IS NOT NULL`,
     )
       .bind(at - REFUSED_KEEP)
       .run();
+    // The request hash covers the contact, so it goes too.
     await env.DB.prepare(
-      "UPDATE takedowns SET contact = NULL, ip_hash = NULL WHERE state = 'closed' AND updated_at < ?",
+      `UPDATE takedowns SET contact = NULL, ip_hash = NULL, request_sha256 = ''
+       WHERE state = 'closed' AND updated_at < ? AND contact IS NOT NULL`,
     )
       .bind(at - CONTACT_KEEP)
       .run();

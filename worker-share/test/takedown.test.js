@@ -182,6 +182,9 @@ test("cleanup: refused text goes after 30 days, contacts 90 days after closing",
   env.DB.sqlite.exec(
     `UPDATE takedowns SET updated_at = updated_at - ${91 * day}`,
   );
+  const originalHash = stored(env).find(
+    (r) => r.id === closed.id,
+  ).request_sha256;
   await worker.scheduled({}, env);
   const body = (id) =>
     env.DB.sqlite.prepare("SELECT body FROM submissions WHERE id = ?").get(id)
@@ -192,4 +195,15 @@ test("cleanup: refused text goes after 30 days, contacts 90 days after closing",
   const after = stored(env);
   assert.equal(after.find((r) => r.id === closed.id).contact, null);
   assert.equal(after.find((r) => r.id !== closed.id).contact, CONTACT);
+  // The hash covers the contact, so a guess could be confirmed against it.
+  assert.notEqual(
+    after.find((r) => r.id === closed.id).request_sha256,
+    originalHash,
+  );
+  // A second run finds nothing left to rewrite.
+  const changes = () =>
+    env.DB.sqlite.prepare("SELECT total_changes() AS n").get().n;
+  const before = changes();
+  await worker.scheduled({}, env);
+  assert.equal(changes(), before);
 });

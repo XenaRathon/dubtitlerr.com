@@ -32,7 +32,7 @@ The intake Worker is built in `worker-share/` and committed; not pushed or deplo
 - `worker-share/README.md`: routes, limits, and what the user sets up to deploy.
 - `worker-share/package.json`, `package-lock.json`, `.gitignore`. `worker/` is untouched.
 
-### Evidence
+### Checks
 
 - Red: with a stub Worker and empty schema, all 32 tests failed. Green after: `npm test` in `worker-share/`, 32 pass, 0 fail. The tests were written together and the Worker in one pass, not one behaviour at a time.
 - Criterion 1: size cap and limits in `test/submissions.test.js`, job key and status lifecycle in `test/queue.test.js`, takedown privacy in `test/takedown.test.js`.
@@ -49,5 +49,7 @@ The intake Worker is built in `worker-share/` and committed; not pushed or deplo
    - `/v1/takedown` accepts requests with no `Origin` ("anyone can send"); another website's origin is refused.
    - The body is not parsed, so the envelope is not validated here and `kind` is empty until the job sets it.
    - Burst limit is 10 a minute. The 30-day and 90-day retention periods are proposed values.
+   - A takedown's free-text `reason` is kept after cleanup and may itself hold contact details. Clearing it at 90 days too is the alternative.
 4. **Possible hardening, not built:** per-address limits count each IPv6 address separately, so one network can rotate addresses up to the 1,000-a-day total.
-5. **For the job's task:** `GET /v1/queue/takedowns?state=notified` shows only the oldest 50 until some are closed.
+5. **Storage can fill up:** a free-plan D1 database is capped at 500 MB (Cloudflare D1 limits docs), and the limits allow about 1 GB of submissions a day. A full database also refuses takedowns. The job should delete each body after publishing; a cap on total stored bytes is a possible follow-up, not built.
+6. **For the job's task:** `GET /v1/queue/takedowns?state=notified` shows only the oldest 50 until some are closed.

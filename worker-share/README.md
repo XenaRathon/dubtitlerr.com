@@ -46,7 +46,7 @@ Windows are rolling. Over a limit is 429. Addresses are stored only as a keyed h
 
 Setting `PAUSED` to anything but `"false"` stops both POST routes, takedowns included, and stops the queue handing out items. Status reads, results and takedown handling still work.
 
-A daily cron removes the text of refused submissions after 30 days, and the contact and address hash of takedowns 90 days after they are closed.
+A daily cron removes the text of refused submissions after 30 days, and the contact, address hash and request hash of takedowns 90 days after they are closed. The free-text `reason` is kept. A published submission keeps its text until the job removes it, so the job should call `DELETE /v1/queue/{id}/body` after publishing.
 
 ## Setup before deploying
 
