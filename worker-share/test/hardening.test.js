@@ -90,12 +90,17 @@ test("cleanup: the address hash goes a day after a submission is finished", asyn
   assert.equal(row("open").ip_hash, "h");
 });
 
-test("intake is paused until the user says otherwise", () => {
+// Unpausing is the user's step once the hostname is in the file.
+test("intake stays paused until the hostname is set up", () => {
   const config = readFileSync(
     new URL("../wrangler.toml", import.meta.url),
     "utf8",
   );
-  assert.match(config, /^PAUSED = "true"$/m);
+  const routed = /^\[\[routes\]\]$/m.test(config);
+  assert.match(
+    config,
+    routed ? /^PAUSED = "(true|false)"$/m : /^PAUSED = "true"$/m,
+  );
 });
 
 test("a repeated result with another kind conflicts", async () => {

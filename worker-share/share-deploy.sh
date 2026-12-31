@@ -70,7 +70,8 @@ toml() {
     }
     if (next !== text) {
       fs.writeFileSync("wrangler.toml.tmp", next, { mode: 0o644 });
-      fs.renameSync("wrangler.toml.tmp", "wrangler.toml");
+      fs.chmodSync("wrangler.toml.tmp", 0o644);
+			fs.renameSync("wrangler.toml.tmp", "wrangler.toml");
     }
   ' "$@" || die "cannot edit wrangler.toml ($1)"
 }
@@ -112,14 +113,16 @@ wrangler whoami --json </dev/null >/dev/null ||
 say "Database $DB_NAME"
 account_hint="if the login has several accounts, set CLOUDFLARE_ACCOUNT_ID"
 id=$(database_id) || die "could not list the databases; nothing was created ($account_hint)"
+current=$(toml id-get)
 if [[ -z $id ]]; then
+	[[ $current == "$PLACEHOLDER" ]] ||
+		die "wrangler.toml names database $current but this account has no $DB_NAME; nothing was created. Either this is the wrong account, or the database was deleted: then put $PLACEHOLDER back as database_id"
 	wrangler d1 create "$DB_NAME" </dev/null || die "could not create the database; run this again"
 	id=$(database_id) || die "could not list the databases; run this again"
 	[[ -n $id ]] || die "the new database is not listed yet; run this again"
 else
 	echo "Already there: not created again."
 fi
-current=$(toml id-get)
 [[ $current == "$PLACEHOLDER" || $current == "$id" ]] ||
 	die "wrangler.toml names database $current but this account's $DB_NAME is $id; check the account"
 toml id-set "$id"
@@ -200,14 +203,14 @@ cat <<EOF
 
 Intake is on. Now measure the CPU time (README.md, step 7). In bash:
 
-1. Send a submission of exactly 1 MiB, and note the "id" it answers:
-   { printf '{'; head -c 1048574 /dev/zero | tr '\\0' ' '; printf '}'; } |
+1. Send a submission of exactly 1 MiB, and note the "id" it answers. Each
+   send differs, so each one is stored like a new submission:
+   node -e 'const q = String.fromCharCode(92, 34); process.stdout.write(("{" + Date.now() + ":" + (q + "a" + q + " ").repeat(200000)).slice(0, 1048575) + "}")' |
      curl -sS -X POST -H 'Content-Type: application/json' --data-binary @- https://$HOST/v1/submissions
 2. After a few minutes, in the Cloudflare dashboard open Workers & Pages,
    dubtitlerr-share, Metrics, and read CPU Time. The free plan allows 10 ms a
    request. Send it a few times for a better reading (10 a minute at most).
-   Sending the same bytes again stores nothing new.
-3. Delete the test submission, putting its id in place of ID:
+3. Delete every test submission, putting each id in place of ID:
    printf 'Authorization: Bearer %s\\n' "\$(cat '$key_file')" |
      curl -sS -X DELETE -H @- https://$HOST/v1/queue/ID/body
 4. If it does not fit in 10 ms, pause again before giving out the hostname:

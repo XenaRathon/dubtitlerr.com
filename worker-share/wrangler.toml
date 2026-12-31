@@ -3,8 +3,8 @@ main = "src/index.js"
 compatibility_date = "2026-12-18"
 upload_source_maps = true
 
-# No route and no workers.dev address: a deploy is unreachable until a hostname
-# is added (see README.md).
+# No workers.dev address: the Worker is reachable only through a route added to
+# this file (see README.md).
 workers_dev = false
 preview_urls = false
 

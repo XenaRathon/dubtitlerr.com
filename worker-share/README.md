@@ -2,7 +2,7 @@
 
 A Cloudflare Worker that takes in shared subtitles and takedown requests and keeps them in D1. It checks nothing and writes to no repository: a job on another computer reads the queue with a key, runs the checks and reports back. It is separate from the problem-report relay in `../worker/`.
 
-Nothing here is deployed, and no push deploys it.
+No push deploys it: see [Setup before deploying](#setup-before-deploying).
 
 ## Routes
 

@@ -198,7 +198,7 @@ test("a yes unpauses, deploys again and says how to measure CPU time", () => {
   assert.match(p.toml(), /^PAUSED = "false"$/m);
   assert.match(result.all, /CPU/);
   assert.match(result.all, /10 ms/);
-  assert.match(result.all, /1048574/);
+  assert.match(result.all, /1 MiB/);
   assert.match(result.all, /-X DELETE/);
   assertNoLeak(p);
 });
@@ -260,6 +260,38 @@ test("a database list that fails or cannot be read creates nothing", () => {
     assert.equal(p.state().creates, 0);
     assert.equal(p.state().deploys.length, 0);
   }
+});
+
+test("a real id in wrangler.toml and no such database creates nothing", () => {
+  const p = project();
+  const toml = path.join(p.worker, "wrangler.toml");
+  fs.writeFileSync(toml, p.toml().replace(PLACEHOLDER, DB_ID));
+  const result = p.run("");
+  assert.notEqual(result.status, 0);
+  assert.equal(p.state().creates, 0);
+  assert.equal(p.state().deploys.length, 0);
+  assert.match(result.all, /wrong account/);
+});
+
+test("the CPU test body is 1 MiB, an object, and new on every send", () => {
+  const p = project();
+  const result = p.run("yes\n");
+  const program = /node -e '([^']+)' \|/.exec(result.stdout)[1];
+  const make = () => spawnSync(process.execPath, ["-e", program]).stdout;
+  const first = make();
+  assert.equal(first.length, 1048576);
+  assert.equal(first.subarray(0, 1).toString(), "{");
+  assert.equal(first.subarray(-1).toString(), "}");
+  assert.ok(first.includes('\\"'));
+  spawnSync("sleep", ["0.01"]);
+  assert.ok(!first.equals(make()));
+});
+
+test("wrangler.toml stays readable after its edits", () => {
+  const p = project();
+  p.run("yes\n");
+  const mode = fs.statSync(path.join(p.worker, "wrangler.toml")).mode;
+  assert.equal(mode & 0o777, 0o644);
 });
 
 test("an existing database is used, and another account's id is not overwritten", () => {
