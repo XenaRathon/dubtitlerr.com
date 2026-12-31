@@ -82,7 +82,7 @@ A daily cron:
 
 ## Setup before deploying
 
-For `https://share.dubtitlerr.com`, `./share-deploy.sh` does the steps below. Run it in a terminal that is logged in to Cloudflare (`npx wrangler login`).
+For `https://share.dubtitlerr.com`, `./share-deploy.sh` does the steps below. Run it in a terminal that is logged in to Cloudflare (`npx wrangler login`). Do not pipe its output (through `tee`, say): Wrangler would then replace a conflicting DNS record without asking.
 
 - It can be run again after a failure or later: an existing database and existing secrets are kept, and it says so.
 - It saves the job key, readable by you only, outside the repository and prints the file's path (`~/.config/dubtitlerr-share/job-key`, or under `XDG_CONFIG_HOME`). The salt is stored nowhere but in the Worker.
