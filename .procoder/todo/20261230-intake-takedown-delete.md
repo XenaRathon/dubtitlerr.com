@@ -6,7 +6,7 @@ Type: code
 Assigned: coder (dubtitlerr-coder4), reviewer: (dubtitlerr-reviewer), critic: (dubtitlerr-critic)
 Owns: worker-share/, .procoder/todo/
 Review: full
-Route: liaison
+Route: none
 
 ## Description
 
@@ -49,3 +49,10 @@ e6d754a reviewer @ dubtitlerr-reviewer: REJECT, verdict file reviews/20261230-in
 criteria 1/2 met; not met: 2 (Tests pass (worker-share npm test: 64 pass, 0 fail), but procoder check has one blocking finding. `review-run --summary dubtitlerr.com-intake procoder check --paths-from /tmp/changed-intake-ws-e6d754a.txt` (the 5 changed worker-share files only) exits 1: 'procoder gate: 4 clean, 0 unformatted, 0 unchecked, 1 out of scope, 8 hygiene finding(s) (1 blocking)'. The blocking line is: commit 007f9ca ('20261230-share-intake: override miniflare's ws to patched 8.x') carries a Co-Authored-By AI-attribution line crediting Claude (full trailer text omitted here). Adding the task file to --paths-from gives the same 1 blocking finding. Plain `review-run dubtitlerr.com-intake procoder check` on the clean tree exits 0 only because it reports 'no changed files' and checks nothing (log /tmp/review-run.NrGvZz). The coder's Result itself concedes the second criterion is not met for the whole gate. Until that trailer is cleared the gate has a blocking finding; the branch is local ([origin/main: ahead 17]) so clearing the older local commit's message does not need a force-push to origin.)
 
 1. [gate-blocking-ai-attribution-007f9ca] `commit 007f9ca` — blocker: procoder check over the changed worker-share files exits 1 with 1 BLOCKING finding: commit 007f9ca ('20261230-share-intake: override miniflare's ws to patched 8.x') carries a Co-Authored-By AI-attribution line crediting Claude (full trailer text omitted here). Failure scenario: the task's second criterion (procoder check has no blocking finding) cannot be met and close-gate will refuse the task while this finding stands; the same trailer also blocks the branch's commit gate when the PR is prepared. The trailer is in an older unpushed commit on feat/share-intake ([origin/main: ahead 17]), so rewrite the local commit message (procoder suggests git rebase -i 007f9ca^) rather than force-pushing; if the host re-adds the trailer on new commits, turn that off at its source per procoder's portability doc.
+
+f23951f reviewer @ dubtitlerr-reviewer: PASS, verdict file reviews/20261230-intake-takedown-delete/reviewer-f23951f.json
+criteria 2/2 met
+
+f23951f critic @ dubtitlerr-critic: PASS, verdict file reviews/20261230-intake-takedown-delete/critic-f23951f.json
+criteria 2/2 met
+1. [I1] `worker-share/src/index.js:418` — info: Verified non-findings: (a) auth runs before pause and before routing, exposing no IDs or bodies without Bearer SUBMIT_JOB_KEY; (b) listStored is strictly read-only and returns only {id, received_at} (no body, ip_hash, body_sha256, state, kind, reasons, or pr_url); (c) DELETE /v1/queue/stored returns 405 and DELETE /v1/queue/notanid/body returns 404; (d) body_bytes > 0 matches body IS NOT NULL for all Worker-written rows (minimum accepted '{}' stores body_bytes=2, and schema has never been deployed); (e) EXPLAIN QUERY PLAN confirms COVERING INDEX submissions_stored_by_time ((received_at,id)>(?,?)); (f) requiring PAUSED='false' to purge via listStored/getBody is documented in README and already escalated by the coder as a user choice; (g) no Co-Authored-By trailer remains in origin/main..HEAD.
