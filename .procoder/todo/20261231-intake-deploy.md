@@ -6,7 +6,7 @@ Type: code
 Assigned: coder (dubtitlerr-coder4), reviewer: (dubtitlerr-reviewer), critic: (dubtitlerr-critic)
 Owns: worker-share/, a new share-deploy.sh, .procoder/todo/
 Review: full
-Route: liaison
+Route: none
 
 ## Description
 
@@ -50,3 +50,14 @@ All three criteria are met against stand-ins for npm, npx and Wrangler. The scri
 - Running the script again pauses a live intake until she answers yes, as the task asks ("deploy with intake paused; then ask").
 - If her login has several Cloudflare accounts, she must set `CLOUDFLARE_ACCOUNT_ID`; the script's error says so.
 - `procoder check` notes a question waiting in `.procoder/ask/QA.md`; this checkout has no such file and I did not write one.
+
+## Review
+
+9e47eff reviewer @ dubtitlerr-reviewer: PASS, verdict file reviews/20261231-intake-deploy/reviewer-9e47eff.json
+criteria 3/3 met
+
+9e47eff critic @ dubtitlerr-critic: PASS, verdict file reviews/20261231-intake-deploy/critic-9e47eff.json
+criteria 3/3 met
+1. [N1] `worker-share/share-deploy.sh:205` — nit: The CPU-measurement node snippet produces invalid JSON ({<ts>:\"a\" \"a\" ...}, verified with JSON.parse). worker-share/src/index.js:194-201 deliberately checks only outermost '{...}' and no NUL bytes so the Worker still accepts and stores it, but strict JSON parsing in the Worker would break the test command.
+2. [N2] `worker-share/share-deploy.sh:135` — nit: When PAUSED = "true" in wrangler.toml (including a brand new first deploy), the else branch prints "A live intake is paused by this deploy until you confirm below." That wording is misleading on a first deploy.
+3. [N3] `worker-share/share-deploy.sh:39` — nit: The key-file validation loop checks [[ -e $file ]] and runs cat before chmod 600, which would follow a symlink or block on a FIFO (low risk under operator-owned 0700 $XDG_CONFIG_HOME/dubtitlerr-share). Prefer [[ -f $file && ! -L $file ]].
