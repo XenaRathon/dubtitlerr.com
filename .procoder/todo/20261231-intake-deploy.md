@@ -1,6 +1,6 @@
 # chore(share): prepare the intake Worker for deployment
 
-Status: open
+Status: closed 2026-12-31
 Created: 2026-12-31
 Type: code
 Assigned: coder (dubtitlerr-coder4), reviewer: (dubtitlerr-reviewer), critic: (dubtitlerr-critic)
@@ -14,11 +14,24 @@ Checkout /home/xena/work/dubtitlerr/dubtitlerr.com-intake, branch feat/share-int
 
 ## Acceptance criteria
 
-- [ ] origin/main is merged and the Worker tests pass.
-- [ ] With a stubbed wrangler the script runs end to end, and a second run creates nothing twice and rotates no secret without saying so.
-- [ ] No secret value appears in the script's output or in git.
+- [x] origin/main is merged and the Worker tests pass.
+- [x] With a stubbed wrangler the script runs end to end, and a second run creates nothing twice and rotates no secret without saying so.
+- [x] No secret value appears in the script's output or in git.
 
 ## Evidence
+
+<!-- close-gate:begin sha256=78ed2bc201fcf9d3f39667247fa13ef5b44c6815748358ef3b08d35804fba123 -->
+
+Head: 7afc258e0e933d83b7dce04ceeb080a26946825b
+Criteria sha256: 5c92f7d6ffdfcff62b718e1771f623a597bac099b09be4ec7e3e15d6e45ea067
+
+- reviewer: dubtitlerr-reviewer; review_sha 9e47eff2598c1a9fb827eeaa53e9eca247b30b60; verdict PASS; file /home/xena/work/dubtitlerr/.team/reviews/20261231-intake-deploy/reviewer-9e47eff.json; findings: 0 blocker, 0 should-fix, 0 nit, 0 info
+- critic: dubtitlerr-critic; review_sha 9e47eff2598c1a9fb827eeaa53e9eca247b30b60; verdict PASS; file /home/xena/work/dubtitlerr/.team/reviews/20261231-intake-deploy/critic-9e47eff.json; findings: 0 blocker, 0 should-fix, 3 nit, 0 info
+
+Tree equality: the head equals each reviewed commit outside the task file.
+
+CI: none (site repo has no CI)
+<!-- close-gate:end -->
 
 ## Result
 
@@ -58,6 +71,7 @@ criteria 3/3 met
 
 9e47eff critic @ dubtitlerr-critic: PASS, verdict file reviews/20261231-intake-deploy/critic-9e47eff.json
 criteria 3/3 met
+
 1. [N1] `worker-share/share-deploy.sh:205` — nit: The CPU-measurement node snippet produces invalid JSON ({<ts>:\"a\" \"a\" ...}, verified with JSON.parse). worker-share/src/index.js:194-201 deliberately checks only outermost '{...}' and no NUL bytes so the Worker still accepts and stores it, but strict JSON parsing in the Worker would break the test command.
 2. [N2] `worker-share/share-deploy.sh:135` — nit: When PAUSED = "true" in wrangler.toml (including a brand new first deploy), the else branch prints "A live intake is paused by this deploy until you confirm below." That wording is misleading on a first deploy.
 3. [N3] `worker-share/share-deploy.sh:39` — nit: The key-file validation loop checks [[ -e $file ]] and runs cat before chmod 600, which would follow a symlink or block on a FIFO (low risk under operator-owned 0700 $XDG_CONFIG_HOME/dubtitlerr-share). Prefer [[ -f $file && ! -L $file ]].
