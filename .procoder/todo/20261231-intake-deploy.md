@@ -19,3 +19,34 @@ Checkout /home/xena/work/dubtitlerr/dubtitlerr.com-intake, branch feat/share-int
 - [ ] No secret value appears in the script's output or in git.
 
 ## Evidence
+
+## Result
+
+All three criteria are met against stand-ins for npm, npx and Wrangler. The script has never run against real Cloudflare. Nothing pushed or deployed.
+
+### Changed
+
+- `worker-share/share-deploy.sh` (new): the README setup steps, safe to run again; deploys paused, asks before unpausing, prints how to measure CPU time.
+- `worker-share/test/share-deploy.test.js` (new): the script against a stateful stub, including a failure at each step.
+- `worker-share/test/hardening.test.js`: the "committed config is paused" test now allows `PAUSED = "false"` once a route is in the file (see Escalations).
+- `worker-share/README.md`, `worker-share/wrangler.toml`: point at the script; reword two statements that stop being true after a run.
+
+### Evidence
+
+- origin/main merged (`7f321ef`), verified: before the script, `npm test` gave 64 pass, 0 fail. After the change: 94 pass, 0 fail.
+- End to end and second run, verified by `node --test test/share-deploy.test.js`: "a clean run ...", "a second run creates nothing twice ...", "a run after ... finishes the job once" (8 steps, each failing before and after its effect), "a key on the Worker with no file ...".
+- Secrets, verified: the tests check that no value the stub received appears in the output, in any command line or in the repo copy, also with `SHELLOPTS=xtrace` and `WRANGLER_LOG=debug`; `git log -p origin/main..HEAD -- worker-share | rg -c '[0-9a-f]{64}'` finds nothing.
+- `shellcheck share-deploy.sh` is silent; `procoder check`: 0 blocking.
+- Read in Wrangler 4.177.0's `cli.js`: `deploy` exits non-zero when a custom domain is skipped; it takes over a conflicting DNS record without asking when stdout is not a terminal, so run the script without piping its output.
+
+### Unverified
+
+- Real Cloudflare behaviour, including `wrangler` output on her account.
+- The dashboard location printed for CPU time (Workers & Pages, the Worker, Metrics): the docs search did not return the Workers Metrics page.
+
+### Escalations
+
+- The pause test is looser: before, it forbade committing an unpaused config; now it does so only until the route is there. Without this, committing what the script writes after a "yes" breaks `npm test`.
+- Running the script again pauses a live intake until she answers yes, as the task asks ("deploy with intake paused; then ask").
+- If her login has several Cloudflare accounts, she must set `CLOUDFLARE_ACCOUNT_ID`; the script's error says so.
+- `procoder check` reports a question waiting in `.procoder/ask/QA.md`; it predates this task and was not touched.
