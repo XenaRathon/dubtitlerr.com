@@ -49,4 +49,4 @@ All three criteria are met against stand-ins for npm, npx and Wrangler. The scri
 - The pause test is looser: before, it forbade committing an unpaused config; now it does so only until the route is there. Without this, committing what the script writes after a "yes" breaks `npm test`.
 - Running the script again pauses a live intake until she answers yes, as the task asks ("deploy with intake paused; then ask").
 - If her login has several Cloudflare accounts, she must set `CLOUDFLARE_ACCOUNT_ID`; the script's error says so.
-- `procoder check` reports a question waiting in `.procoder/ask/QA.md`; it predates this task and was not touched.
+- `procoder check` notes a question waiting in `.procoder/ask/QA.md`; this checkout has no such file and I did not write one.
