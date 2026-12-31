@@ -82,6 +82,15 @@ A daily cron:
 
 ## Setup before deploying
 
+For `https://share.dubtitlerr.com`, `./share-deploy.sh` does the steps below. Run it in a terminal that is logged in to Cloudflare (`npx wrangler login`).
+
+- It can be run again after a failure or later: an existing database and existing secrets are kept, and it says so.
+- It saves the job key, readable by you only, outside the repository and prints the file's path (`~/.config/dubtitlerr-share/job-key`, or under `XDG_CONFIG_HOME`). The salt is stored nowhere but in the Worker.
+- It writes the database id, the route and `PAUSED` into `wrangler.toml`: commit the changes.
+- It deploys paused and asks before unpausing, so running it again pauses a live intake until you answer `yes`. It then says how to measure the CPU time.
+
+By hand, or for another hostname:
+
 1. A Cloudflare account and Wrangler login: `npm install`, then `npx wrangler login`.
 2. Create the database: `npx wrangler d1 create dubtitlerr-share`, and put the printed id in `database_id` in `wrangler.toml`.
 3. Create the tables: `npx wrangler d1 execute dubtitlerr-share --remote --file=schema.sql`.
