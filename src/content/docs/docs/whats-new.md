@@ -16,7 +16,7 @@ The Glossary page now has a **Flag** button. A flagged entry stops being used on
 ### Better name repair
 
 - A line is now sent to repair when its reference subtitle has a glossary name the line lacks and a word in the line is spelled like it, even if the transcription was confident. Expect about 6 more repair calls per 22-minute episode, which matters if you pay for a hosted repair API ([#459](https://github.com/XenaRathon/DubTitlerr/issues/459)).
-- A repair that only corrects a glossary name is no longer thrown away on a line that is already over the reading-speed limit ([#452](https://github.com/XenaRathon/DubTitlerr/issues/452)).
+- A repair that only corrects a glossary name is now accepted on a line that is already over the reading-speed limit, as long as it still fits the line length limits ([#452](https://github.com/XenaRathon/DubTitlerr/issues/452)).
 - When a glossary is too large to list in full, the names that matter to the line are offered to the repair model first ([#451](https://github.com/XenaRathon/DubTitlerr/issues/451)).
 - Repair now leaves a line alone when another glossary name fits the heard word better than the one the model chose, unless the reference has that name ([#482](https://github.com/XenaRathon/DubTitlerr/issues/482)).
 
