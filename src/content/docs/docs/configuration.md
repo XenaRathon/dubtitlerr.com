@@ -27,7 +27,7 @@ Since 0.5.5, a per-show glossary can carry an optional `exact_only` list: names 
 
 Since 0.5.6, the Glossary page can [flag a wrong shared-glossary entry](https://github.com/XenaRathon/DubTitlerr/wiki/How-To-Guides#flag-a-wrong-shared-glossary-entry). Flags are kept in `GLOSSARY_DIR/.flagged/`, so keep that folder when you move or back up your glossaries. `CONTRIBUTE_URL` is the address of a submission intake. It is empty by default, so nothing is offered or sent, and no public intake is running yet.
 
-Since 0.5.7, the glossary miner keeps what it read from each episode in `GLOSSARY_DIR/.mined/`, so a run request for one episode or season reads only videos that are new or changed. You can delete that folder, and the next mine reads the videos again.
+Since 0.5.7, the glossary miner keeps what it read from each episode in `GLOSSARY_DIR/.mined/`, so a run request for one episode or season reads only videos that are new or changed. After the update, each show is still read in full once. You can delete that folder, and the next mine reads the videos again.
 
 The full reference, with every environment variable and its default, lives in the wiki for now:
 
